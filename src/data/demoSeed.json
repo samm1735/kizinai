@@ -1,0 +1,17 @@
+{
+  "pantry": [
+    { "ingredientId": "rice", "quantity": 4, "unit": "tas" },
+    { "ingredientId": "eggs", "quantity": 6, "unit": "inite" },
+    { "ingredientId": "tomato", "quantity": 4, "unit": "inite" },
+    { "ingredientId": "onion", "quantity": 3, "unit": "inite" },
+    { "ingredientId": "plantain", "quantity": 3, "unit": "inite" },
+    { "ingredientId": "oil", "quantity": 6, "unit": "kuyè" },
+    { "ingredientId": "salt", "quantity": 10, "unit": "pense" },
+    { "ingredientId": "garlic", "quantity": 4, "unit": "dan" }
+  ],
+  "dailyBudgetHTG": 400,
+  "samplePrompts": {
+    "ht": "M gen diri, ze, tomat, zonyon ak bannann. M vle yon dine ki plen vant, ki pa twò gra, pou ti bidjè.",
+    "fr": "J'ai du riz, des œufs, des tomates, des oignons et des bananes. Je veux un déjeuner rassasiant, pas trop gras, avec un petit budget."
+  }
+}

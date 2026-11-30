@@ -1,0 +1,21 @@
+{
+  "title": "Que cuisine-t-on aujourd'hui ?",
+  "promptPlaceholder": "Ex : J'ai du riz, des œufs et des tomates. Je veux un repas rassasiant et rapide...",
+  "searchBtn": "Trouver des recettes",
+  "quickPrefs": "Préférences rapides",
+  "prefs": {
+    "filling": "Rassasiant",
+    "light": "Léger",
+    "highProtein": "Riche en protéines",
+    "lowCal": "Moins calorique",
+    "energizing": "Énergétique",
+    "easyDigest": "Facile à digérer",
+    "quick": "Rapide (<25 min)",
+    "budget": "Petit budget"
+  },
+  "resultsTitle": "Recettes recommandées",
+  "whyMatch": "Pourquoi ce choix",
+  "estimatedCost": "Coût estimé",
+  "missingCount": "{{count}} ingrédient(s) manquant(s)",
+  "allAvailable": "Tous les ingrédients disponibles"
+}

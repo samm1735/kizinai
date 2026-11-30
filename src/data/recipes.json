@@ -1,0 +1,878 @@
+[
+  {
+    "id": "diri_ze_tomat",
+    "title": { "ht": "Diri blan ak ze nan sòs tomat", "fr": "Riz blanc aux œufs sauce tomate" },
+    "description": { "ht": "Yon plat ekonomik ki plen vant, fasil pou kwit ak engredyan debaz.", "fr": "Un plat économique et rassasiant, rapide à préparer avec des ingrédients de base." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "high_protein", "quick", "budget"],
+    "prepMinutes": 25,
+    "servings": 2,
+    "caloriesPerServing": 480,
+    "proteinGrams": 18,
+    "allergens": ["eggs"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "rice", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "eggs", "quantity": 3, "unit": "inite" },
+      { "ingredientId": "tomato", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 1, "unit": "dan" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Lave diri a epi kwit li nan 2 tas dlo ak yon ti sèl pandan 18 minit.",
+        "Koupe tomat, zonyon ak lay an ti moso.",
+        "Chofe 1 kuyè lwil nan yon chodyè, fè zonyon ak lay la tounen pandan 2 minit.",
+        "Ajoute tomat yo epi kite yo mijote 5 minit pou fè yon bèl sòs.",
+        "Kase ze yo anlè sòs la (oswa bat yo), kouvri chodyè a 4 minit jiskaske yo kwit.",
+        "Sèvi cho sou diri blan an."
+      ],
+      "fr": [
+        "Rincez le riz et faites-le cuire dans 2 tasses d'eau légèrement salée pendant 18 minutes.",
+        "Coupez les tomates, l'oignon et l'ail en petits dés.",
+        "Faites chauffer 1 c. à s. d'huile et faites revenir l'oignon et l'ail 2 minutes.",
+        "Ajoutez les tomates et laissez mijoter 5 minutes pour obtenir une sauce.",
+        "Cassez ou battez les œufs dans la sauce, couvrez 4 minutes jusqu'à cuisson.",
+        "Servez chaud sur le riz blanc."
+      ]
+    }
+  },
+  {
+    "id": "omlet_bannann",
+    "title": { "ht": "Omlèt tomat-zonyon ak bannann bouyi", "fr": "Omelette tomates-oignons et banane bouillie" },
+    "description": { "ht": "Yon manje rich an pwoteyin, pa twò gra, pafè pou maten oswa midi.", "fr": "Un repas riche en protéines, peu gras, idéal pour le matin ou le déjeuner." },
+    "mealTypes": ["breakfast", "lunch"],
+    "tags": ["filling", "high_protein", "quick", "budget", "light"],
+    "prepMinutes": 20,
+    "servings": 1,
+    "caloriesPerServing": 410,
+    "proteinGrams": 16,
+    "allergens": ["eggs"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "eggs", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "plantain", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "tomato", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "oil", "quantity": 0.5, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Kale bannann nan, koupe l an 3 moso epi bouyi l nan dlo pandan 15 minit.",
+        "Pandan tan sa a, koupe tomat ak zonyon an ti moso.",
+        "Bat ze yo ak yon ti sèl, melanje tomat ak zonyon ladan yo.",
+        "Kwit omlèt la nan yon ti degout lwil sou dife mwayen 3 minit chak bò.",
+        "Sèvi omlèt la bò kote bannann bouyi a."
+      ],
+      "fr": [
+        "Épluchez la banane plantain, coupez-la en tronçons et faites-la bouillir 15 minutes.",
+        "Pendant ce temps, coupez la tomate et l'oignon en petits dés.",
+        "Battez les œufs avec une pincée de sel, puis incorporez les légumes.",
+        "Faites cuire l'omelette dans un filet d'huile à feu moyen 3 minutes par face.",
+        "Servez l'omelette accompagnée de la banane bouillie."
+      ]
+    }
+  },
+  {
+    "id": "diri_fri_ayisyen",
+    "title": { "ht": "Diri sote ak ze ak zonyon", "fr": "Riz sauté aux œufs et oignons" },
+    "description": { "ht": "Rapid pou itilize rès diri ak ze pou yon dine ekonomik.", "fr": "Idéal pour utiliser du riz et des œufs en un repas rapide et économique." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "quick", "budget", "energizing"],
+    "prepMinutes": 20,
+    "servings": 2,
+    "caloriesPerServing": 460,
+    "proteinGrams": 15,
+    "allergens": ["eggs"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "rice", "quantity": 1.5, "unit": "tas" },
+      { "ingredientId": "eggs", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "tomato", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 1, "unit": "dan" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Sèvi ak diri ki deja kwit (oswa kwit diri a anvan).",
+        "Fè zonyon, lay ak tomat tounen nan 1 kuyè lwil pandan 3 minit.",
+        "Pouse legim yo sou kote, kase ze yo epi brase yo jiskaske yo fè ti moso.",
+        "Ajoute diri a, mete yon ti sèl epi sote tout ansanm pandan 4 minit."
+      ],
+      "fr": [
+        "Utilisez du riz déjà cuit (ou faites-le cuire au préalable).",
+        "Faites revenir l'oignon, l'ail et la tomate dans 1 c. à s. d'huile 3 minutes.",
+        "Poussez sur le côté, brouillez les œufs directement dans la poêle.",
+        "Ajoutez le riz, salez légèrement et faites sauter 4 minutes à feu vif."
+      ]
+    }
+  },
+  {
+    "id": "bannann_bouyi_ze",
+    "title": { "ht": "Bannann bouyi, ze bouyi ak sòs zonyon", "fr": "Banane bouillie, œufs durs et sauce oignons" },
+    "description": { "ht": "San lwil anpil, fasil pou dijere e trè ekonomik.", "fr": "Très peu gras, facile à digérer et très économique." },
+    "mealTypes": ["breakfast", "lunch", "dinner"],
+    "tags": ["light", "low_cal", "easy_digest", "budget", "quick"],
+    "prepMinutes": 20,
+    "servings": 1,
+    "caloriesPerServing": 360,
+    "proteinGrams": 14,
+    "allergens": ["eggs"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "plantain", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "eggs", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "tomato", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "oil", "quantity": 0.5, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Bouyi bannann nan pandan 15 minit epi bouyi ze yo 10 minit.",
+        "Koupe zonyon an wonn fen ak tomat an ti moso.",
+        "Fè zonyon ak tomat yo amoli nan mwatye kuyè lwil ak 2 kuyè dlo.",
+        "Kale ze yo epi sèvi ak bannann bouyi a ak ti sòs la anlè."
+      ],
+      "fr": [
+        "Faites bouillir la banane 15 minutes et les œufs 10 minutes.",
+        "Émincez l'oignon et coupez la tomate en dés.",
+        "Faites fondre l'oignon et la tomate dans 1/2 c. à s. d'huile et un peu d'eau.",
+        "Écalez les œufs et servez avec la banane et la sauce légère."
+      ]
+    }
+  },
+  {
+    "id": "labouyi_bannann",
+    "title": { "ht": "Labouyi bannann", "fr": "Bouillie de banane plantain" },
+    "description": { "ht": "Yon dejene tradisyonèl ayisyen ki bay anpil enèji.", "fr": "Un petit-déjeuner traditionnel haïtien doux et énergétique." },
+    "mealTypes": ["breakfast"],
+    "tags": ["energizing", "easy_digest", "budget", "quick"],
+    "prepMinutes": 20,
+    "servings": 2,
+    "caloriesPerServing": 320,
+    "proteinGrams": 6,
+    "allergens": ["dairy"],
+    "lowSodium": true,
+    "lowSugar": false,
+    "ingredients": [
+      { "ingredientId": "plantain", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "milk", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "sugar", "quantity": 1.5, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Kale yon bannann vèt, rape l oswa blennde l ak 2 tas dlo.",
+        "Mete melanj la nan yon chodyè sou dife mwayen epi brase san rete.",
+        "Lè l kòmanse epè (10 minit), ajoute lèt la, yon ti sèl ak sik.",
+        "Kite l mijote 5 minit ankò epi sèvi tyèd."
+      ],
+      "fr": [
+        "Épluchez une banane verte et râpez-la ou mixez-la avec 2 tasses d'eau.",
+        "Faites cuire à feu moyen en remuant constamment pour éviter les grumeaux.",
+        "Quand la bouillie épaissit (10 min), ajoutez le lait, une pincée de sel et le sucre.",
+        "Laissez mijoter 5 minutes et servez tiède."
+      ]
+    }
+  },
+  {
+    "id": "diri_kole_pwa_wouj",
+    "title": { "ht": "Diri kole ak pwa wouj", "fr": "Riz collé aux haricots rouges" },
+    "description": { "ht": "Klasik ayisyen ki rich an fib ak pwoteyin vejetal.", "fr": "Grand classique haïtien riche en fibres et protéines végétales." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "energizing", "budget"],
+    "prepMinutes": 45,
+    "servings": 3,
+    "caloriesPerServing": 490,
+    "proteinGrams": 15,
+    "allergens": [],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "rice", "quantity": 1.5, "unit": "tas" },
+      { "ingredientId": "red_beans", "quantity": 0.75, "unit": "tas" },
+      { "ingredientId": "onion", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Bouyi pwa wouj yo jiskaske yo mou epi konsève dlo pwa a.",
+        "Fè zonyon ak lay tounen nan 1 kuyè lwil, ajoute pwa yo pou 2 minit.",
+        "Vide 3 tas dlo pwa a, mete sèl epi lè l bouyi ajoute diri lave a.",
+        "Kouvri sou dife tou piti pandan 20 minit jiskaske diri a grenn."
+      ],
+      "fr": [
+        "Faites cuire les haricots rouges jusqu'à ce qu'ils soient tendres et gardez l'eau de cuisson.",
+        "Faites revenir l'oignon et l'ail dans 1 c. à s. d'huile, ajoutez les haricots 2 minutes.",
+        "Versez 3 tasses d'eau des haricots, salez et ajoutez le riz rincé à ébullition.",
+        "Couvrez à feu doux 20 minutes jusqu'à absorption complète."
+      ]
+    }
+  },
+  {
+    "id": "diri_blan_sos_pwa_nwa",
+    "title": { "ht": "Diri blan ak sòs pwa nwa", "fr": "Riz blanc et sauce aux haricots noirs" },
+    "description": { "ht": "Plat nasyonal ekonomik, pwoteyine e san vyann.", "fr": "Plat emblématique économique, riche en protéines végétales." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "high_protein", "budget"],
+    "prepMinutes": 45,
+    "servings": 3,
+    "caloriesPerServing": 470,
+    "proteinGrams": 16,
+    "allergens": [],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "rice", "quantity": 1.5, "unit": "tas" },
+      { "ingredientId": "black_beans", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "onion", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Bouyi pwa nwa yo ak lay jiskaske yo byen mou, kraze oswa pase yo nan paswa.",
+        "Fè zonyon tounen nan 1 kuyè lwil epi vide pwa kraze a ak dlo l.",
+        "Kite sòs pwa a mijote 12 minit sou dife dous.",
+        "Kwit diri blan an separeman epi sèvi cho ak sòs pwa nwa a."
+      ],
+      "fr": [
+        "Faites bouillir les haricots noirs avec l'ail jusqu'à tendreté, puis écrasez ou mixez.",
+        "Faites revenir l'oignon dans l'huile puis versez la purée de haricots et son bouillon.",
+        "Laissez mijoter la sauce 12 minutes à feu doux.",
+        "Servez sur un riz blanc bien chaud."
+      ]
+    }
+  },
+  {
+    "id": "mayi_moulen_sos_pwa",
+    "title": { "ht": "Mayi moulen ak sòs pwa nwa", "fr": "Semoule de maïs et sauce haricots noirs" },
+    "description": { "ht": "Yon dine tradisyonèl san glitèn ki plen vant pou ti pri.", "fr": "Un repas traditionnel sans gluten, rassasiant et très abordable." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "budget", "energizing"],
+    "prepMinutes": 40,
+    "servings": 3,
+    "caloriesPerServing": 450,
+    "proteinGrams": 14,
+    "allergens": [],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "cornmeal", "quantity": 1.5, "unit": "tas" },
+      { "ingredientId": "black_beans", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "onion", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Prepare sòs pwa nwa a ak lay, zonyon ak yon ti sèl.",
+        "Mete 3.5 tas dlo bouyi ak yon ti lwil ak sèl.",
+        "Vide mayi moulen an dousman pandan w ap brase pou pa fè boul.",
+        "Kouvri sou dife tou piti 18 minit epi sèvi ak sòs pwa nwa a."
+      ],
+      "fr": [
+        "Préparez la sauce aux haricots noirs avec ail, oignon et sel.",
+        "Portez 3,5 tasses d'eau à ébullition avec un filet d'huile et du sel.",
+        "Versez la semoule de maïs en pluie tout en remuant.",
+        "Couvrez à feu très doux 18 minutes et servez avec la sauce."
+      ]
+    }
+  },
+  {
+    "id": "mayi_moulen_aran",
+    "title": { "ht": "Mayi moulen ak aran sò", "fr": "Semoule de maïs au hareng saur" },
+    "description": { "ht": "Gou fò, ekonomik epi trè rich an pwoteyin.", "fr": "Savoureux, économique et riche en protéines." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "high_protein", "budget"],
+    "prepMinutes": 30,
+    "servings": 2,
+    "caloriesPerServing": 460,
+    "proteinGrams": 20,
+    "allergens": ["fish"],
+    "lowSodium": false,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "cornmeal", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "herring", "quantity": 1, "unit": "pòsyon" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "tomato", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "bell_pepper", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" }
+    ],
+    "steps": {
+      "ht": [
+        "Tranpe aran sò a nan dlo tyèd 10 minit pou retire sèl anplis, apresa file l.",
+        "Fè aran sò, zonyon, tomat ak piman dous tounen nan lwil 4 minit.",
+        "Ajoute 2.5 tas dlo; lè l bouyi, vide mayi moulen an epi brase.",
+        "Kouvri sou dife dous 18 minit jiskaske li byen kwit."
+      ],
+      "fr": [
+        "Dessalez le hareng saur 10 minutes dans l'eau tiède puis émiettez-le.",
+        "Faites revenir le hareng, l'oignon, la tomate et le poivron 4 minutes dans l'huile.",
+        "Ajoutez 2,5 tasses d'eau ; à ébullition, versez la semoule en remuant.",
+        "Laissez cuire à couvert et feu doux 18 minutes."
+      ]
+    }
+  },
+  {
+    "id": "espageti_ayisyen_sosis",
+    "title": { "ht": "Espageti ayisyen ak sosis", "fr": "Spaghetti haïtiens aux saucisses" },
+    "description": { "ht": "Dejene popilè rapid ki bay anpil fòs pou jounen an.", "fr": "Petit-déjeuner populaire rapide et très énergétique." },
+    "mealTypes": ["breakfast", "lunch"],
+    "tags": ["filling", "quick", "energizing"],
+    "prepMinutes": 20,
+    "servings": 2,
+    "caloriesPerServing": 540,
+    "proteinGrams": 17,
+    "allergens": ["gluten", "pork"],
+    "lowSodium": false,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "spaghetti", "quantity": 2, "unit": "pòsyon" },
+      { "ingredientId": "sausage", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "bell_pepper", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "tomato_paste", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" }
+    ],
+    "steps": {
+      "ht": [
+        "Bouyi espageti yo pandan 9 minit epi koule yo (kenbe yon ti dlo pat).",
+        "Koupe sosis, zonyon ak piman dous an tranch.",
+        "Fè sosis yo dore nan lwil, ajoute zonyon, piman ak pat tomat.",
+        "Ajoute 3 kuyè dlo pat la, melanje espageti yo epi sote 3 minit."
+      ],
+      "fr": [
+        "Faites cuire les spaghetti 9 minutes puis égouttez en gardant un peu d'eau de cuisson.",
+        "Coupez les saucisses, l'oignon et le poivron en rondelles.",
+        "Faites dorer les saucisses, ajoutez légumes et pâte de tomate.",
+        "Délayez avec un peu d'eau de cuisson, ajoutez les pâtes et mélangez 3 minutes."
+      ]
+    }
+  },
+  {
+    "id": "espageti_ze_tomat",
+    "title": { "ht": "Espageti ak ze ak sòs tomat", "fr": "Spaghetti aux œufs et sauce tomate" },
+    "description": { "ht": "Vèsyon pi ekonomik e san pòk nan espageti ayisyen an.", "fr": "Version plus économique et sans porc des spaghetti haïtiens." },
+    "mealTypes": ["breakfast", "lunch", "dinner"],
+    "tags": ["filling", "quick", "budget", "high_protein"],
+    "prepMinutes": 20,
+    "servings": 2,
+    "caloriesPerServing": 490,
+    "proteinGrams": 18,
+    "allergens": ["gluten", "eggs"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "spaghetti", "quantity": 2, "unit": "pòsyon" },
+      { "ingredientId": "eggs", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "tomato", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Bouyi espageti yo epi koule yo.",
+        "Fè tomat ak zonyon mijote nan lwil pandan 5 minit.",
+        "Ajoute espageti yo nan sòs la epi sèvi ak ze bouyi oswa ze bouye anlè."
+      ],
+      "fr": [
+        "Faites cuire puis égouttez les spaghetti.",
+        "Faites mijoter tomates et oignons dans l'huile pendant 5 minutes.",
+        "Mélangez les pâtes à la sauce et servez avec les œufs durs ou brouillés."
+      ]
+    }
+  },
+  {
+    "id": "labouyi_mayi",
+    "title": { "ht": "Labouyi mayi moulen", "fr": "Bouillie de maïs" },
+    "description": { "ht": "Dejene cho, ekonomik e fasil pou dijere.", "fr": "Petit-déjeuner chaud, économique et facile à digérer." },
+    "mealTypes": ["breakfast"],
+    "tags": ["energizing", "easy_digest", "budget", "quick"],
+    "prepMinutes": 18,
+    "servings": 2,
+    "caloriesPerServing": 310,
+    "proteinGrams": 7,
+    "allergens": ["dairy"],
+    "lowSodium": true,
+    "lowSugar": false,
+    "ingredients": [
+      { "ingredientId": "cornmeal", "quantity": 0.75, "unit": "tas" },
+      { "ingredientId": "milk", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "sugar", "quantity": 1.5, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Delye mayi moulen an nan 1 tas dlo frèt.",
+        "Vide l nan 2 tas dlo bouyi pandan w ap brase.",
+        "Kwit 12 minit sou dife dous, ajoute lèt, sik ak yon ti sèl."
+      ],
+      "fr": [
+        "Délayez la semoule de maïs dans 1 tasse d'eau froide.",
+        "Versez dans 2 tasses d'eau bouillante en remuant.",
+        "Cuisez 12 minutes à feu doux puis incorporez lait, sucre et sel."
+      ]
+    }
+  },
+  {
+    "id": "labouyi_avwan",
+    "title": { "ht": "Labouyi avwàn ak lèt", "fr": "Bouillie d'avoine au lait" },
+    "description": { "ht": "Rich an fib pou kenbe vant ou plen tout maten an.", "fr": "Riche en fibres pour rester rassasié toute la matinée." },
+    "mealTypes": ["breakfast"],
+    "tags": ["filling", "easy_digest", "quick", "budget"],
+    "prepMinutes": 10,
+    "servings": 1,
+    "caloriesPerServing": 300,
+    "proteinGrams": 11,
+    "allergens": ["gluten", "dairy"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "oats", "quantity": 0.75, "unit": "tas" },
+      { "ingredientId": "milk", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "sugar", "quantity": 0.5, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Mete avwàn, lèt ak mwatye tas dlo nan yon ti chodyè.",
+        "Kwit sou dife dous 7 minit pandan w ap brase.",
+        "Ajoute yon ti sèl ak mwatye kuyè sik epi sèvi cho."
+      ],
+      "fr": [
+        "Versez l'avoine, le lait et 1/2 tasse d'eau dans une casserole.",
+        "Laissez cuire 7 minutes à feu doux en remuant.",
+        "Ajoutez une pincée de sel et un peu de sucre puis servez chaud."
+      ]
+    }
+  },
+  {
+    "id": "pen_manba_bannann",
+    "title": { "ht": "Pen ak manba ak bannann mi", "fr": "Pain au manba et banane" },
+    "description": { "ht": "Kolasyon rapid, rich an enèji — pafè pou pran pwa.", "fr": "Collation rapide et énergétique — idéale pour prendre du poids." },
+    "mealTypes": ["breakfast", "snack"],
+    "tags": ["energizing", "high_protein", "quick", "budget"],
+    "prepMinutes": 5,
+    "servings": 1,
+    "caloriesPerServing": 430,
+    "proteinGrams": 14,
+    "allergens": ["gluten", "peanuts"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "bread", "quantity": 1, "unit": "pòsyon" },
+      { "ingredientId": "peanut_butter", "quantity": 2, "unit": "kuyè" },
+      { "ingredientId": "plantain", "quantity": 0.5, "unit": "inite" }
+    ],
+    "steps": {
+      "ht": [
+        "Koupe pen an an de epi pase manba anlè l.",
+        "Ajoute tranch bannann mi (oswa bannann bouyi) epi manje touswit."
+      ],
+      "fr": [
+        "Coupez le pain en deux et tartinez généreusement de manba.",
+        "Ajoutez des rondelles de banane mûre (ou bouillie) et dégustez."
+      ]
+    }
+  },
+  {
+    "id": "pen_zaboka_ze",
+    "title": { "ht": "Pen ak zaboka ak ze bouyi", "fr": "Pain à l'avocat et œuf dur" },
+    "description": { "ht": "Bon grès natirèl ak pwoteyin san fri.", "fr": "Bons lipides naturels et protéines sans friture." },
+    "mealTypes": ["breakfast", "snack"],
+    "tags": ["high_protein", "light", "quick"],
+    "prepMinutes": 12,
+    "servings": 1,
+    "caloriesPerServing": 390,
+    "proteinGrams": 13,
+    "allergens": ["gluten", "eggs"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "bread", "quantity": 1, "unit": "pòsyon" },
+      { "ingredientId": "avocado", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "eggs", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "lime", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Bouyi ze a pandan 10 minit epi koupe l an tranch.",
+        "Kraze zaboka a ak kèk gout ji sitwon ak yon ti sèl.",
+        "Pase zaboka a sou pen an epi depoze tranch ze yo anlè."
+      ],
+      "fr": [
+        "Faites cuire l'œuf dur 10 minutes puis coupez-le en rondelles.",
+        "Écrasez l'avocat avec du jus de citron vert et une pincée de sel.",
+        "Tartinez le pain et disposez l'œuf par-dessus."
+      ]
+    }
+  },
+  {
+    "id": "legim_ayisyen_senp",
+    "title": { "ht": "Legim ayisyen (san vyann)", "fr": "Légumes haïtiens mijotés (végétarien)" },
+    "description": { "ht": "Rich an fib ak vitamin, mwens kalori e bon pou sante.", "fr": "Riche en fibres et vitamines, léger et équilibré." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["light", "low_cal", "easy_digest", "budget"],
+    "prepMinutes": 35,
+    "servings": 3,
+    "caloriesPerServing": 210,
+    "proteinGrams": 6,
+    "allergens": [],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "cabbage", "quantity": 2, "unit": "tas" },
+      { "ingredientId": "eggplant", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "chayote", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "carrot", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "tomato_paste", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Lave epi koupe chou, berejèn, militon ak kawòt an moso.",
+        "Fè zonyon, lay ak pat tomat tounen nan 1 kuyè lwil.",
+        "Ajoute tout legim yo ak mwatye tas dlo, kouvri sou dife dous 25 minit.",
+        "Kraze legim yo leje ak yon pilon oswa kiyè epi sèvi cho."
+      ],
+      "fr": [
+        "Lavez et coupez chou, aubergine, mirliton et carotte en morceaux.",
+        "Faites revenir oignon, ail et pâte de tomate dans 1 c. à s. d'huile.",
+        "Ajoutez les légumes et 1/2 tasse d'eau, couvrez 25 minutes à feu doux.",
+        "Écrasez grossièrement les légumes et servez chaud."
+      ]
+    }
+  },
+  {
+    "id": "zepina_ze_diri",
+    "title": { "ht": "Zepina sote ak ze ak diri", "fr": "Épinards sautés aux œufs et riz" },
+    "description": { "ht": "Plat rapid ki rich an fè ak pwoteyin.", "fr": "Repas rapide riche en fer et en protéines." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["high_protein", "light", "low_cal", "quick", "budget"],
+    "prepMinutes": 25,
+    "servings": 2,
+    "caloriesPerServing": 380,
+    "proteinGrams": 16,
+    "allergens": ["eggs"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "spinach", "quantity": 2, "unit": "tas" },
+      { "ingredientId": "eggs", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "rice", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "onion", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" }
+    ],
+    "steps": {
+      "ht": [
+        "Kwit diri blan an pandan 18 minit.",
+        "Fè lay ak zonyon tounen nan lwil, ajoute zepina lave a pou 4 minit.",
+        "Kase ze yo anlè zepina a, brase 2 minit epi sèvi ak diri a."
+      ],
+      "fr": [
+        "Faites cuire le riz blanc pendant 18 minutes.",
+        "Faites revenir ail et oignon, ajoutez les épinards rincés 4 minutes.",
+        "Incorporez les œufs, remuez 2 minutes et servez avec le riz."
+      ]
+    }
+  },
+  {
+    "id": "poul_nan_sos_diri",
+    "title": { "ht": "Poul nan sòs ak diri blan", "fr": "Poulet en sauce et riz blanc" },
+    "description": { "ht": "Yon dine konplè ak anpil pwoteyin pou kenbe oswa pran pwa.", "fr": "Un repas complet riche en protéines pour maintenir ou prendre du poids." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "high_protein", "energizing"],
+    "prepMinutes": 40,
+    "servings": 2,
+    "caloriesPerServing": 560,
+    "proteinGrams": 32,
+    "allergens": [],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "chicken", "quantity": 2, "unit": "pòsyon" },
+      { "ingredientId": "rice", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "lime", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "tomato_paste", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" }
+    ],
+    "steps": {
+      "ht": [
+        "Netwaye poul la ak sitwon, epis li ak lay ak yon ti sèl.",
+        "Dore poul la nan 1 kuyè lwil, ajoute zonyon ak pat tomat.",
+        "Mete 1 tas dlo, kouvri epi kite mijote 25 minit.",
+        "Sèvi cho ak diri blan."
+      ],
+      "fr": [
+        "Nettoyez le poulet au citron vert, assaisonnez d'ail et de sel.",
+        "Faites dorer dans 1 c. à s. d'huile, ajoutez oignon et pâte de tomate.",
+        "Ajoutez 1 tasse d'eau, couvrez et laissez mijoter 25 minutes.",
+        "Servez chaud avec du riz blanc."
+      ]
+    }
+  },
+  {
+    "id": "pwason_gwo_sel_bannann",
+    "title": { "ht": "Pwason gwo sèl ak bannann bouyi", "fr": "Poisson en court-bouillon et banane bouillie" },
+    "description": { "ht": "Leje, rich an pwoteyin e pa gra — ekselan pou pèdi pwa.", "fr": "Léger, riche en protéines et sans friture — idéal pour perdre du poids." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["high_protein", "light", "low_cal", "easy_digest"],
+    "prepMinutes": 30,
+    "servings": 2,
+    "caloriesPerServing": 370,
+    "proteinGrams": 29,
+    "allergens": ["fish"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "fish", "quantity": 2, "unit": "pòsyon" },
+      { "ingredientId": "plantain", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "tomato", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "lime", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" }
+    ],
+    "steps": {
+      "ht": [
+        "Netwaye pwason an ak ji sitwon, mete lay ak yon ti sèl.",
+        "Mete pwason an nan yon chodyè ak zonyon, tomat ak 1 tas dlo.",
+        "Kouvri epi kwit 15 minit sou dife mwayen.",
+        "Sèvi ak bannann bouyi."
+      ],
+      "fr": [
+        "Nettoyez le poisson au citron vert, assaisonnez avec l'ail et un peu de sel.",
+        "Placez dans une casserole avec oignon, tomate et 1 tasse d'eau.",
+        "Couvrez et laissez pocher 15 minutes à feu moyen.",
+        "Servez accompagné de banane plantain bouillie."
+      ]
+    }
+  },
+  {
+    "id": "soup_joumou_senp",
+    "title": { "ht": "Soup joumou ekonomik", "fr": "Soupe joumou économique" },
+    "description": { "ht": "Soup joumou nouri san vyann chè, rich an vitamin A.", "fr": "Soupe joumou nourrissante sans viande coûteuse, riche en vitamine A." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "easy_digest", "budget", "light"],
+    "prepMinutes": 45,
+    "servings": 3,
+    "caloriesPerServing": 290,
+    "proteinGrams": 7,
+    "allergens": ["gluten"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "squash", "quantity": 2, "unit": "pòsyon" },
+      { "ingredientId": "cabbage", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "carrot", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "spaghetti", "quantity": 1, "unit": "pòsyon" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "lime", "quantity": 0.5, "unit": "inite" }
+    ],
+    "steps": {
+      "ht": [
+        "Bouyi joumou a jiskaske li mou epi kraze l byen fin.",
+        "Mete joumou kraze a nan 4 tas dlo ak kawòt, chou, zonyon ak lay.",
+        "Apre 15 minit, kase espageti yo an ti moso epi mete yo ladan.",
+        "Kwit 10 minit ankò, ajoute kèk gout sitwon epi sèvi cho."
+      ],
+      "fr": [
+        "Faites bouillir le giraumon jusqu'à tendreté puis réduisez-le en purée.",
+        "Diluez dans 4 tasses d'eau avec carottes, chou, oignon et ail.",
+        "Après 15 minutes, ajoutez les spaghetti cassés en petits morceaux.",
+        "Poursuivez 10 minutes, ajoutez un filet de citron vert et servez chaud."
+      ]
+    }
+  },
+  {
+    "id": "bouyon_legim_bannann",
+    "title": { "ht": "Bouyon legim ak patat ak bannann", "fr": "Bouillon de légumes, patate douce et banane" },
+    "description": { "ht": "Cho, reconfortan, ekonomik e fasil pou dijere.", "fr": "Chaud, réconfortant, économique et très digeste." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "easy_digest", "budget", "low_cal"],
+    "prepMinutes": 35,
+    "servings": 3,
+    "caloriesPerServing": 330,
+    "proteinGrams": 8,
+    "allergens": [],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "plantain", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "sweet_potato", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "spinach", "quantity": 2, "unit": "tas" },
+      { "ingredientId": "carrot", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "lime", "quantity": 0.5, "unit": "inite" }
+    ],
+    "steps": {
+      "ht": [
+        "Koupe bannann, patat ak kawòt an moso, mete bouyi nan 4 tas dlo ak lay ak zonyon.",
+        "Apre 20 minit, ajoute zepina a ak kèk gout sitwon.",
+        "Kite mijote 8 minit epi sèvi byen cho."
+      ],
+      "fr": [
+        "Coupez banane, patate douce et carotte, faites bouillir dans 4 tasses d'eau avec ail et oignon.",
+        "Au bout de 20 minutes, ajoutez les épinards et un filet de citron.",
+        "Laissez mijoter 8 minutes et servez bien chaud."
+      ]
+    }
+  },
+  {
+    "id": "patat_bouyi_aran",
+    "title": { "ht": "Patat bouyi ak sòs aran sò", "fr": "Patate douce bouillie et sauce hareng saur" },
+    "description": { "ht": "Plat senp, ekonomik e rich an enèji ak pwoteyin.", "fr": "Plat simple, économique et riche en énergie et protéines." },
+    "mealTypes": ["breakfast", "lunch", "dinner"],
+    "tags": ["filling", "high_protein", "budget", "quick"],
+    "prepMinutes": 25,
+    "servings": 2,
+    "caloriesPerServing": 410,
+    "proteinGrams": 18,
+    "allergens": ["fish"],
+    "lowSodium": false,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "sweet_potato", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "herring", "quantity": 1, "unit": "pòsyon" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "tomato", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" }
+    ],
+    "steps": {
+      "ht": [
+        "Kale epi bouyi patat yo pandan 20 minit.",
+        "Tranpe aran sò a 10 minit pou retire sèl, file l epi sote l ak zonyon ak tomat.",
+        "Sèvi sòs aran sò a sou patat bouyi a."
+      ],
+      "fr": [
+        "Épluchez et faites bouillir les patates douces 20 minutes.",
+        "Dessalez le hareng 10 minutes, émiettez-le et faites-le revenir avec oignon et tomate.",
+        "Servez la sauce sur les patates douces chaudes."
+      ]
+    }
+  },
+  {
+    "id": "salad_zaboka_tomat",
+    "title": { "ht": "Salad zaboka, tomat ak zonyon", "fr": "Salade d'avocat, tomates et oignons" },
+    "description": { "ht": "San dife, ultra rapid, fre e leje.", "fr": "Sans cuisson, ultra rapide, frais et léger." },
+    "mealTypes": ["snack", "lunch", "dinner"],
+    "tags": ["light", "low_cal", "quick", "easy_digest", "budget"],
+    "prepMinutes": 8,
+    "servings": 1,
+    "caloriesPerServing": 260,
+    "proteinGrams": 4,
+    "allergens": [],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "avocado", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "tomato", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "lime", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        "Koupe zaboka ak tomat an kib, koupe zonyon an fen.",
+        "Melanje tout ansanm ak ji sitwon ak yon ti sèl epi sèvi fre."
+      ],
+      "fr": [
+        "Coupez l'avocat et la tomate en dés, émincez l'oignon.",
+        "Assaisonnez avec le jus de citron vert et une pincée de sel puis servez frais."
+      ]
+    }
+  },
+  {
+    "id": "kribich_sote_diri",
+    "title": { "ht": "Kribich sote ak lay ak diri", "fr": "Crevettes sautées à l'ail et riz" },
+    "description": { "ht": "Rapid, rich an pwoteyin e leje.", "fr": "Rapide, riche en protéines et léger." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["high_protein", "quick", "light"],
+    "prepMinutes": 22,
+    "servings": 2,
+    "caloriesPerServing": 420,
+    "proteinGrams": 28,
+    "allergens": ["shellfish"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "shrimp", "quantity": 2, "unit": "pòsyon" },
+      { "ingredientId": "rice", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "bell_pepper", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "lime", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "oil", "quantity": 1, "unit": "kuyè" }
+    ],
+    "steps": {
+      "ht": [
+        "Kwit diri blan an pandan 18 minit.",
+        "Sote kribich yo ak lay, piman dous ak 1 kuyè lwil pandan 5 minit.",
+        "Ajoute ji sitwon epi sèvi sou diri a."
+      ],
+      "fr": [
+        "Faites cuire le riz blanc 18 minutes.",
+        "Faites sauter les crevettes avec ail et poivron dans 1 c. à s. d'huile pendant 5 minutes.",
+        "Arrosez de jus de citron vert et servez sur le riz."
+      ]
+    }
+  },
+  {
+    "id": "bannann_peze_chou_ze",
+    "title": { "ht": "Bannann peze ak chou ak ze", "fr": "Bananes pesées, chou croquant et œufs" },
+    "description": { "ht": "Bannann peze kroustiyan ak salad chou fre ak pwoteyin.", "fr": "Bananes pesées croustillantes avec chou croquant et protéines." },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "energizing", "budget"],
+    "prepMinutes": 25,
+    "servings": 2,
+    "caloriesPerServing": 490,
+    "proteinGrams": 15,
+    "allergens": ["eggs"],
+    "lowSodium": true,
+    "lowSugar": true,
+    "ingredients": [
+      { "ingredientId": "plantain", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "eggs", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "cabbage", "quantity": 1, "unit": "tas" },
+      { "ingredientId": "carrot", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "lime", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "oil", "quantity": 2, "unit": "kuyè" }
+    ],
+    "steps": {
+      "ht": [
+        "Koupe bannann vèt an tranch epè, fri yo 4 minit, peze yo plat epi refri yo 2 minit.",
+        "Rape kawòt ak chou, melanje ak ji sitwon pou yon pikliz rapid.",
+        "Sèvi bannann peze yo ak ze bouyi oswa fri epi salad chou a."
+      ],
+      "fr": [
+        "Coupez les bananes vertes en tronçons, faites frire 4 min, écrasez puis dorez 2 min.",
+        "Râpez chou et carotte, assaisonnez au citron vert pour un pikliz express.",
+        "Servez les bananes pesées avec les œufs et la salade croquante."
+      ]
+    }
+  }
+]

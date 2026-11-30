@@ -1,0 +1,160 @@
+import {
+    getIngredientPriceHTG,
+    INGREDIENT_BY_ID,
+    RECIPE_BY_ID,
+    RECIPES,
+    SubstitutionOption,
+    SUBSTITUTIONS,
+} from "../../data";
+import {
+    MealPlanEntry,
+    MealType,
+    PantryItem,
+    Recipe,
+    ShoppingListItem,
+    UserNutritionProfile,
+} from "../interfaces/types";
+import { estimateRecipeCostHTG, isRecipeSafeForProfile } from "./recommender";
+
+export function generateMealPlan(params: {
+  days: number;
+  pantry: PantryItem[];
+  profile: UserNutritionProfile;
+  localPriceMap: Record<string, number>;
+}): MealPlanEntry[] {
+  const { days, pantry, profile, localPriceMap } = params;
+  const pantryIds = new Set(pantry.map((p) => p.ingredientId));
+  const safeRecipes = RECIPES.filter((r) =>
+    isRecipeSafeForProfile(r, profile.restrictions),
+  );
+
+  const pickBest = (
+    mealType: MealType,
+    lastRecipeId?: string,
+  ): Recipe | undefined => {
+    const candidates = safeRecipes.filter((r) =>
+      r.mealTypes.includes(mealType),
+    );
+    const pool = candidates.length > 0 ? candidates : safeRecipes;
+
+    const ranked = [...pool].sort((a, b) => {
+      const aRepeatPenalty = a.id === lastRecipeId ? -50 : 0;
+      const bRepeatPenalty = b.id === lastRecipeId ? -50 : 0;
+
+      const aHits = a.ingredients.filter((i) =>
+        pantryIds.has(i.ingredientId),
+      ).length;
+      const bHits = b.ingredients.filter((i) =>
+        pantryIds.has(i.ingredientId),
+      ).length;
+
+      const aGoal =
+        profile.weightGoal === "lose"
+          ? -a.caloriesPerServing / 50
+          : profile.weightGoal === "gain"
+            ? a.caloriesPerServing / 50
+            : a.proteinGrams / 5;
+      const bGoal =
+        profile.weightGoal === "lose"
+          ? -b.caloriesPerServing / 50
+          : profile.weightGoal === "gain"
+            ? b.caloriesPerServing / 50
+            : b.proteinGrams / 5;
+
+      const aCost = estimateRecipeCostHTG(a, localPriceMap) / a.servings;
+      const bCost = estimateRecipeCostHTG(b, localPriceMap) / b.servings;
+
+      const aScore = aRepeatPenalty + aHits * 5 + aGoal - aCost / 60;
+      const bScore = bRepeatPenalty + bHits * 5 + bGoal - bCost / 60;
+      return bScore - aScore;
+    });
+
+    return ranked[0];
+  };
+
+  const entries: MealPlanEntry[] = [];
+  const lastByType: Partial<Record<MealType, string>> = {};
+  const slots: MealType[] = ["breakfast", "lunch", "dinner"];
+
+  for (let day = 0; day < days; day++) {
+    for (const slot of slots) {
+      const chosen = pickBest(slot, lastByType[slot]);
+      if (chosen) {
+        lastByType[slot] = chosen.id;
+        entries.push({
+          id: `day-${day}-${slot}`,
+          dayIndex: day,
+          mealType: slot,
+          recipeId: chosen.id,
+          servings: 1,
+        });
+      }
+    }
+  }
+
+  return entries;
+}
+
+export function buildSmartShoppingList(params: {
+  mealPlan: MealPlanEntry[];
+  pantry: PantryItem[];
+  localPriceMap: Record<string, number>;
+}): ShoppingListItem[] {
+  const { mealPlan, pantry, localPriceMap } = params;
+
+  const neededMap: Record<string, { qty: number; unit: string }> = {};
+
+  for (const entry of mealPlan) {
+    const recipe = RECIPE_BY_ID[entry.recipeId];
+    if (!recipe) continue;
+    const scale = entry.servings / recipe.servings;
+    for (const ing of recipe.ingredients) {
+      const current = neededMap[ing.ingredientId];
+      const scaledQty = ing.quantity * scale;
+      if (current) {
+        current.qty += scaledQty;
+      } else {
+        neededMap[ing.ingredientId] = { qty: scaledQty, unit: ing.unit };
+      }
+    }
+  }
+
+  const pantryQtyMap: Record<string, number> = {};
+  for (const p of pantry) {
+    pantryQtyMap[p.ingredientId] =
+      (pantryQtyMap[p.ingredientId] ?? 0) + p.quantity;
+  }
+
+  const items: ShoppingListItem[] = [];
+  for (const [ingredientId, { qty, unit }] of Object.entries(neededMap)) {
+    const inStock = pantryQtyMap[ingredientId] ?? 0;
+    const missing = Math.max(0, Number((qty - inStock).toFixed(2)));
+    if (missing > 0) {
+      const unitPrice = getIngredientPriceHTG(ingredientId, localPriceMap);
+      items.push({
+        ingredientId,
+        neededQuantity: missing,
+        unit: unit || INGREDIENT_BY_ID[ingredientId]?.defaultUnit || "inite",
+        estimatedCostHTG: Math.round(missing * unitPrice),
+        checked: false,
+        substitutedWithId: null,
+      });
+    }
+  }
+
+  return items.sort((a, b) => b.estimatedCostHTG - a.estimatedCostHTG);
+}
+
+export function getAvailableSubstitutions(
+  ingredientId: string,
+  pantry: PantryItem[],
+): Array<SubstitutionOption & { inPantry: boolean }> {
+  const pantryIds = new Set(pantry.map((p) => p.ingredientId));
+  const options = SUBSTITUTIONS[ingredientId] ?? [];
+  return options
+    .map((opt) => ({
+      ...opt,
+      inPantry: pantryIds.has(opt.ingredientId),
+    }))
+    .sort((a, b) => Number(b.inPantry) - Number(a.inPantry));
+}

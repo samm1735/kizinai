@@ -1,0 +1,25 @@
+{
+  "appTitle": "{{appName}}",
+  "tagline": "Asistan manje entèlijan pou Ayiti — menm san Entènèt",
+  "tabs": {
+    "home": "Akèy",
+    "pantry": "Gadmanje",
+    "planner": "Plan",
+    "shopping": "Kous",
+    "settings": "Paramèt"
+  },
+  "actions": {
+    "save": "Sove",
+    "cancel": "Anile",
+    "continue": "Kontinye",
+    "back": "Retounen",
+    "loadDemo": "Done Demo",
+    "reset": "Reyinisyalize"
+  },
+  "status": {
+    "offlineReady": "Fonksyone Òflayn",
+    "minutes": "{{count}} min",
+    "servings": "{{count}} pòsyon"
+  },
+  "disclaimer": "{{appName}} bay konsèy alimantè jeneral sèlman; li pa ranplase yon doktè oswa yon nitrisyonis."
+}

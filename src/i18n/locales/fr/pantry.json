@@ -1,0 +1,8 @@
+{
+  "title": "Mon garde-manger",
+  "subtitle": "Gérez vos aliments disponibles et vos prix locaux",
+  "addIngredient": "Ajouter un ingrédient",
+  "myLocalPrices": "Mes prix locaux (HTG)",
+  "demoLoaded": "Données démo chargées (riz, œufs, tomates, oignons, bananes)",
+  "empty": "Votre garde-manger est vide. Ajoutez des aliments ou utilisez Données démo."
+}

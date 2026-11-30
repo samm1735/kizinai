@@ -1,0 +1,14 @@
+{
+  "welcome": "Bienvenue sur {{appName}}",
+  "chooseLanguage": "Choisissez votre langue",
+  "creole": "Kreyòl Ayisyen",
+  "french": "Français",
+  "goalTitle": "Quel est votre objectif ?",
+  "goals": {
+    "maintain": "Maintenir mon poids",
+    "lose": "Perdre du poids",
+    "gain": "Prendre du poids"
+  },
+  "startBtn": "Commencer avec {{appName}}",
+  "demoShortcut": "Ou essayer avec les Données démo"
+}

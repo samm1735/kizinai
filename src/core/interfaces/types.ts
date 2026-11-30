@@ -1,0 +1,125 @@
+import { SupportedLocale } from "../../config/app.config";
+import { DietaryRestriction, WeightGoal } from "../../store/useAppStore";
+
+export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
+
+export type MealTag =
+  | "filling"
+  | "light"
+  | "high_protein"
+  | "low_cal"
+  | "energizing"
+  | "easy_digest"
+  | "quick"
+  | "budget";
+
+export interface BilingualText {
+  ht: string;
+  fr: string;
+}
+
+export interface Ingredient {
+  id: string;
+  name: BilingualText;
+  synonyms: string[]; // lowercase ht + fr + common spelling variants
+  category:
+    | "grain"
+    | "protein"
+    | "vegetable"
+    | "fruit"
+    | "dairy"
+    | "spice"
+    | "oil"
+    | "other";
+  defaultUnit: string; // e.g., "g", "cups", "unit", "tbsp"
+  defaultPriceHTG: number; // reference price per defaultUnit or standard market portion
+  allergens: DietaryRestriction[];
+}
+
+export interface RecipeIngredient {
+  ingredientId: string;
+  quantity: number;
+  unit: string;
+}
+
+export interface Recipe {
+  id: string;
+  title: BilingualText;
+  description: BilingualText;
+  mealTypes: MealType[];
+  tags: MealTag[];
+  prepMinutes: number;
+  servings: number;
+  caloriesPerServing: number;
+  proteinGrams: number;
+  allergens: DietaryRestriction[];
+  lowSodium: boolean;
+  lowSugar: boolean;
+  ingredients: RecipeIngredient[];
+  steps: {
+    ht: string[];
+    fr: string[];
+  };
+}
+
+export interface PantryItem {
+  ingredientId: string;
+  quantity: number;
+  unit: string;
+  updatedAt: string;
+}
+
+export interface LocalPriceOverride {
+  ingredientId: string;
+  priceHTG: number;
+  updatedAt: string;
+}
+
+export interface MealPlanEntry {
+  id: string;
+  dayIndex: number; // 0..6
+  mealType: MealType;
+  recipeId: string;
+  servings: number;
+}
+
+export interface ShoppingListItem {
+  ingredientId: string;
+  neededQuantity: number;
+  unit: string;
+  estimatedCostHTG: number;
+  checked: boolean;
+  substitutedWithId?: string | null;
+}
+
+export interface ParsedQueryIntent {
+  rawQuery: string;
+  locale: SupportedLocale;
+  mentionedIngredientIds: string[];
+  mealType?: MealType;
+  maxPrepMinutes?: number;
+  maxBudgetHTG?: number;
+  desiredTags: MealTag[];
+}
+
+export interface RecipeRecommendation {
+  recipe: Recipe;
+  score: number;
+  matchedIngredientIds: string[];
+  missingIngredientIds: string[];
+  estimatedCostHTG: number;
+  explanation: BilingualText;
+}
+
+export interface AuthUser {
+  id: string;
+  displayName: string;
+  isGuest: boolean;
+  email?: string;
+}
+
+export interface UserNutritionProfile {
+  weightGoal: WeightGoal;
+  restrictions: DietaryRestriction[];
+  dailyBudgetHTG: number;
+}

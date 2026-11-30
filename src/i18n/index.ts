@@ -1,0 +1,79 @@
+import { APP_CONFIG, SupportedLocale } from "../config/app.config";
+
+import htCommon from "./locales/ht/common.json";
+import htHome from "./locales/ht/home.json";
+import htOnboarding from "./locales/ht/onboarding.json";
+import htPantry from "./locales/ht/pantry.json";
+import htPlanner from "./locales/ht/planner.json";
+import htSettings from "./locales/ht/settings.json";
+import htShopping from "./locales/ht/shopping.json";
+
+import frCommon from "./locales/fr/common.json";
+import frHome from "./locales/fr/home.json";
+import frOnboarding from "./locales/fr/onboarding.json";
+import frPantry from "./locales/fr/pantry.json";
+import frPlanner from "./locales/fr/planner.json";
+import frSettings from "./locales/fr/settings.json";
+import frShopping from "./locales/fr/shopping.json";
+
+export const RESOURCES = {
+  ht: {
+    common: htCommon,
+    onboarding: htOnboarding,
+    home: htHome,
+    pantry: htPantry,
+    planner: htPlanner,
+    shopping: htShopping,
+    settings: htSettings,
+  },
+  fr: {
+    common: frCommon,
+    onboarding: frOnboarding,
+    home: frHome,
+    pantry: frPantry,
+    planner: frPlanner,
+    shopping: frShopping,
+    settings: frSettings,
+  },
+} as const;
+
+export type Namespace = keyof typeof RESOURCES.ht;
+
+function getNestedValue(obj: Record<string, unknown>, path: string): string {
+  const parts = path.split(".");
+  let current: unknown = obj;
+  for (const part of parts) {
+    if (current && typeof current === "object" && part in current) {
+      current = (current as Record<string, unknown>)[part];
+    } else {
+      return path;
+    }
+  }
+  return typeof current === "string" ? current : path;
+}
+
+export function translate(
+  locale: SupportedLocale,
+  namespace: Namespace,
+  key: string,
+  params?: Record<string, string | number>,
+): string {
+  const dict =
+    RESOURCES[locale]?.[namespace] ??
+    RESOURCES[APP_CONFIG.defaultLocale][namespace];
+  let text = getNestedValue(dict as Record<string, unknown>, key);
+
+  const mergedParams: Record<string, string | number> = {
+    appName: APP_CONFIG.appName,
+    ...params,
+  };
+
+  for (const [paramKey, paramValue] of Object.entries(mergedParams)) {
+    text = text.replace(
+      new RegExp(`\\{\\{${paramKey}\\}\\}`, "g"),
+      String(paramValue),
+    );
+  }
+
+  return text;
+}

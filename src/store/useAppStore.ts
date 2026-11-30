@@ -1,0 +1,85 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { APP_CONFIG, SupportedLocale, ThemeMode } from "../config/app.config";
+import { Namespace, translate } from "../i18n";
+
+export type WeightGoal = "maintain" | "lose" | "gain";
+
+export type DietaryRestriction =
+  | "peanuts"
+  | "fish"
+  | "shellfish"
+  | "eggs"
+  | "dairy"
+  | "gluten"
+  | "pork"
+  | "vegetarian"
+  | "low_sodium"
+  | "low_sugar";
+
+interface AppState {
+  locale: SupportedLocale;
+  theme: ThemeMode;
+  hasCompletedOnboarding: boolean;
+  weightGoal: WeightGoal;
+  restrictions: DietaryRestriction[];
+  dailyBudgetHTG: number;
+
+  setLocale: (locale: SupportedLocale) => void;
+  toggleLocale: () => void;
+  setTheme: (theme: ThemeMode) => void;
+  toggleTheme: () => void;
+  completeOnboarding: () => void;
+  setWeightGoal: (goal: WeightGoal) => void;
+  toggleRestriction: (restriction: DietaryRestriction) => void;
+  setDailyBudgetHTG: (amount: number) => void;
+  t: (
+    namespace: Namespace,
+    key: string,
+    params?: Record<string, string | number>,
+  ) => string;
+}
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => ({
+      locale: APP_CONFIG.defaultLocale,
+      theme: APP_CONFIG.defaultTheme,
+      hasCompletedOnboarding: false,
+      weightGoal: "maintain",
+      restrictions: [],
+      dailyBudgetHTG: APP_CONFIG.defaults.dailyBudgetHTG,
+
+      setLocale: (locale) => set({ locale }),
+      toggleLocale: () =>
+        set((state) => ({ locale: state.locale === "ht" ? "fr" : "ht" })),
+      setTheme: (theme) => set({ theme }),
+      toggleTheme: () =>
+        set((state) => ({ theme: state.theme === "light" ? "dark" : "light" })),
+      completeOnboarding: () => set({ hasCompletedOnboarding: true }),
+      setWeightGoal: (weightGoal) => set({ weightGoal }),
+      toggleRestriction: (restriction) =>
+        set((state) => ({
+          restrictions: state.restrictions.includes(restriction)
+            ? state.restrictions.filter((r) => r !== restriction)
+            : [...state.restrictions, restriction],
+        })),
+      setDailyBudgetHTG: (dailyBudgetHTG) => set({ dailyBudgetHTG }),
+      t: (namespace, key, params) =>
+        translate(get().locale, namespace, key, params),
+    }),
+    {
+      name: `${APP_CONFIG.appName.toLowerCase()}-app-prefs`,
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({
+        locale: state.locale,
+        theme: state.theme,
+        hasCompletedOnboarding: state.hasCompletedOnboarding,
+        weightGoal: state.weightGoal,
+        restrictions: state.restrictions,
+        dailyBudgetHTG: state.dailyBudgetHTG,
+      }),
+    },
+  ),
+);

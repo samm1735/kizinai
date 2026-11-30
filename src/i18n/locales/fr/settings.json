@@ -1,0 +1,11 @@
+{
+  "title": "Paramètres",
+  "language": "Langue",
+  "appearance": "Apparence",
+  "lightMode": "Mode clair",
+  "darkMode": "Mode sombre",
+  "allergiesTitle": "Allergies et précautions",
+  "accountTitle": "Compte et synchronisation",
+  "guestMode": "Mode invité (100 % local sur l'appareil)",
+  "cloudComingSoon": "La synchronisation cloud est prête pour la prochaine version."
+}

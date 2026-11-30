@@ -1,0 +1,21 @@
+{
+  "title": "Kisa n ap kwit jodi a?",
+  "promptPlaceholder": "Egz: M gen diri, ze ak tomat. M vle yon manje ki bay fòs, rapid...",
+  "searchBtn": "Chèche resèt",
+  "quickPrefs": "Preferans rapid",
+  "prefs": {
+    "filling": "Ki plen vant",
+    "light": "Leje",
+    "highProtein": "Rich an pwoteyin",
+    "lowCal": "Mwens kalori",
+    "energizing": "Bay enèji",
+    "easyDigest": "Fasil pou dijere",
+    "quick": "Rapid (<25 min)",
+    "budget": "Ti bidjè"
+  },
+  "resultsTitle": "Resèt nou rekòmande",
+  "whyMatch": "Poukisa resèt sa a",
+  "estimatedCost": "Pri estime",
+  "missingCount": "Manke {{count}} engredyan",
+  "allAvailable": "Ou gen tout engredyan yo"
+}

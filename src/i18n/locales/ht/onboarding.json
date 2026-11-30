@@ -1,0 +1,14 @@
+{
+  "welcome": "Byenvini sou {{appName}}",
+  "chooseLanguage": "Chwazi lang ou prefere",
+  "creole": "Kreyòl Ayisyen",
+  "french": "Français",
+  "goalTitle": "Ki objektif ou?",
+  "goals": {
+    "maintain": "Kenbe pwa mwen",
+    "lose": "Pèdi pwa",
+    "gain": "Pran pwa"
+  },
+  "startBtn": "Kòmanse ak {{appName}}",
+  "demoShortcut": "Oswa eseye ak Done Demo"
+}

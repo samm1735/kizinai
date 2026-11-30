@@ -1,0 +1,9 @@
+{
+  "title": "Routine alimentaire",
+  "generateBtn": "Générer un plan de {{days}} jours",
+  "swapMeal": "Remplacer le plat",
+  "dailyBudget": "Budget journalier",
+  "breakfast": "Petit-déjeuner",
+  "lunch": "Déjeuner",
+  "dinner": "Dîner"
+}

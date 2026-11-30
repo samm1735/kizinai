@@ -1,0 +1,51 @@
+{
+  "plantain": [
+    { "ingredientId": "sweet_potato", "note": { "ht": "Bouyi oswa fri patat nan plas bannann.", "fr": "Faites bouillir ou frire la patate douce à la place de la banane plantain." } },
+    { "ingredientId": "cornmeal", "note": { "ht": "Mayi moulen bay menm enèji pou ti pri.", "fr": "La semoule de maïs apporte une énergie similaire à petit prix." } }
+  ],
+  "chicken": [
+    { "ingredientId": "eggs", "note": { "ht": "Ze se yon ekselan pwoteyin ki pi bon mache.", "fr": "Les œufs offrent des protéines complètes à moindre coût." } },
+    { "ingredientId": "black_beans", "note": { "ht": "Pwa nwa ranplase vyann ak bon pwoteyin vejetal.", "fr": "Les haricots noirs remplacent la viande avec de bonnes protéines végétales." } },
+    { "ingredientId": "herring", "note": { "ht": "Yon ti moso aran sò bay anpil gou nan sòs.", "fr": "Un peu de hareng saur relève très bien les sauces." } }
+  ],
+  "fish": [
+    { "ingredientId": "herring", "note": { "ht": "Aran sò pi fasil pou konsève san frijidè.", "fr": "Le hareng saur se conserve facilement sans réfrigérateur." } },
+    { "ingredientId": "eggs", "note": { "ht": "Sèvi ak ze bouyi oswa omlèt kòm pwoteyin.", "fr": "Utilisez des œufs bouillis ou en omelette comme source de protéines." } }
+  ],
+  "sausage": [
+    { "ingredientId": "eggs", "note": { "ht": "Ze bouye nan espageti se yon altènativ san pòk e mwens gra.", "fr": "Des œufs brouillés dans les spaghetti sont plus légers et sans porc." } },
+    { "ingredientId": "herring", "note": { "ht": "Espageti ak aran sò se yon klasik ayisyen.", "fr": "Les spaghetti au hareng saur sont un grand classique haïtien." } }
+  ],
+  "tomato": [
+    { "ingredientId": "tomato_paste", "note": { "ht": "1 kuyè pat tomat ak yon ti dlo ranplase 1 tomat fre.", "fr": "1 c. à s. de pâte de tomate diluée remplace 1 tomate fraîche." } }
+  ],
+  "tomato_paste": [
+    { "ingredientId": "tomato", "note": { "ht": "Kraze 1–2 tomat fre pou fè sòs la.", "fr": "Écrasez 1 à 2 tomates fraîches pour préparer la sauce." } }
+  ],
+  "butter": [
+    { "ingredientId": "oil", "note": { "ht": "Sèvi ak 1 kuyè lwil nan plas bè.", "fr": "Utilisez 1 c. à s. d'huile à la place du beurre." } },
+    { "ingredientId": "avocado", "note": { "ht": "Zaboka kraze sou pen ranplase bè natirèlman.", "fr": "L'avocat écrasé sur le pain remplace naturellement le beurre." } }
+  ],
+  "oil": [
+    { "ingredientId": "butter", "note": { "ht": "Fonn yon ti bè nan chodyè a.", "fr": "Faites fondre un peu de beurre dans la poêle." } }
+  ],
+  "cabbage": [
+    { "ingredientId": "spinach", "note": { "ht": "Zepina kwit pi vit epi li rich an fè.", "fr": "Les épinards cuisent plus vite et sont riches en fer." } },
+    { "ingredientId": "chayote", "note": { "ht": "Militon koupe fen mache trè byen nan legim.", "fr": "Le mirliton émincé fonctionne très bien dans les légumes." } }
+  ],
+  "spinach": [
+    { "ingredientId": "cabbage", "note": { "ht": "Chou koupe fen ranplase zepina fasilman.", "fr": "Le chou finement coupé remplace facilement les épinards." } }
+  ],
+  "black_beans": [
+    { "ingredientId": "red_beans", "note": { "ht": "Pwa wouj gen menm valè nitritif ak pwa nwa.", "fr": "Les haricots rouges ont une valeur nutritive équivalente aux noirs." } }
+  ],
+  "red_beans": [
+    { "ingredientId": "black_beans", "note": { "ht": "Pwa nwa ranplase pwa wouj nan diri kole oswa sòs.", "fr": "Les haricots noirs remplacent les rouges dans le riz collé ou en sauce." } }
+  ],
+  "milk": [
+    { "ingredientId": "oats", "note": { "ht": "Melanje avwàn ak dlo tyèd pou fè yon baz krèm san lèt.", "fr": "Mixez l'avoine avec de l'eau tiède pour une base onctueuse sans lait." } }
+  ],
+  "bell_pepper": [
+    { "ingredientId": "onion", "note": { "ht": "Sèvi ak plis zonyon ak lay pou bay gou.", "fr": "Ajoutez un peu plus d'oignon et d'ail pour parfumer le plat." } }
+  ]
+}

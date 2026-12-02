@@ -30,4 +30,22 @@ export const SQLITE_SCHEMA = `
     checked INTEGER NOT NULL DEFAULT 0,
     substituted_with_id TEXT
   );
+
+  CREATE TABLE IF NOT EXISTS user_profiles (
+    id TEXT PRIMARY KEY NOT NULL,
+    full_name TEXT NOT NULL,
+    email TEXT,
+    age INTEGER,
+    height_cm REAL,
+    weight_kg REAL,
+    activity_level TEXT NOT NULL DEFAULT 'moderate',
+    household_size INTEGER NOT NULL DEFAULT 1,
+    weight_goal TEXT NOT NULL DEFAULT 'maintain',
+    restrictions_json TEXT NOT NULL DEFAULT '[]',
+    daily_budget_htg REAL NOT NULL DEFAULT 500,
+    is_guest INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    synced_at TEXT
+  );
 `;

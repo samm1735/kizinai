@@ -4,12 +4,14 @@ import { useColorScheme } from "nativewind";
 import { useEffect } from "react";
 import "../../global.css";
 import { useAppStore } from "../store/useAppStore";
+import { useAuthStore } from "../store/useAuthStore";
 import { useKitchenStore } from "../store/useKitchenStore";
 import { useThemeColors } from "../theme/useThemeColors";
 
 export default function RootLayout() {
   const theme = useAppStore((s) => s.theme);
-  const hydrate = useKitchenStore((s) => s.hydrate);
+  const hydrateKitchen = useKitchenStore((s) => s.hydrate);
+  const hydrateAuth = useAuthStore((s) => s.hydrateAuth);
   const colors = useThemeColors();
   const { setColorScheme } = useColorScheme();
   const isDark = theme === "dark";
@@ -19,10 +21,13 @@ export default function RootLayout() {
   }, [theme, setColorScheme]);
 
   useEffect(() => {
-    hydrate().catch(() => {
+    hydrateKitchen().catch(() => {
       // Prevent unhandled rejection if local storage initialization is interrupted
     });
-  }, [hydrate]);
+    hydrateAuth().catch(() => {
+      // Prevent unhandled rejection if auth hydration is interrupted
+    });
+  }, [hydrateKitchen, hydrateAuth]);
 
   return (
     <>

@@ -18,19 +18,22 @@ import {
   BottomSheetModal,
 } from "../../components/ui";
 import { APP_CONFIG, SupportedLocale } from "../../config/app.config";
-import { AuthUser } from "../../core/interfaces/types";
+import { estimateDailyCalories } from "../../core/engine/nutrition";
+import { ActivityLevel } from "../../core/interfaces/types";
 import { DEMO_SEED, getIngredientPriceHTG, INGREDIENTS } from "../../data";
 import { formatUnit, translate } from "../../i18n";
-import { getAuthProvider } from "../../providers";
 import {
   DietaryRestriction,
   useAppStore,
   WeightGoal,
 } from "../../store/useAppStore";
+import { useAuthStore } from "../../store/useAuthStore";
 import { useKitchenStore } from "../../store/useKitchenStore";
 import { useThemeColors } from "../../theme/useThemeColors";
 
 const WEIGHT_GOALS: WeightGoal[] = ["maintain", "lose", "gain"];
+const HOUSEHOLD_OPTIONS = [1, 2, 3, 4] as const;
+const ACTIVITY_OPTIONS: ActivityLevel[] = ["sedentary", "moderate", "active"];
 
 const ALL_RESTRICTIONS: DietaryRestriction[] = [
   "peanuts",
@@ -53,6 +56,13 @@ function normalizeSearch(value: string): string {
     .trim();
 }
 
+function parseOptionalNumber(raw: string): number | undefined {
+  const cleaned = raw.replace(",", ".").trim();
+  if (!cleaned) return undefined;
+  const num = Number(cleaned);
+  return Number.isFinite(num) && num > 0 ? num : undefined;
+}
+
 export default function SettingsScreen() {
   const router = useRouter();
   const locale = useAppStore((s) => s.locale);
@@ -67,14 +77,27 @@ export default function SettingsScreen() {
   const setDailyBudgetHTG = useAppStore((s) => s.setDailyBudgetHTG);
   const resetOnboarding = useAppStore((s) => s.resetOnboarding);
 
+  const user = useAuthStore((s) => s.user);
+  const updateProfile = useAuthStore((s) => s.updateProfile);
+  const signOut = useAuthStore((s) => s.signOut);
+
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
   const setLocalPrice = useKitchenStore((s) => s.setLocalPrice);
   const loadDemoData = useKitchenStore((s) => s.loadDemoData);
   const colors = useThemeColors();
   const isDark = theme === "dark";
 
-  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [budgetInput, setBudgetInput] = useState(String(dailyBudgetHTG));
+  const [profileModalVisible, setProfileModalVisible] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [editAge, setEditAge] = useState("");
+  const [editHeight, setEditHeight] = useState("");
+  const [editWeight, setEditWeight] = useState("");
+  const [editActivity, setEditActivity] = useState<ActivityLevel>("moderate");
+  const [editHousehold, setEditHousehold] = useState<number>(1);
+  const [savingProfile, setSavingProfile] = useState(false);
+
   const [allergiesModalVisible, setAllergiesModalVisible] = useState(false);
   const [pricesModalVisible, setPricesModalVisible] = useState(false);
   const [priceSearch, setPriceSearch] = useState("");
@@ -85,27 +108,17 @@ export default function SettingsScreen() {
   const [demoLoadedNotice, setDemoLoadedNotice] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    getAuthProvider()
-      .getCurrentUser()
-      .then((user) => {
-        if (active) setAuthUser(user);
-      })
-      .catch(() => {
-        // Fallback cleanly to local guest display name
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
     setBudgetInput(String(dailyBudgetHTG));
   }, [dailyBudgetHTG]);
 
   const customPriceCount = useMemo(
     () => Object.keys(localPriceMap).length,
     [localPriceMap],
+  );
+
+  const calorieTarget = useMemo(
+    () => estimateDailyCalories(user ? { ...user, weightGoal } : null),
+    [user, weightGoal],
   );
 
   const filteredIngredients = useMemo(() => {
@@ -116,6 +129,39 @@ export default function SettingsScreen() {
       return candidates.some((text) => normalizeSearch(text).includes(q));
     });
   }, [priceSearch]);
+
+  const openEditProfileModal = () => {
+    setEditName(user?.fullName ?? "");
+    setEditEmail(user?.email ?? "");
+    setEditAge(user?.age ? String(user.age) : "");
+    setEditHeight(user?.heightCm ? String(user.heightCm) : "");
+    setEditWeight(user?.weightKg ? String(user.weightKg) : "");
+    setEditActivity(user?.activityLevel ?? "moderate");
+    setEditHousehold(user?.householdSize ?? 1);
+    setProfileModalVisible(true);
+  };
+
+  const handleSaveProfile = async () => {
+    if (savingProfile) return;
+    const trimmedName = editName.trim();
+    if (!trimmedName) return;
+
+    setSavingProfile(true);
+    try {
+      await updateProfile({
+        fullName: trimmedName,
+        email: editEmail.trim() || undefined,
+        age: parseOptionalNumber(editAge),
+        heightCm: parseOptionalNumber(editHeight),
+        weightKg: parseOptionalNumber(editWeight),
+        activityLevel: editActivity,
+        householdSize: editHousehold,
+      });
+      setProfileModalVisible(false);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const handleBudgetStep = (delta: number) => {
     const next = Math.max(100, dailyBudgetHTG + delta);
@@ -152,11 +198,14 @@ export default function SettingsScreen() {
     setLoadingDemo(true);
     try {
       setDailyBudgetHTG(DEMO_SEED.dailyBudgetHTG);
-      await loadDemoData({
-        weightGoal,
-        restrictions,
-        dailyBudgetHTG: DEMO_SEED.dailyBudgetHTG,
-      });
+      await loadDemoData(
+        {
+          weightGoal,
+          restrictions,
+          dailyBudgetHTG: DEMO_SEED.dailyBudgetHTG,
+        },
+        user?.householdSize,
+      );
       setDemoLoadedNotice(true);
     } finally {
       setLoadingDemo(false);
@@ -168,16 +217,20 @@ export default function SettingsScreen() {
     router.replace("/onboarding" as never);
   };
 
+  const handleLogout = async () => {
+    await signOut();
+    router.replace("/onboarding" as never);
+  };
+
   const localeOptions: Array<{ code: SupportedLocale; label: string }> = [
     { code: "ht", label: translate(locale, "onboarding", "creole") },
     { code: "fr", label: translate(locale, "onboarding", "french") },
   ];
 
-  const userDisplayName = authUser
-    ? authUser.isGuest
-      ? translate(locale, "settings", "guestDisplayName")
-      : authUser.displayName
-    : translate(locale, "settings", "guestDisplayName");
+  const userDisplayName =
+    user?.fullName?.trim() || translate(locale, "settings", "guestDisplayName");
+  const avatarInitial = userDisplayName.charAt(0).toUpperCase() || "?";
+  const householdSize = user?.householdSize ?? 1;
 
   return (
     <View className="flex-1 bg-canvas">
@@ -186,8 +239,69 @@ export default function SettingsScreen() {
         contentContainerClassName="p-4 gap-4 pb-12"
         keyboardShouldPersistTaps="handled"
       >
-        {/* Card 1: Language & Appearance */}
+        {/* Profile Card */}
         <FadeInView delay={0}>
+          <AppCard className="gap-3.5">
+            <View className="flex-row items-center justify-between gap-3">
+              <View className="flex-row items-center gap-3 flex-1">
+                <View className="w-12 h-12 rounded-full bg-primary-soft border border-primary/20 items-center justify-center shrink-0">
+                  <Text className="text-lg font-extrabold text-primary">
+                    {avatarInitial}
+                  </Text>
+                </View>
+
+                <View className="flex-1">
+                  <Text className="text-xs font-bold uppercase tracking-wider text-muted">
+                    {translate(locale, "settings", "profileTitle")}
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    className="text-base font-extrabold text-ink mt-0.5"
+                  >
+                    {userDisplayName}
+                  </Text>
+                  {user?.email ? (
+                    <Text numberOfLines={1} className="text-xs text-muted">
+                      {user.email}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+
+              {user && (
+                <AppButton
+                  label={translate(locale, "settings", "editProfile")}
+                  onPress={openEditProfileModal}
+                  icon="create-outline"
+                  variant="secondary"
+                  size="sm"
+                />
+              )}
+            </View>
+
+            <View className="flex-row flex-wrap items-center gap-2 pt-2.5 border-t border-border">
+              <Badge
+                label={translate(locale, "settings", "householdValue", {
+                  count: householdSize,
+                })}
+                icon="people-outline"
+                variant="neutral"
+              />
+              {calorieTarget !== null && (
+                <Badge
+                  label={translate(locale, "settings", "calorieTargetValue", {
+                    kcal: calorieTarget,
+                  })}
+                  icon="flame-outline"
+                  variant="accent"
+                />
+              )}
+            </View>
+          </AppCard>
+        </FadeInView>
+
+        {/* Card 1: Language & Appearance */}
+        <FadeInView delay={30}>
           <AppCard className="gap-4">
             <View className="flex-row items-center gap-2">
               <Ionicons
@@ -265,7 +379,7 @@ export default function SettingsScreen() {
         </FadeInView>
 
         {/* Card 2: Goals, Budget & Safety */}
-        <FadeInView delay={40}>
+        <FadeInView delay={60}>
           <AppCard className="gap-4">
             <View className="flex-row items-center gap-2">
               <Ionicons
@@ -380,7 +494,7 @@ export default function SettingsScreen() {
         </FadeInView>
 
         {/* Card 3: My Local Market Prices */}
-        <FadeInView delay={80}>
+        <FadeInView delay={90}>
           <AppCard
             onPress={() => {
               setPriceSearch("");
@@ -452,7 +566,9 @@ export default function SettingsScreen() {
                 </Text>
               </View>
               <Text className="text-xs text-muted">
-                {translate(locale, "settings", "guestMode")}
+                {user?.isGuest
+                  ? translate(locale, "settings", "guestMode")
+                  : translate(locale, "settings", "localAccountMode")}
               </Text>
               <Text className="text-xs text-muted">
                 {translate(locale, "settings", "cloudComingSoon")}
@@ -486,6 +602,22 @@ export default function SettingsScreen() {
                 className="flex-1"
               />
             </View>
+
+            {/* Logout Button */}
+            <AnimatedPressable
+              onPress={handleLogout}
+              accessibilityRole="button"
+              className="flex-row items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-surface border border-danger/35"
+            >
+              <Ionicons
+                name="log-out-outline"
+                size={16}
+                color={colors.danger}
+              />
+              <Text className="text-xs font-bold text-danger">
+                {translate(locale, "settings", "logout")}
+              </Text>
+            </AnimatedPressable>
           </AppCard>
         </FadeInView>
 
@@ -494,6 +626,190 @@ export default function SettingsScreen() {
           {translate(locale, "common", "disclaimer")}
         </Text>
       </ScrollView>
+
+      {/* Modal 0: Edit User Profile */}
+      <BottomSheetModal
+        visible={profileModalVisible}
+        onClose={() => setProfileModalVisible(false)}
+        title={translate(locale, "settings", "editProfile")}
+        subtitle={translate(locale, "settings", "editProfileSubtitle")}
+        maxHeightClassName="max-h-[85%]"
+      >
+        <ScrollView
+          contentContainerClassName="gap-3.5 pb-4"
+          keyboardShouldPersistTaps="handled"
+        >
+          <View className="gap-1.5">
+            <Text className="text-xs font-bold text-muted">
+              {translate(locale, "onboarding", "nameLabel")} *
+            </Text>
+            <TextInput
+              value={editName}
+              onChangeText={setEditName}
+              placeholder={translate(locale, "onboarding", "namePlaceholder")}
+              placeholderTextColor={colors.muted}
+              autoCapitalize="words"
+              className="bg-surface text-ink px-3.5 py-2.5 rounded-xl border border-border text-sm font-medium"
+            />
+          </View>
+
+          <View className="gap-1.5">
+            <Text className="text-xs font-bold text-muted">
+              {translate(locale, "onboarding", "emailLabel")}
+            </Text>
+            <TextInput
+              value={editEmail}
+              onChangeText={setEditEmail}
+              placeholder={translate(locale, "onboarding", "emailPlaceholder")}
+              placeholderTextColor={colors.muted}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              className="bg-surface text-ink px-3.5 py-2.5 rounded-xl border border-border text-sm font-medium"
+            />
+          </View>
+
+          {/* Household Size */}
+          <View className="gap-1.5">
+            <Text className="text-xs font-bold text-muted">
+              {translate(locale, "settings", "householdLabel")}
+            </Text>
+            <View className="flex-row gap-2">
+              {HOUSEHOLD_OPTIONS.map((count) => {
+                const active = editHousehold === count;
+                const label =
+                  count === 4
+                    ? translate(locale, "onboarding", "personCountPlus")
+                    : translate(locale, "onboarding", "personCount", { count });
+                return (
+                  <AnimatedPressable
+                    key={count}
+                    onPress={() => setEditHousehold(count)}
+                    className={`flex-1 py-2.5 px-1.5 rounded-xl border items-center justify-center ${
+                      active
+                        ? "bg-primary border-primary"
+                        : "bg-surface border-border"
+                    }`}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      className={`text-xs font-bold ${
+                        active ? "text-on-primary" : "text-ink"
+                      }`}
+                    >
+                      {label}
+                    </Text>
+                  </AnimatedPressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Body Stats */}
+          <View className="flex-row gap-2.5">
+            <View className="flex-1 gap-1.5">
+              <Text className="text-xs font-bold text-muted">
+                {translate(locale, "onboarding", "ageLabel")}
+              </Text>
+              <TextInput
+                value={editAge}
+                onChangeText={setEditAge}
+                keyboardType="numeric"
+                placeholder={translate(locale, "onboarding", "agePlaceholder")}
+                placeholderTextColor={colors.muted}
+                className="bg-surface text-ink px-3 py-2.5 rounded-xl border border-border text-sm font-semibold text-center"
+              />
+            </View>
+
+            <View className="flex-1 gap-1.5">
+              <Text className="text-xs font-bold text-muted">
+                {translate(locale, "onboarding", "heightLabel")}
+              </Text>
+              <TextInput
+                value={editHeight}
+                onChangeText={setEditHeight}
+                keyboardType="numeric"
+                placeholder={translate(
+                  locale,
+                  "onboarding",
+                  "heightPlaceholder",
+                )}
+                placeholderTextColor={colors.muted}
+                className="bg-surface text-ink px-3 py-2.5 rounded-xl border border-border text-sm font-semibold text-center"
+              />
+            </View>
+
+            <View className="flex-1 gap-1.5">
+              <Text className="text-xs font-bold text-muted">
+                {translate(locale, "onboarding", "weightLabel")}
+              </Text>
+              <TextInput
+                value={editWeight}
+                onChangeText={setEditWeight}
+                keyboardType="numeric"
+                placeholder={translate(
+                  locale,
+                  "onboarding",
+                  "weightPlaceholder",
+                )}
+                placeholderTextColor={colors.muted}
+                className="bg-surface text-ink px-3 py-2.5 rounded-xl border border-border text-sm font-semibold text-center"
+              />
+            </View>
+          </View>
+
+          {/* Activity Level */}
+          <View className="gap-1.5">
+            <Text className="text-xs font-bold text-muted">
+              {translate(locale, "onboarding", "activityTitle")}
+            </Text>
+            <View className="flex-row gap-2">
+              {ACTIVITY_OPTIONS.map((level) => {
+                const active = editActivity === level;
+                return (
+                  <AnimatedPressable
+                    key={level}
+                    onPress={() => setEditActivity(level)}
+                    className={`flex-1 py-2.5 px-2 rounded-xl border items-center justify-center ${
+                      active
+                        ? "bg-primary border-primary"
+                        : "bg-surface border-border"
+                    }`}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      className={`text-xs font-bold ${
+                        active ? "text-on-primary" : "text-ink"
+                      }`}
+                    >
+                      {translate(locale, "onboarding", `activity.${level}`)}
+                    </Text>
+                  </AnimatedPressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <View className="flex-row items-center gap-2.5 pt-2">
+            <AppButton
+              label={translate(locale, "common", "actions.cancel")}
+              onPress={() => setProfileModalVisible(false)}
+              variant="secondary"
+              size="md"
+              className="flex-1"
+            />
+            <AppButton
+              label={translate(locale, "common", "actions.save")}
+              onPress={handleSaveProfile}
+              loading={savingProfile}
+              disabled={!editName.trim()}
+              variant="primary"
+              size="md"
+              className="flex-1"
+            />
+          </View>
+        </ScrollView>
+      </BottomSheetModal>
 
       {/* Modal 1: Allergies & Dietary Precautions */}
       <BottomSheetModal

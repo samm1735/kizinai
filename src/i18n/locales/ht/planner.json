@@ -10,6 +10,8 @@
   "emptyTitle": "Pa gen plan pou kounye a",
   "emptyBody": "Chwazi 3 oswa 7 jou epi peze bouton an pou kreye woutin alimantè ou.",
   "goalLabel": "Objektif",
+  "householdBadge": "{{count}} moun",
+  "calorieTarget": "~{{kcal}} kcal/j",
   "dailyBudget": "Bidjè pa jou",
   "breakfast": "Dejene",
   "lunch": "Dine",

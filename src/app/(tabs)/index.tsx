@@ -12,6 +12,7 @@ import { DEMO_SEED } from "../../data";
 import { translate } from "../../i18n";
 import { getAIProvider } from "../../providers";
 import { useAppStore } from "../../store/useAppStore";
+import { useAuthStore } from "../../store/useAuthStore";
 import { useKitchenStore } from "../../store/useKitchenStore";
 import { useThemeColors } from "../../theme/useThemeColors";
 
@@ -37,7 +38,10 @@ export default function HomeScreen() {
   const pantry = useKitchenStore((s) => s.pantry);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
   const loadDemoData = useKitchenStore((s) => s.loadDemoData);
+  const user = useAuthStore((s) => s.user);
   const colors = useThemeColors();
+
+  const firstName = user?.fullName?.trim().split(/\s+/)[0] || "";
 
   const [query, setQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<MealTag[]>([]);
@@ -118,11 +122,14 @@ export default function HomeScreen() {
     setLoadingDemo(true);
     try {
       setDailyBudgetHTG(DEMO_SEED.dailyBudgetHTG);
-      await loadDemoData({
-        weightGoal,
-        restrictions,
-        dailyBudgetHTG: DEMO_SEED.dailyBudgetHTG,
-      });
+      await loadDemoData(
+        {
+          weightGoal,
+          restrictions,
+          dailyBudgetHTG: DEMO_SEED.dailyBudgetHTG,
+        },
+        user?.householdSize,
+      );
       const sample = DEMO_SEED.samplePrompts[locale];
       setQuery(sample);
       const recs = await computeRecommendations(sample, selectedTags);
@@ -199,7 +206,11 @@ export default function HomeScreen() {
         <View className="px-4 gap-3.5">
           <View className="gap-0.5">
             <Text className="text-2xl font-extrabold text-ink">
-              {translate(locale, "home", "greeting")}
+              {firstName
+                ? translate(locale, "home", "greetingNamed", {
+                    name: firstName,
+                  })
+                : translate(locale, "home", "greeting")}
             </Text>
             <Text className="text-sm text-muted">
               {translate(locale, "home", "title")}

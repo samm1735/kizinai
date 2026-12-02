@@ -1,7 +1,20 @@
 import { Redirect } from "expo-router";
-import { useAppStore } from "../store/useAppStore";
+import { ActivityIndicator, View } from "react-native";
+import { useAuthStore } from "../store/useAuthStore";
+import { useThemeColors } from "../theme/useThemeColors";
 
 export default function IndexGate() {
-  const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding);
-  return <Redirect href={(hasCompletedOnboarding ? "/(tabs)" : "/onboarding") as never} />;
+  const user = useAuthStore((s) => s.user);
+  const hydrated = useAuthStore((s) => s.hydrated);
+  const colors = useThemeColors();
+
+  if (!hydrated) {
+    return (
+      <View className="flex-1 items-center justify-center bg-canvas">
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  return <Redirect href={(user ? "/(tabs)" : "/onboarding") as never} />;
 }

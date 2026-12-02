@@ -1,14 +1,44 @@
 {
   "welcome": "Bienvenue sur {{appName}}",
+  "stepOf": "Étape {{current}} sur {{total}}",
   "chooseLanguage": "Choisissez votre langue",
   "creole": "Kreyòl Ayisyen",
   "french": "Français",
+  "step1Title": "Qui cuisine ?",
+  "nameLabel": "Votre nom",
+  "namePlaceholder": "Ex. : Marie-Claire",
+  "nameRequired": "Veuillez saisir votre nom pour continuer.",
+  "emailLabel": "E-mail (optionnel)",
+  "emailPlaceholder": "Ex. : marie@exemple.com",
+  "savedAccountsTitle": "Ou reprendre un compte enregistré",
+  "continueAs": "Continuer en tant que {{name}}",
+  "step2Title": "Objectif et foyer",
   "goalTitle": "Quel est votre objectif ?",
   "goals": {
     "maintain": "Maintenir mon poids",
     "lose": "Perdre du poids",
     "gain": "Prendre du poids"
   },
+  "householdTitle": "Pour combien de personnes cuisinez-vous ?",
+  "personCount": "{{count}} pers.",
+  "personCountPlus": "4+ pers.",
+  "step3Title": "Infos corporelles (optionnel)",
+  "step3Subtitle": "Cela nous aide à estimer vos besoins caloriques journaliers.",
+  "ageLabel": "Âge",
+  "agePlaceholder": "Ex. : 28",
+  "heightLabel": "Taille (cm)",
+  "heightPlaceholder": "Ex. : 170",
+  "weightLabel": "Poids (kg)",
+  "weightPlaceholder": "Ex. : 68",
+  "activityTitle": "Niveau d'activité",
+  "activity": {
+    "sedentary": "Sédentaire",
+    "moderate": "Modéré",
+    "active": "Actif"
+  },
+  "createAccountBtn": "Créer mon compte",
+  "skipForNow": "Passer pour le moment",
   "startBtn": "Commencer avec {{appName}}",
-  "demoShortcut": "Ou essayer avec les Données démo"
+  "demoShortcut": "Ou essayer avec les Données démo",
+  "demoName": "Chef Démo"
 }

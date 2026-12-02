@@ -111,6 +111,26 @@ export interface RecipeRecommendation {
   explanation: BilingualText;
 }
 
+export type ActivityLevel = "sedentary" | "moderate" | "active";
+
+export interface UserProfile {
+  id: string;
+  fullName: string;
+  email?: string;
+  age?: number;
+  heightCm?: number;
+  weightKg?: number;
+  activityLevel: ActivityLevel;
+  householdSize: number;
+  weightGoal: WeightGoal;
+  restrictions: DietaryRestriction[];
+  dailyBudgetHTG: number;
+  isGuest: boolean;
+  createdAt: string;
+  updatedAt: string;
+  syncedAt?: string | null;
+}
+
 export interface AuthUser {
   id: string;
   displayName: string;

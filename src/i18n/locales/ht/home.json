@@ -1,5 +1,6 @@
 {
   "greeting": "Bonjou!",
+  "greetingNamed": "Bonjou, {{name}}!",
   "title": "Kisa n ap kwit jodi a?",
   "promptPlaceholder": "Diri, ze, tomat, rapid...",
   "searchBtn": "Chèche resèt",

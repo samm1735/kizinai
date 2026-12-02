@@ -10,6 +10,8 @@
   "emptyTitle": "Aucun planning pour le moment",
   "emptyBody": "Choisissez 3 ou 7 jours puis appuyez sur le bouton pour créer votre routine.",
   "goalLabel": "Objectif",
+  "householdBadge": "{{count}} pers.",
+  "calorieTarget": "~{{kcal}} kcal/j",
   "dailyBudget": "Budget journalier",
   "breakfast": "Petit-déjeuner",
   "lunch": "Déjeuner",

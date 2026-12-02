@@ -1,7 +1,7 @@
 export type SupportedLocale = "ht" | "fr";
 export type ThemeMode = "light" | "dark";
 export type StorageProviderType = "sqlite" | "supabase";
-export type AuthProviderType = "guest" | "supabase";
+export type AuthProviderType = "sqlite" | "guest" | "supabase";
 export type AIProviderType = "offline" | "hybrid";
 export type MediaProviderType = "local" | "supabase" | "r2";
 
@@ -17,7 +17,7 @@ export const APP_CONFIG = {
   },
   providers: {
     storage: "sqlite" as StorageProviderType,
-    auth: "guest" as AuthProviderType,
+    auth: "sqlite" as AuthProviderType,
     ai: "offline" as AIProviderType,
     aiTimeoutMs: 3000,
     media: "local" as MediaProviderType,

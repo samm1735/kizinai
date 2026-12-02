@@ -1,14 +1,44 @@
 {
   "welcome": "Byenvini sou {{appName}}",
+  "stepOf": "Etap {{current}} sou {{total}}",
   "chooseLanguage": "Chwazi lang ou prefere",
   "creole": "Kreyòl Ayisyen",
   "french": "Français",
+  "step1Title": "Kiyès k ap kwit?",
+  "nameLabel": "Non ou",
+  "namePlaceholder": "Egz: Marie-Claire",
+  "nameRequired": "Tanpri ekri non ou pou kontinye.",
+  "emailLabel": "Imèl (opsyonèl)",
+  "emailPlaceholder": "Egz: marie@egzanp.com",
+  "savedAccountsTitle": "Oswa kontinye ak yon kont ki la deja",
+  "continueAs": "Kontinye kòm {{name}}",
+  "step2Title": "Objektif ak gwosè kay la",
   "goalTitle": "Ki objektif ou?",
   "goals": {
     "maintain": "Kenbe pwa mwen",
     "lose": "Pèdi pwa",
     "gain": "Pran pwa"
   },
+  "householdTitle": "Pou konbyen moun w ap kwit?",
+  "personCount": "{{count}} moun",
+  "personCountPlus": "4+ moun",
+  "step3Title": "Enfòmasyon pèsonèl (opsyonèl)",
+  "step3Subtitle": "Sa ede nou estime bezwen kalori ou chak jou.",
+  "ageLabel": "Laj",
+  "agePlaceholder": "Egz: 28",
+  "heightLabel": "Wotè (cm)",
+  "heightPlaceholder": "Egz: 170",
+  "weightLabel": "Pwa (kg)",
+  "weightPlaceholder": "Egz: 68",
+  "activityTitle": "Nivo aktivite",
+  "activity": {
+    "sedentary": "Trankil",
+    "moderate": "Mwayen",
+    "active": "Aktif"
+  },
+  "createAccountBtn": "Kreye kont mwen",
+  "skipForNow": "Sote pou kounye a",
   "startBtn": "Kòmanse ak {{appName}}",
-  "demoShortcut": "Oswa eseye ak Done Demo"
+  "demoShortcut": "Oswa eseye ak Done Demo",
+  "demoName": "Chef Demo"
 }

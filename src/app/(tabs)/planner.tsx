@@ -13,11 +13,13 @@ import {
   RecipeCover,
 } from "../../components/ui";
 import { APP_CONFIG } from "../../config/app.config";
+import { estimateDailyCalories } from "../../core/engine/nutrition";
 import { isRecipeSafeForProfile } from "../../core/engine/recommender";
 import { MealPlanEntry, MealType, Recipe } from "../../core/interfaces/types";
 import { RECIPE_BY_ID, RECIPES } from "../../data";
 import { translate } from "../../i18n";
 import { useAppStore } from "../../store/useAppStore";
+import { useAuthStore } from "../../store/useAuthStore";
 import { useKitchenStore } from "../../store/useKitchenStore";
 import { useThemeColors } from "../../theme/useThemeColors";
 
@@ -39,7 +41,17 @@ export default function PlannerScreen() {
   const mealPlan = useKitchenStore((s) => s.mealPlan);
   const generateAndSavePlan = useKitchenStore((s) => s.generateAndSavePlan);
   const swapMealInPlan = useKitchenStore((s) => s.swapMealInPlan);
+  const user = useAuthStore((s) => s.user);
   const colors = useThemeColors();
+
+  const householdSize = user?.householdSize ?? 1;
+  const calorieTarget = useMemo(
+    () =>
+      estimateDailyCalories(
+        user ? { ...user, weightGoal } : null,
+      ),
+    [user, weightGoal],
+  );
 
   const initialDays = useMemo(() => {
     if (mealPlan.length === 0) return APP_CONFIG.defaults.defaultPlanDays;
@@ -88,11 +100,15 @@ export default function PlannerScreen() {
     if (generating) return;
     setGenerating(true);
     try {
-      await generateAndSavePlan(selectedDays, {
-        weightGoal,
-        restrictions,
-        dailyBudgetHTG,
-      });
+      await generateAndSavePlan(
+        selectedDays,
+        {
+          weightGoal,
+          restrictions,
+          dailyBudgetHTG,
+        },
+        householdSize,
+      );
     } finally {
       setGenerating(false);
     }
@@ -113,16 +129,37 @@ export default function PlannerScreen() {
         {/* Top Summary Card */}
         <FadeInView delay={0}>
           <AppCard className="gap-3.5">
-            <View className="flex-row flex-wrap items-center justify-between gap-2">
-              <Text className="text-lg font-extrabold text-ink">
-                {translate(locale, "planner", "title")}
-              </Text>
+            <View className="gap-2">
+              <View className="flex-row flex-wrap items-center justify-between gap-2">
+                <Text className="text-lg font-extrabold text-ink">
+                  {translate(locale, "planner", "title")}
+                </Text>
 
-              <Badge
-                label={translate(locale, "onboarding", `goals.${weightGoal}`)}
-                icon="fitness-outline"
-                variant="primary"
-              />
+                <Badge
+                  label={translate(locale, "onboarding", `goals.${weightGoal}`)}
+                  icon="fitness-outline"
+                  variant="primary"
+                />
+              </View>
+
+              <View className="flex-row flex-wrap items-center gap-2">
+                <Badge
+                  label={translate(locale, "planner", "householdBadge", {
+                    count: householdSize,
+                  })}
+                  icon="people-outline"
+                  variant="neutral"
+                />
+                {calorieTarget !== null && (
+                  <Badge
+                    label={translate(locale, "planner", "calorieTarget", {
+                      kcal: calorieTarget,
+                    })}
+                    icon="flame-outline"
+                    variant="accent"
+                  />
+                )}
+              </View>
             </View>
 
             {/* 3-day / 7-day Pill Toggle */}

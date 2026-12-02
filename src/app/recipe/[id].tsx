@@ -11,6 +11,7 @@ import { estimateRecipeCostHTG } from "../../core/engine/recommender";
 import { INGREDIENT_BY_ID, RECIPE_BY_ID } from "../../data";
 import { formatUnit, translate } from "../../i18n";
 import { useAppStore } from "../../store/useAppStore";
+import { useAuthStore } from "../../store/useAuthStore";
 import { useKitchenStore } from "../../store/useKitchenStore";
 import { useThemeColors } from "../../theme/useThemeColors";
 
@@ -19,10 +20,13 @@ export default function RecipeDetailScreen() {
   const locale = useAppStore((s) => s.locale);
   const pantry = useKitchenStore((s) => s.pantry);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
+  const user = useAuthStore((s) => s.user);
   const colors = useThemeColors();
 
   const recipe = id ? RECIPE_BY_ID[id] : undefined;
-  const [servings, setServings] = useState(recipe?.servings ?? 2);
+  const [servings, setServings] = useState(
+    user?.householdSize || recipe?.servings || 2,
+  );
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
 
   if (!recipe) {

@@ -1,5 +1,6 @@
 {
   "greeting": "Bonjour !",
+  "greetingNamed": "Bonjour, {{name}} !",
   "title": "Que cuisine-t-on aujourd'hui ?",
   "promptPlaceholder": "Riz, œufs, tomates, rapide...",
   "searchBtn": "Trouver des recettes",

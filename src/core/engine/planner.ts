@@ -21,8 +21,10 @@ export function generateMealPlan(params: {
   pantry: PantryItem[];
   profile: UserNutritionProfile;
   localPriceMap: Record<string, number>;
+  servings?: number;
 }): MealPlanEntry[] {
-  const { days, pantry, profile, localPriceMap } = params;
+  const { days, pantry, profile, localPriceMap, servings } = params;
+  const resolvedServings = Math.max(1, Math.round(servings ?? 1));
   const pantryIds = new Set(pantry.map((p) => p.ingredientId));
   const safeRecipes = RECIPES.filter((r) =>
     isRecipeSafeForProfile(r, profile.restrictions),
@@ -94,7 +96,7 @@ export function generateMealPlan(params: {
           dayIndex: day,
           mealType: slot,
           recipeId: chosen.id,
-          servings: 1,
+          servings: resolvedServings,
         });
       }
     }

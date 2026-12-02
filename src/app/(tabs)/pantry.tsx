@@ -27,6 +27,7 @@ import {
 } from "../../data";
 import { formatUnit, translate } from "../../i18n";
 import { useAppStore } from "../../store/useAppStore";
+import { useAuthStore } from "../../store/useAuthStore";
 import { useKitchenStore } from "../../store/useKitchenStore";
 import { useThemeColors } from "../../theme/useThemeColors";
 
@@ -50,6 +51,7 @@ export default function PantryScreen() {
   const removePantryItem = useKitchenStore((s) => s.removePantryItem);
   const setLocalPrice = useKitchenStore((s) => s.setLocalPrice);
   const loadDemoData = useKitchenStore((s) => s.loadDemoData);
+  const user = useAuthStore((s) => s.user);
   const colors = useThemeColors();
 
   const [addModalVisible, setAddModalVisible] = useState(false);
@@ -79,11 +81,14 @@ export default function PantryScreen() {
     setLoadingDemo(true);
     try {
       setDailyBudgetHTG(DEMO_SEED.dailyBudgetHTG);
-      await loadDemoData({
-        weightGoal,
-        restrictions,
-        dailyBudgetHTG: DEMO_SEED.dailyBudgetHTG,
-      });
+      await loadDemoData(
+        {
+          weightGoal,
+          restrictions,
+          dailyBudgetHTG: DEMO_SEED.dailyBudgetHTG,
+        },
+        user?.householdSize,
+      );
     } finally {
       setLoadingDemo(false);
     }

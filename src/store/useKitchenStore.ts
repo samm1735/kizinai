@@ -30,6 +30,7 @@ interface KitchenState {
   generateAndSavePlan: (
     days: number,
     profile: UserNutritionProfile,
+    servings?: number,
   ) => Promise<void>;
   swapMealInPlan: (entryId: string, newRecipeId: string) => Promise<void>;
   toggleShoppingChecked: (
@@ -40,7 +41,10 @@ interface KitchenState {
     ingredientId: string,
     substituteId: string,
   ) => Promise<void>;
-  loadDemoData: (profile: UserNutritionProfile) => Promise<void>;
+  loadDemoData: (
+    profile: UserNutritionProfile,
+    servings?: number,
+  ) => Promise<void>;
 }
 
 export const useKitchenStore = create<KitchenState>((set, get) => ({
@@ -106,13 +110,14 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     set({ localPriceMap, shoppingList });
   },
 
-  generateAndSavePlan: async (days, profile) => {
+  generateAndSavePlan: async (days, profile, servings) => {
     const repo = getDataRepository();
     const mealPlan = generateMealPlan({
       days,
       pantry: get().pantry,
       profile,
       localPriceMap: get().localPriceMap,
+      servings,
     });
     const shoppingList = buildSmartShoppingList({
       mealPlan,
@@ -160,7 +165,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     set({ shoppingList: updated });
   },
 
-  loadDemoData: async (profile) => {
+  loadDemoData: async (profile, servings) => {
     const repo = getDataRepository();
     await repo.clearPantry();
     for (const item of DEMO_SEED.pantry) {
@@ -172,6 +177,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       pantry,
       profile,
       localPriceMap: get().localPriceMap,
+      servings,
     });
     const shoppingList = buildSmartShoppingList({
       mealPlan,

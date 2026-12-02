@@ -2,7 +2,17 @@
   "title": "Gadmanje mwen",
   "subtitle": "Jere engredyan ou genyen lakay ou ak pri mache lokal ou",
   "addIngredient": "Ajoute engredyan",
+  "addBtn": "+ Ajoute",
+  "itemCount": "{{count}} atik nan gadmanje",
+  "itemCountOne": "1 atik nan gadmanje",
   "myLocalPrices": "Pri lokal mwen (HTG)",
+  "editPriceTitle": "Pri lokal mwen ({{currency}})",
+  "pricePerUnit": "Pri pou 1 {{unit}}",
+  "pricePlaceholder": "Egzanp: 75",
+  "searchPlaceholder": "Chèche yon engredyan...",
+  "inPantryBadge": "Nan gadmanje ({{qty}})",
+  "noSearchResults": "Pa gen engredyan ki koresponn.",
+  "done": "Fini",
   "demoLoaded": "Done Demo yo chaje (diri, ze, tomat, zonyon, bannann)",
   "empty": "Gadmanje ou vid. Ajoute engredyan oswa peze Done Demo."
 }

@@ -1,9 +1,18 @@
 {
   "title": "Plan alimantè",
   "generateBtn": "Kreye plan {{days}} jou",
+  "daysOption": "{{days}} jou",
+  "dayLabel": "Jou {{day}}",
   "swapMeal": "Chanje plat",
+  "swap": "Chanje",
+  "swapSubtitle": "Chwazi yon lòt plat ki adapte ak pwofil ou",
+  "noAlternatives": "Pa gen lòt plat ki disponib pou pwofil sa a.",
+  "emptyTitle": "Pa gen plan pou kounye a",
+  "emptyBody": "Chwazi 3 oswa 7 jou epi peze bouton an pou kreye woutin alimantè ou.",
+  "goalLabel": "Objektif",
   "dailyBudget": "Bidjè pa jou",
   "breakfast": "Dejene",
   "lunch": "Dine",
-  "dinner": "Soupe"
+  "dinner": "Soupe",
+  "snack": "Ti goute"
 }

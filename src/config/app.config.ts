@@ -3,6 +3,7 @@ export type ThemeMode = "light" | "dark";
 export type StorageProviderType = "sqlite" | "supabase";
 export type AuthProviderType = "guest" | "supabase";
 export type AIProviderType = "offline" | "hybrid";
+export type MediaProviderType = "local" | "supabase" | "r2";
 
 export const APP_CONFIG = {
   appName: "KizinAI",
@@ -19,6 +20,8 @@ export const APP_CONFIG = {
     auth: "guest" as AuthProviderType,
     ai: "offline" as AIProviderType,
     aiTimeoutMs: 3000,
+    media: "local" as MediaProviderType,
+    mediaBaseUrl: "",
   },
   features: {
     showDemoDataButton: true,

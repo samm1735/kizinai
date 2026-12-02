@@ -30,7 +30,8 @@ export function generateMealPlan(params: {
 
   const pickBest = (
     mealType: MealType,
-    lastRecipeId?: string,
+    lastRecipeId: string | undefined,
+    usedToday: Set<string>,
   ): Recipe | undefined => {
     const candidates = safeRecipes.filter((r) =>
       r.mealTypes.includes(mealType),
@@ -40,6 +41,9 @@ export function generateMealPlan(params: {
     const ranked = [...pool].sort((a, b) => {
       const aRepeatPenalty = a.id === lastRecipeId ? -50 : 0;
       const bRepeatPenalty = b.id === lastRecipeId ? -50 : 0;
+
+      const aSameDayPenalty = usedToday.has(a.id) ? -100 : 0;
+      const bSameDayPenalty = usedToday.has(b.id) ? -100 : 0;
 
       const aHits = a.ingredients.filter((i) =>
         pantryIds.has(i.ingredientId),
@@ -64,8 +68,10 @@ export function generateMealPlan(params: {
       const aCost = estimateRecipeCostHTG(a, localPriceMap) / a.servings;
       const bCost = estimateRecipeCostHTG(b, localPriceMap) / b.servings;
 
-      const aScore = aRepeatPenalty + aHits * 5 + aGoal - aCost / 60;
-      const bScore = bRepeatPenalty + bHits * 5 + bGoal - bCost / 60;
+      const aScore =
+        aRepeatPenalty + aSameDayPenalty + aHits * 5 + aGoal - aCost / 60;
+      const bScore =
+        bRepeatPenalty + bSameDayPenalty + bHits * 5 + bGoal - bCost / 60;
       return bScore - aScore;
     });
 
@@ -77,10 +83,12 @@ export function generateMealPlan(params: {
   const slots: MealType[] = ["breakfast", "lunch", "dinner"];
 
   for (let day = 0; day < days; day++) {
+    const usedToday = new Set<string>();
     for (const slot of slots) {
-      const chosen = pickBest(slot, lastByType[slot]);
+      const chosen = pickBest(slot, lastByType[slot], usedToday);
       if (chosen) {
         lastByType[slot] = chosen.id;
+        usedToday.add(chosen.id);
         entries.push({
           id: `day-${day}-${slot}`,
           dayIndex: day,

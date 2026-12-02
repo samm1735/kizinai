@@ -77,3 +77,17 @@ export function translate(
 
   return text;
 }
+
+const UNIT_LABELS: Record<string, Record<SupportedLocale, string>> = {
+  tas: { ht: "tas", fr: "tasse" },
+  "kuyè": { ht: "kuyè", fr: "c. à s." },
+  pense: { ht: "pense", fr: "pincée" },
+  dan: { ht: "dan", fr: "gousse" },
+  inite: { ht: "inite", fr: "unité" },
+  "pòsyon": { ht: "pòsyon", fr: "portion" },
+};
+
+export function formatUnit(unit: string, locale: SupportedLocale): string {
+  const normalized = unit.trim().toLowerCase();
+  return UNIT_LABELS[normalized]?.[locale] ?? unit;
+}

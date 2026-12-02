@@ -1,7 +1,10 @@
 {
+  "greeting": "Bonjour !",
   "title": "Que cuisine-t-on aujourd'hui ?",
-  "promptPlaceholder": "Ex : J'ai du riz, des œufs et des tomates. Je veux un repas rassasiant et rapide...",
+  "promptPlaceholder": "Riz, œufs, tomates, rapide...",
   "searchBtn": "Trouver des recettes",
+  "demoBannerTitle": "Essayer avec des données démo",
+  "demoBannerSubtitle": "Chargez des ingrédients de base en 1 clic",
   "quickPrefs": "Préférences rapides",
   "prefs": {
     "filling": "Rassasiant",
@@ -14,8 +17,10 @@
     "budget": "Petit budget"
   },
   "resultsTitle": "Recettes recommandées",
+  "seeAll": "Voir tout",
+  "collapseList": "Carrousel",
   "whyMatch": "Pourquoi ce choix",
   "estimatedCost": "Coût estimé",
-  "missingCount": "{{count}} ingrédient(s) manquant(s)",
-  "allAvailable": "Tous les ingrédients disponibles"
+  "missingCount": "{{count}} manquant(s)",
+  "allAvailable": "Tout prêt"
 }

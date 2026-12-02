@@ -2,7 +2,14 @@
   "title": "Lis kous entèlijan",
   "subtitle": "Engredyan ki manke apre nou retire sa ou deja genyen",
   "totalEstimated": "Total estime",
+  "remainingCount": "{{count}} atik ki rete",
+  "remainingCountOne": "1 atik ki rete",
+  "allChecked": "Tout kous yo fini!",
   "cantBuy": "Pa ka achte?",
   "swapTitle": "Sèvi ak sa ou genyen lakay ou",
-  "empty": "Pa gen anyen pou achte pou kounye a."
+  "swapFor": "Altènativ pou {{name}}",
+  "inPantryTag": "Ou deja genyen l",
+  "substitutedWith": "Ranplase ak {{name}}",
+  "empty": "Pa gen anyen pou achte pou kounye a.",
+  "emptyHint": "Kreye yon plan alimantè nan onglet Plan pou wè sa ki manke."
 }

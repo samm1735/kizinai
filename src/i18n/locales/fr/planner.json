@@ -1,9 +1,18 @@
 {
   "title": "Routine alimentaire",
   "generateBtn": "Générer un plan de {{days}} jours",
+  "daysOption": "{{days}} jours",
+  "dayLabel": "Jour {{day}}",
   "swapMeal": "Remplacer le plat",
+  "swap": "Changer",
+  "swapSubtitle": "Choisissez un autre plat adapté à votre profil",
+  "noAlternatives": "Aucune autre recette disponible pour ce profil.",
+  "emptyTitle": "Aucun planning pour le moment",
+  "emptyBody": "Choisissez 3 ou 7 jours puis appuyez sur le bouton pour créer votre routine.",
+  "goalLabel": "Objectif",
   "dailyBudget": "Budget journalier",
   "breakfast": "Petit-déjeuner",
   "lunch": "Déjeuner",
-  "dinner": "Dîner"
+  "dinner": "Dîner",
+  "snack": "Collation"
 }

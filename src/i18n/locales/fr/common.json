@@ -3,7 +3,7 @@
   "tagline": "Assistant alimentaire intelligent pour Haïti — même hors ligne",
   "tabs": {
     "home": "Accueil",
-    "pantry": "Garde-manger",
+    "pantry": "Aliments",
     "planner": "Planning",
     "shopping": "Courses",
     "settings": "Paramètres"
@@ -20,6 +20,12 @@
     "offlineReady": "Prêt hors ligne",
     "minutes": "{{count}} min",
     "servings": "{{count}} portions"
+  },
+  "recipe": {
+    "notFound": "Recette introuvable.",
+    "ingredients": "Ingrédients",
+    "alternative": "Alternative",
+    "stepsTitle": "Préparation étape par étape"
   },
   "disclaimer": "{{appName}} fournit une assistance alimentaire générale et ne remplace pas un médecin ni un nutritionniste."
 }

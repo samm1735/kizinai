@@ -17,9 +17,15 @@
     "reset": "Reyinisyalize"
   },
   "status": {
-    "offlineReady": "Fonksyone Òflayn",
+    "offlineReady": "Fonksyone san entènèt",
     "minutes": "{{count}} min",
     "servings": "{{count}} pòsyon"
+  },
+  "recipe": {
+    "notFound": "Resèt la pa jwenn.",
+    "ingredients": "Engredyan",
+    "alternative": "Altènativ",
+    "stepsTitle": "Etap preparasyon"
   },
   "disclaimer": "{{appName}} bay konsèy alimantè jeneral sèlman; li pa ranplase yon doktè oswa yon nitrisyonis."
 }

@@ -1,14 +1,19 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { AnimatedPressable } from "../../components/AnimatedPressable";
+import { FadeInView } from "../../components/FadeInView";
+import { AppButton, AppCard, Badge, RecipeCover } from "../../components/ui";
 import { APP_CONFIG } from "../../config/app.config";
 import { recommendRecipes } from "../../core/engine/recommender";
 import { MealTag, RecipeRecommendation } from "../../core/interfaces/types";
 import { DEMO_SEED } from "../../data";
+import { translate } from "../../i18n";
 import { getAIProvider } from "../../providers";
 import { useAppStore } from "../../store/useAppStore";
 import { useKitchenStore } from "../../store/useKitchenStore";
+import { useThemeColors } from "../../theme/useThemeColors";
 
 const QUICK_PREFS: Array<{ tag: MealTag; i18nKey: string }> = [
   { tag: "filling", i18nKey: "prefs.filling" },
@@ -23,19 +28,37 @@ const QUICK_PREFS: Array<{ tag: MealTag; i18nKey: string }> = [
 
 export default function HomeScreen() {
   const router = useRouter();
-  const {
-    locale,
-    weightGoal,
-    restrictions,
-    dailyBudgetHTG,
-    setDailyBudgetHTG,
-    t,
-  } = useAppStore();
-  const { pantry, localPriceMap, loadDemoData } = useKitchenStore();
+  const locale = useAppStore((s) => s.locale);
+  const weightGoal = useAppStore((s) => s.weightGoal);
+  const restrictions = useAppStore((s) => s.restrictions);
+  const dailyBudgetHTG = useAppStore((s) => s.dailyBudgetHTG);
+  const setDailyBudgetHTG = useAppStore((s) => s.setDailyBudgetHTG);
+
+  const pantry = useKitchenStore((s) => s.pantry);
+  const localPriceMap = useKitchenStore((s) => s.localPriceMap);
+  const loadDemoData = useKitchenStore((s) => s.loadDemoData);
+  const colors = useThemeColors();
 
   const [query, setQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<MealTag[]>([]);
   const [results, setResults] = useState<RecipeRecommendation[]>([]);
+  const [loadingDemo, setLoadingDemo] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+
+  const computeRecommendations = useCallback(
+    async (activeQuery: string, activeTags: MealTag[]) => {
+      const ai = getAIProvider();
+      const intent = await ai.parseUserQuery(activeQuery, locale);
+      return recommendRecipes({
+        intent,
+        selectedTags: activeTags,
+        pantry,
+        profile: { weightGoal, restrictions, dailyBudgetHTG },
+        localPriceMap,
+      });
+    },
+    [locale, pantry, weightGoal, restrictions, dailyBudgetHTG, localPriceMap],
+  );
 
   const runSearch = async (
     overrideQuery?: string,
@@ -43,21 +66,46 @@ export default function HomeScreen() {
   ) => {
     const activeQuery = overrideQuery ?? query;
     const activeTags = overrideTags ?? selectedTags;
-    const ai = getAIProvider();
-    const intent = await ai.parseUserQuery(activeQuery, locale);
-    const recs = recommendRecipes({
-      intent,
-      selectedTags: activeTags,
-      pantry,
-      profile: { weightGoal, restrictions, dailyBudgetHTG },
-      localPriceMap,
-    });
+    const recs = await computeRecommendations(activeQuery, activeTags);
     setResults(recs);
   };
 
   useEffect(() => {
-    runSearch();
-  }, [pantry, locale, weightGoal, restrictions, dailyBudgetHTG, selectedTags]);
+    setQuery((prev) => {
+      if (
+        prev === DEMO_SEED.samplePrompts.ht ||
+        prev === DEMO_SEED.samplePrompts.fr
+      ) {
+        return DEMO_SEED.samplePrompts[locale];
+      }
+      return prev;
+    });
+  }, [locale]);
+
+  useEffect(() => {
+    let cancelled = false;
+    computeRecommendations(query, selectedTags)
+      .then((recs) => {
+        if (!cancelled) {
+          setResults(recs);
+        }
+      })
+      .catch(() => {
+        // Offline recommender fallback is local; ignore transient cancellation
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    pantry,
+    localPriceMap,
+    locale,
+    weightGoal,
+    restrictions,
+    dailyBudgetHTG,
+    selectedTags,
+    computeRecommendations,
+  ]);
 
   const toggleTag = (tag: MealTag) => {
     setSelectedTags((prev) =>
@@ -66,178 +114,224 @@ export default function HomeScreen() {
   };
 
   const handleLoadDemo = async () => {
-    setDailyBudgetHTG(DEMO_SEED.dailyBudgetHTG);
-    await loadDemoData({
-      weightGoal,
-      restrictions,
-      dailyBudgetHTG: DEMO_SEED.dailyBudgetHTG,
-    });
-    const sample = DEMO_SEED.samplePrompts[locale];
-    setQuery(sample);
-    await runSearch(sample, selectedTags);
+    if (loadingDemo) return;
+    setLoadingDemo(true);
+    try {
+      setDailyBudgetHTG(DEMO_SEED.dailyBudgetHTG);
+      await loadDemoData({
+        weightGoal,
+        restrictions,
+        dailyBudgetHTG: DEMO_SEED.dailyBudgetHTG,
+      });
+      const sample = DEMO_SEED.samplePrompts[locale];
+      setQuery(sample);
+      const recs = await computeRecommendations(sample, selectedTags);
+      setResults(recs);
+    } finally {
+      setLoadingDemo(false);
+    }
+  };
+
+  const renderRecipeCard = (rec: RecipeRecommendation, isCarousel: boolean) => {
+    const allAvailable = rec.missingIngredientIds.length === 0;
+    return (
+      <AppCard
+        key={rec.recipe.id}
+        onPress={() =>
+          router.push({
+            pathname: "/recipe/[id]",
+            params: { id: rec.recipe.id },
+          })
+        }
+        className={`gap-3 ${isCarousel ? "w-64" : "w-full"}`}
+      >
+        {/* Fact 1: Culinary Cover + HTG Price Badge */}
+        <View className="flex-row items-start justify-between gap-2">
+          <RecipeCover recipe={rec.recipe} size="md" />
+          <Badge
+            label={`~${rec.estimatedCostHTG} ${APP_CONFIG.currency.code}`}
+            variant="primary"
+          />
+        </View>
+
+        {/* Fact 2: Recipe Title */}
+        <Text
+          numberOfLines={2}
+          className="text-base font-bold text-ink leading-5 min-h-[40px]"
+        >
+          {rec.recipe.title[locale]}
+        </Text>
+
+        {/* Fact 3: Prep Time + Pantry Match */}
+        <View className="flex-row items-center justify-between gap-2 pt-1 border-t border-border">
+          <View className="flex-row items-center gap-1">
+            <Ionicons name="time-outline" size={13} color={colors.muted} />
+            <Text className="text-xs font-medium text-muted">
+              {translate(locale, "common", "status.minutes", {
+                count: rec.recipe.prepMinutes,
+              })}
+            </Text>
+          </View>
+
+          <Badge
+            label={
+              allAvailable
+                ? translate(locale, "home", "allAvailable")
+                : translate(locale, "home", "missingCount", {
+                    count: rec.missingIngredientIds.length,
+                  })
+            }
+            variant={allAvailable ? "success" : "warning"}
+          />
+        </View>
+      </AppCard>
+    );
   };
 
   return (
     <ScrollView
-      className="flex-1 bg-slate-50 dark:bg-slate-950"
-      contentContainerClassName="p-4 gap-4 pb-10"
+      className="flex-1 bg-canvas"
+      contentContainerClassName="pt-4 pb-10 gap-5"
       keyboardShouldPersistTaps="handled"
     >
-      {/* Top Status & Demo Data Bar */}
-      <View className="flex-row items-center justify-between">
-        <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950">
-          <Ionicons name="cloud-offline-outline" size={14} color="#1B4332" />
-          <Text className="text-xs font-semibold text-brand-primary dark:text-emerald-300">
-            {t("common", "status.offlineReady")}
-          </Text>
-        </View>
-
-        {APP_CONFIG.features.showDemoDataButton && (
-          <Pressable
-            onPress={handleLoadDemo}
-            className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-800"
-          >
-            <Ionicons name="flash-outline" size={14} color="#b45309" />
-            <Text className="text-xs font-bold text-amber-800 dark:text-amber-300">
-              {t("common", "actions.loadDemo")}
+      {/* Calm Greeting & Single-Line Search Pill */}
+      <FadeInView delay={0}>
+        <View className="px-4 gap-3.5">
+          <View className="gap-0.5">
+            <Text className="text-2xl font-extrabold text-ink">
+              {translate(locale, "home", "greeting")}
             </Text>
-          </Pressable>
-        )}
-      </View>
+            <Text className="text-sm text-muted">
+              {translate(locale, "home", "title")}
+            </Text>
+          </View>
 
-      {/* Hybrid Natural-Language Prompt Box */}
-      <View className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 gap-3">
-        <Text className="text-lg font-extrabold text-slate-900 dark:text-white">
-          {t("home", "title")}
-        </Text>
+          <View className="bg-surface border border-border rounded-2xl flex-row items-center px-3.5 py-2 gap-2">
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={translate(locale, "home", "promptPlaceholder")}
+              placeholderTextColor={colors.muted}
+              returnKeyType="search"
+              onSubmitEditing={() => runSearch()}
+              className="flex-1 text-sm text-ink py-1"
+            />
+            {query.length > 0 && (
+              <Pressable onPress={() => setQuery("")} hitSlop={8}>
+                <Ionicons name="close-circle" size={18} color={colors.muted} />
+              </Pressable>
+            )}
+            <AnimatedPressable
+              onPress={() => runSearch()}
+              accessibilityRole="button"
+              accessibilityLabel={translate(locale, "home", "searchBtn")}
+              className="w-9 h-9 rounded-xl bg-primary items-center justify-center"
+            >
+              <Ionicons name="search" size={17} color={colors.onPrimary} />
+            </AnimatedPressable>
+          </View>
+        </View>
+      </FadeInView>
 
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t("home", "promptPlaceholder")}
-          placeholderTextColor="#94a3b8"
-          multiline
-          numberOfLines={3}
-          className="bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm min-h-[76px]"
-          textAlignVertical="top"
-        />
+      {/* Demo Data Banner — ONLY when pantry is empty */}
+      {pantry.length === 0 && APP_CONFIG.features.showDemoDataButton && (
+        <FadeInView delay={25}>
+          <View className="px-4">
+            <AppCard className="flex-row items-center justify-between gap-3">
+              <View className="flex-1 gap-0.5">
+                <Text className="text-sm font-bold text-ink">
+                  {translate(locale, "home", "demoBannerTitle")}
+                </Text>
+                <Text className="text-xs text-muted">
+                  {translate(locale, "home", "demoBannerSubtitle")}
+                </Text>
+              </View>
+              <AppButton
+                label={translate(locale, "common", "actions.loadDemo")}
+                onPress={handleLoadDemo}
+                loading={loadingDemo}
+                icon="flash-outline"
+                variant="accent"
+                size="sm"
+              />
+            </AppCard>
+          </View>
+        </FadeInView>
+      )}
 
-        <Pressable
-          onPress={() => runSearch()}
-          className="bg-brand-primary py-3 rounded-xl flex-row items-center justify-center gap-2"
+      {/* Single-Row Horizontal Quick Preference Chips */}
+      <FadeInView delay={40}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerClassName="px-4 gap-2"
         >
-          <Ionicons name="sparkles" size={18} color="#ffffff" />
-          <Text className="text-white font-bold text-sm">
-            {t("home", "searchBtn")}
-          </Text>
-        </Pressable>
-      </View>
-
-      {/* Quick Preference Chips */}
-      <View className="gap-2">
-        <Text className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          {t("home", "quickPrefs")}
-        </Text>
-        <View className="flex-row flex-wrap gap-2">
           {QUICK_PREFS.map((pref) => {
             const active = selectedTags.includes(pref.tag);
             return (
-              <Pressable
+              <AnimatedPressable
                 key={pref.tag}
                 onPress={() => toggleTag(pref.tag)}
-                className={`px-3 py-1.5 rounded-full border ${
-                  active
-                    ? "bg-brand-primary border-brand-primary"
-                    : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700"
+                className={`px-3.5 py-2 rounded-full border ${
+                  active ? "bg-primary border-primary" : "bg-card border-border"
                 }`}
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    active ? "text-white" : "text-slate-700 dark:text-slate-200"
+                    active ? "text-on-primary" : "text-ink"
                   }`}
                 >
-                  {t("home", pref.i18nKey)}
+                  {translate(locale, "home", pref.i18nKey)}
                 </Text>
-              </Pressable>
+              </AnimatedPressable>
             );
           })}
-        </View>
-      </View>
+        </ScrollView>
+      </FadeInView>
 
-      {/* Ranked Recipe Cards */}
-      <View className="gap-3">
-        <Text className="text-base font-extrabold text-slate-900 dark:text-white">
-          {t("home", "resultsTitle")} ({results.length})
-        </Text>
+      {/* Ranked Recipe Results: Carousel (default) or Vertical List */}
+      <FadeInView delay={80}>
+        <View className="gap-3">
+          <View className="px-4 flex-row items-center justify-between gap-2">
+            <Text className="text-base font-extrabold text-ink">
+              {translate(locale, "home", "resultsTitle")} ({results.length})
+            </Text>
 
-        {results.map((rec) => {
-          const allAvailable = rec.missingIngredientIds.length === 0;
-          return (
-            <Pressable
-              key={rec.recipe.id}
-              onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: rec.recipe.id } })}
-              className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 gap-2.5"
+            {results.length > 0 && (
+              <AnimatedPressable
+                onPress={() => setShowAll((prev) => !prev)}
+                hitSlop={8}
+                className="flex-row items-center gap-1 py-1 px-2 rounded-lg"
+              >
+                <Text className="text-xs font-bold text-primary">
+                  {showAll
+                    ? translate(locale, "home", "collapseList")
+                    : translate(locale, "home", "seeAll")}
+                </Text>
+                <Ionicons
+                  name={showAll ? "albums-outline" : "chevron-forward"}
+                  size={14}
+                  color={colors.primary}
+                />
+              </AnimatedPressable>
+            )}
+          </View>
+
+          {showAll ? (
+            <View className="px-4 gap-3">
+              {results.map((rec) => renderRecipeCard(rec, false))}
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="px-4 gap-3"
             >
-              <View className="flex-row items-start justify-between gap-2">
-                <Text className="flex-1 text-base font-bold text-slate-900 dark:text-white">
-                  {rec.recipe.title[locale]}
-                </Text>
-                <View className="px-2.5 py-1 rounded-lg bg-brand-surface dark:bg-emerald-950">
-                  <Text className="text-xs font-extrabold text-brand-primary dark:text-emerald-300">
-                    ~{rec.estimatedCostHTG} {APP_CONFIG.currency.code}
-                  </Text>
-                </View>
-              </View>
-
-              <Text className="text-xs text-slate-600 dark:text-slate-300">
-                {rec.recipe.description[locale]}
-              </Text>
-
-              <View className="flex-row flex-wrap items-center gap-2">
-                <View
-                  className={`px-2.5 py-1 rounded-full ${
-                    allAvailable
-                      ? "bg-emerald-100 dark:bg-emerald-950"
-                      : "bg-amber-100 dark:bg-amber-950"
-                  }`}
-                >
-                  <Text
-                    className={`text-xs font-semibold ${
-                      allAvailable
-                        ? "text-emerald-800 dark:text-emerald-300"
-                        : "text-amber-800 dark:text-amber-300"
-                    }`}
-                  >
-                    {allAvailable
-                      ? t("home", "allAvailable")
-                      : t("home", "missingCount", {
-                          count: rec.missingIngredientIds.length,
-                        })}
-                  </Text>
-                </View>
-
-                <Text className="text-xs text-slate-500 dark:text-slate-400">
-                  ⏱{" "}
-                  {t("common", "status.minutes", {
-                    count: rec.recipe.prepMinutes,
-                  })}
-                </Text>
-                <Text className="text-xs text-slate-500 dark:text-slate-400">
-                  • {rec.recipe.caloriesPerServing} kcal •{" "}
-                  {rec.recipe.proteinGrams}g P
-                </Text>
-              </View>
-
-              <View className="bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl">
-                <Text className="text-xs text-slate-700 dark:text-slate-300">
-                  <Text className="font-bold">{t("home", "whyMatch")}: </Text>
-                  {rec.explanation[locale]}
-                </Text>
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
+              {results.map((rec) => renderRecipeCard(rec, true))}
+            </ScrollView>
+          )}
+        </View>
+      </FadeInView>
     </ScrollView>
   );
 }

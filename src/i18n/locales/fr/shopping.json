@@ -2,7 +2,14 @@
   "title": "Liste de courses intelligente",
   "subtitle": "Ingrédients manquants après déduction de votre garde-manger",
   "totalEstimated": "Total estimé",
+  "remainingCount": "{{count}} articles restants",
+  "remainingCountOne": "1 article restant",
+  "allChecked": "Toutes les courses sont faites !",
   "cantBuy": "Impossible d'acheter ?",
   "swapTitle": "Remplacer par ce que vous avez",
-  "empty": "Aucun achat nécessaire pour le moment."
+  "swapFor": "Alternatives pour {{name}}",
+  "inPantryTag": "Déjà en stock",
+  "substitutedWith": "Remplacé par {{name}}",
+  "empty": "Aucun achat nécessaire pour le moment.",
+  "emptyHint": "Générez un planning dans l'onglet Planning pour voir ce qu'il manque."
 }

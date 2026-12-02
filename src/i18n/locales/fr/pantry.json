@@ -2,7 +2,17 @@
   "title": "Mon garde-manger",
   "subtitle": "Gérez vos aliments disponibles et vos prix locaux",
   "addIngredient": "Ajouter un ingrédient",
+  "addBtn": "+ Ajouter",
+  "itemCount": "{{count}} articles",
+  "itemCountOne": "1 article",
   "myLocalPrices": "Mes prix locaux (HTG)",
+  "editPriceTitle": "Mon prix local ({{currency}})",
+  "pricePerUnit": "Prix pour 1 {{unit}}",
+  "pricePlaceholder": "Ex. : 75",
+  "searchPlaceholder": "Rechercher un ingrédient...",
+  "inPantryBadge": "En stock ({{qty}})",
+  "noSearchResults": "Aucun ingrédient trouvé.",
+  "done": "Terminer",
   "demoLoaded": "Données démo chargées (riz, œufs, tomates, oignons, bananes)",
   "empty": "Votre garde-manger est vide. Ajoutez des aliments ou utilisez Données démo."
 }

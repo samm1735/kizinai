@@ -31,6 +31,7 @@ interface AppState {
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   completeOnboarding: () => void;
+  resetOnboarding: () => void;
   setWeightGoal: (goal: WeightGoal) => void;
   toggleRestriction: (restriction: DietaryRestriction) => void;
   setDailyBudgetHTG: (amount: number) => void;
@@ -58,6 +59,7 @@ export const useAppStore = create<AppState>()(
       toggleTheme: () =>
         set((state) => ({ theme: state.theme === "light" ? "dark" : "light" })),
       completeOnboarding: () => set({ hasCompletedOnboarding: true }),
+      resetOnboarding: () => set({ hasCompletedOnboarding: false }),
       setWeightGoal: (weightGoal) => set({ weightGoal }),
       toggleRestriction: (restriction) =>
         set((state) => ({

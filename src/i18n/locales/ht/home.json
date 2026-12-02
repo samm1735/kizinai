@@ -1,7 +1,10 @@
 {
+  "greeting": "Bonjou!",
   "title": "Kisa n ap kwit jodi a?",
-  "promptPlaceholder": "Egz: M gen diri, ze ak tomat. M vle yon manje ki bay fòs, rapid...",
+  "promptPlaceholder": "Diri, ze, tomat, rapid...",
   "searchBtn": "Chèche resèt",
+  "demoBannerTitle": "Eseye ak done demo",
+  "demoBannerSubtitle": "Chaje engredyan debaz yo nan 1 klik",
   "quickPrefs": "Preferans rapid",
   "prefs": {
     "filling": "Ki plen vant",
@@ -14,8 +17,10 @@
     "budget": "Ti bidjè"
   },
   "resultsTitle": "Resèt nou rekòmande",
+  "seeAll": "Wè tout",
+  "collapseList": "Kalousèl",
   "whyMatch": "Poukisa resèt sa a",
   "estimatedCost": "Pri estime",
-  "missingCount": "Manke {{count}} engredyan",
-  "allAvailable": "Ou gen tout engredyan yo"
+  "missingCount": "Manke {{count}}",
+  "allAvailable": "Tout pare"
 }

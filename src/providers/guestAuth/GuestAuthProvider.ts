@@ -13,6 +13,7 @@ export class GuestAuthProvider implements AuthProvider {
     householdSize: 1,
     weightGoal: "maintain",
     restrictions: [],
+    equipment: ["stove_gas"],
     dailyBudgetHTG: APP_CONFIG.defaults.dailyBudgetHTG,
     isGuest: true,
     createdAt: new Date().toISOString(),

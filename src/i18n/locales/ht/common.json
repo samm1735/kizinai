@@ -1,6 +1,6 @@
 {
   "appTitle": "{{appName}}",
-  "tagline": "Asistan manje entèlijan pou Ayiti — menm san Entènèt",
+  "tagline": "Asistan manje entèlijan pou Ayiti",
   "tabs": {
     "home": "Akèy",
     "pantry": "Gadmanje",
@@ -9,8 +9,9 @@
     "settings": "Paramèt"
   },
   "actions": {
-    "save": "Sove",
+    "save": "Anrejistre",
     "cancel": "Anile",
+    "delete": "Efase",
     "continue": "Kontinye",
     "back": "Retounen",
     "loadDemo": "Done Demo",
@@ -21,11 +22,39 @@
     "minutes": "{{count}} min",
     "servings": "{{count}} pòsyon"
   },
+  "timer": {
+    "title": "Minutri kizin",
+    "start": "Kòmanse",
+    "pause": "Pòz",
+    "reset": "Rekòmanse",
+    "timesUp": "Tan an fini!",
+    "stopAlarm": "Kanpe alam nan"
+  },
   "recipe": {
     "notFound": "Resèt la pa jwenn.",
     "ingredients": "Engredyan",
+    "partialStock": "Pasyèl ({{have}} / {{need}})",
     "alternative": "Altènativ",
-    "stepsTitle": "Etap preparasyon"
+    "stepsTitle": "Etap preparasyon",
+    "addMissingBtn": "Ajoute sa ki manke nan lis kous la",
+    "addedMissing": "Ajoute nan lis kous la!",
+    "finishBtn": "Fini",
+    "finishTitle": "Bravo! Plat la pare",
+    "finishSubtitle": "Mete gadmanje ou ajou oswa pataje yon foto plat ou a",
+    "finishConfirmBtn": "Konfime epi fini",
+    "finishSuccessTitle": "Bravo! Resèt la fini",
+    "deductToggle": "Retire engredyan yo nan gadmanje mwen",
+    "deductSuccess": "Gadmanje ou mete ajou!",
+    "takePhoto": "Pran yon foto",
+    "chooseGallery": "Chwazi nan galri",
+    "shareDish": "Pataje plat mwen",
+    "doneBtn": "Fèmen",
+    "deleteBtn": "Efase plat IA sa a",
+    "deleteConfirmTitle": "Efase resèt la?",
+    "deleteConfirmBody": "Plat IA sa a ap efase sou telefòn ou.",
+    "permissionDenied": "Otorizasyon kamera oswa galri refize.",
+    "shareDishCaption": "Mwen prepare {{title}} ak {{appName}}, ki pral disponib byento pou tout moun!",
+    "shareRecipeFooter": "Prepare ak {{appName}}"
   },
   "disclaimer": "{{appName}} bay konsèy alimantè jeneral sèlman; li pa ranplase yon doktè oswa yon nitrisyonis."
 }

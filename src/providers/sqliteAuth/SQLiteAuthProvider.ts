@@ -5,9 +5,13 @@ import {
   AuthProvider,
   CreateAccountInput,
 } from "../../core/interfaces/AuthProvider";
-import { ActivityLevel, UserProfile } from "../../core/interfaces/types";
+import {
+  ActivityLevel,
+  KitchenEquipment,
+  UserProfile,
+} from "../../core/interfaces/types";
 import { DietaryRestriction, WeightGoal } from "../../store/useAppStore";
-import { SQLITE_SCHEMA } from "../sqlite/schema";
+import { runSafeSchemaMigrations, SQLITE_SCHEMA } from "../sqlite/schema";
 
 const ACTIVE_USER_KEY = `${APP_CONFIG.appName.toLowerCase()}-active-user-id`;
 
@@ -22,6 +26,7 @@ interface UserProfileRow {
   household_size: number;
   weight_goal: string;
   restrictions_json: string;
+  equipment_json: string | null;
   daily_budget_htg: number;
   is_guest: number;
   created_at: string;
@@ -39,6 +44,27 @@ function parseRestrictions(raw: string | null | undefined): DietaryRestriction[]
   }
 }
 
+const VALID_EQUIPMENT: KitchenEquipment[] = [
+  "stove_gas",
+  "charcoal",
+  "blender",
+  "oven",
+];
+
+function parseEquipment(raw: string | null | undefined): KitchenEquipment[] {
+  if (!raw) return ["stove_gas"];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return ["stove_gas"];
+    const valid = parsed.filter((item): item is KitchenEquipment =>
+      VALID_EQUIPMENT.includes(item as KitchenEquipment),
+    );
+    return valid.length > 0 ? valid : ["stove_gas"];
+  } catch {
+    return ["stove_gas"];
+  }
+}
+
 function mapRowToProfile(row: UserProfileRow): UserProfile {
   return {
     id: row.id,
@@ -51,6 +77,7 @@ function mapRowToProfile(row: UserProfileRow): UserProfile {
     householdSize: Math.max(1, row.household_size || 1),
     weightGoal: (row.weight_goal || "maintain") as WeightGoal,
     restrictions: parseRestrictions(row.restrictions_json),
+    equipment: parseEquipment(row.equipment_json),
     dailyBudgetHTG: row.daily_budget_htg ?? APP_CONFIG.defaults.dailyBudgetHTG,
     isGuest: row.is_guest === 1,
     createdAt: row.created_at,
@@ -72,6 +99,7 @@ export class SQLiteAuthProvider implements AuthProvider {
       const dbName = `${APP_CONFIG.appName.toLowerCase()}.db`;
       this.db = await SQLite.openDatabaseAsync(dbName);
       await this.db.execAsync(SQLITE_SCHEMA);
+      await runSafeSchemaMigrations(this.db);
     }
     return this.db;
   }
@@ -119,6 +147,10 @@ export class SQLiteAuthProvider implements AuthProvider {
       householdSize: Math.max(1, Math.round(input.householdSize ?? 1)),
       weightGoal: input.weightGoal ?? "maintain",
       restrictions: input.restrictions ?? [],
+      equipment:
+        input.equipment && input.equipment.length > 0
+          ? input.equipment
+          : ["stove_gas"],
       dailyBudgetHTG:
         input.dailyBudgetHTG ?? APP_CONFIG.defaults.dailyBudgetHTG,
       isGuest: input.isGuest ?? false,
@@ -131,8 +163,8 @@ export class SQLiteAuthProvider implements AuthProvider {
       `INSERT INTO user_profiles (
          id, full_name, email, age, height_cm, weight_kg,
          activity_level, household_size, weight_goal, restrictions_json,
-         daily_budget_htg, is_guest, created_at, updated_at, synced_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         equipment_json, daily_budget_htg, is_guest, created_at, updated_at, synced_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          full_name = excluded.full_name,
          email = excluded.email,
@@ -143,6 +175,7 @@ export class SQLiteAuthProvider implements AuthProvider {
          household_size = excluded.household_size,
          weight_goal = excluded.weight_goal,
          restrictions_json = excluded.restrictions_json,
+         equipment_json = excluded.equipment_json,
          daily_budget_htg = excluded.daily_budget_htg,
          is_guest = excluded.is_guest,
          updated_at = excluded.updated_at,
@@ -158,6 +191,7 @@ export class SQLiteAuthProvider implements AuthProvider {
         profile.householdSize,
         profile.weightGoal,
         JSON.stringify(profile.restrictions),
+        JSON.stringify(profile.equipment),
         profile.dailyBudgetHTG,
         profile.isGuest ? 1 : 0,
         profile.createdAt,
@@ -221,6 +255,12 @@ export class SQLiteAuthProvider implements AuthProvider {
         Math.round(patch.householdSize ?? existing.householdSize),
       ),
       restrictions: patch.restrictions ?? existing.restrictions,
+      equipment:
+        patch.equipment !== undefined
+          ? patch.equipment.length > 0
+            ? patch.equipment
+            : ["stove_gas"]
+          : existing.equipment,
       updatedAt: now,
     };
 
@@ -235,6 +275,7 @@ export class SQLiteAuthProvider implements AuthProvider {
          household_size = ?,
          weight_goal = ?,
          restrictions_json = ?,
+         equipment_json = ?,
          daily_budget_htg = ?,
          is_guest = ?,
          updated_at = ?,
@@ -250,6 +291,7 @@ export class SQLiteAuthProvider implements AuthProvider {
         updated.householdSize,
         updated.weightGoal,
         JSON.stringify(updated.restrictions),
+        JSON.stringify(updated.equipment),
         updated.dailyBudgetHTG,
         updated.isGuest ? 1 : 0,
         updated.updatedAt,

@@ -11,5 +11,15 @@
   "inPantryTag": "Déjà en stock",
   "substitutedWith": "Remplacé par {{name}}",
   "empty": "Aucun achat nécessaire pour le moment.",
-  "emptyHint": "Générez un planning dans l'onglet Planning pour voir ce qu'il manque."
+  "emptyHint": "Générez un planning dans l'onglet Planning ou ajoutez des articles manuellement.",
+  "addBtn": "+ Ajouter",
+  "addModalTitle": "Ajouter à la liste de courses",
+  "addModalSubtitle": "Choisissez un ingrédient et la quantité à acheter",
+  "searchPlaceholder": "Rechercher un ingrédient...",
+  "quantityLabel": "Quantité",
+  "noSearchResults": "Aucun ingrédient trouvé.",
+  "inListBadge": "Dans la liste ({{qty}})",
+  "syncToPantryBtn": "Ajouter mes achats au garde-manger",
+  "syncSuccess": "{{count}} article(s) ajouté(s) au garde-manger !",
+  "syncSuccessNone": "Les articles cochés ont été retirés de la liste."
 }

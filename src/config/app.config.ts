@@ -2,11 +2,12 @@ export type SupportedLocale = "ht" | "fr";
 export type ThemeMode = "light" | "dark";
 export type StorageProviderType = "sqlite" | "supabase";
 export type AuthProviderType = "sqlite" | "guest" | "supabase";
-export type AIProviderType = "offline" | "hybrid";
+export type AIProviderType = "gemini" | "proxy" | "offline";
 export type MediaProviderType = "local" | "supabase" | "r2";
 
 export const APP_CONFIG = {
   appName: "KizinAI",
+  splashMotto: "Manje pi byen !",
   version: "1.0.0",
   defaultLocale: "ht" as SupportedLocale,
   supportedLocales: ["ht", "fr"] as SupportedLocale[],
@@ -18,15 +19,19 @@ export const APP_CONFIG = {
   providers: {
     storage: "sqlite" as StorageProviderType,
     auth: "sqlite" as AuthProviderType,
-    ai: "offline" as AIProviderType,
-    aiTimeoutMs: 3000,
+    ai: "gemini" as AIProviderType,
+    aiModel: "gemini-3.5-flash-lite",
+    aiProxyUrl: process.env.EXPO_PUBLIC_AI_PROXY_URL ?? "",
+    aiTimeoutMs: 12000,
     media: "local" as MediaProviderType,
     mediaBaseUrl: "",
   },
   features: {
     showDemoDataButton: true,
-    enableOnlineAIBoost: false,
+    enableOnlineAIBoost: true,
     enableCloudSync: false,
+    allowCustomIngredientPhotos: true,
+    debugAILogs: false,
   },
   defaults: {
     dailyBudgetHTG: 500,

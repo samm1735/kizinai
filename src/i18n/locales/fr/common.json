@@ -1,6 +1,6 @@
 {
   "appTitle": "{{appName}}",
-  "tagline": "Assistant alimentaire intelligent pour Haïti — même hors ligne",
+  "tagline": "Votre assistant culinaire intelligent pour Haïti",
   "tabs": {
     "home": "Accueil",
     "pantry": "Aliments",
@@ -11,6 +11,7 @@
   "actions": {
     "save": "Enregistrer",
     "cancel": "Annuler",
+    "delete": "Supprimer",
     "continue": "Continuer",
     "back": "Retour",
     "loadDemo": "Données démo",
@@ -21,11 +22,39 @@
     "minutes": "{{count}} min",
     "servings": "{{count}} portions"
   },
+  "timer": {
+    "title": "Minuteur de cuisine",
+    "start": "Démarrer",
+    "pause": "Pause",
+    "reset": "Réinitialiser",
+    "timesUp": "C'est prêt !",
+    "stopAlarm": "Arrêter l'alarme"
+  },
   "recipe": {
     "notFound": "Recette introuvable.",
     "ingredients": "Ingrédients",
+    "partialStock": "Partiel ({{have}} / {{need}})",
     "alternative": "Alternative",
-    "stepsTitle": "Préparation étape par étape"
+    "stepsTitle": "Préparation étape par étape",
+    "addMissingBtn": "Ajouter les manquants aux courses",
+    "addedMissing": "Ajouté à la liste de courses !",
+    "finishBtn": "Terminer",
+    "finishTitle": "Bravo ! Votre plat est prêt",
+    "finishSubtitle": "Mettez à jour votre stock ou partagez une photo",
+    "finishConfirmBtn": "Valider et terminer",
+    "finishSuccessTitle": "Bravo ! Recette terminée",
+    "deductToggle": "Déduire les ingrédients de mon stock",
+    "deductSuccess": "Stock mis à jour !",
+    "takePhoto": "Prendre une photo",
+    "chooseGallery": "Choisir dans la galerie",
+    "shareDish": "Partager mon plat",
+    "doneBtn": "Fermer",
+    "deleteBtn": "Supprimer ce plat IA",
+    "deleteConfirmTitle": "Supprimer la recette ?",
+    "deleteConfirmBody": "Ce plat IA sera supprimé de votre appareil.",
+    "permissionDenied": "Accès à la caméra ou à la galerie refusé.",
+    "shareDishCaption": "J'ai préparé {{title}} avec {{appName}}, bientôt disponible au grand public !",
+    "shareRecipeFooter": "Préparé avec {{appName}}"
   },
   "disclaimer": "{{appName}} fournit une assistance alimentaire générale et ne remplace pas un médecin ni un nutritionniste."
 }

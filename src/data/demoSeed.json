@@ -1,6 +1,6 @@
 {
   "pantry": [
-    { "ingredientId": "rice", "quantity": 4, "unit": "tas" },
+    { "ingredientId": "rice", "quantity": 4, "unit": "ti_mamit" },
     { "ingredientId": "eggs", "quantity": 6, "unit": "inite" },
     { "ingredientId": "tomato", "quantity": 4, "unit": "inite" },
     { "ingredientId": "onion", "quantity": 3, "unit": "inite" },

@@ -15,6 +15,14 @@ import {
     UserNutritionProfile,
 } from "../interfaces/types";
 import { estimateRecipeCostHTG, isRecipeSafeForProfile } from "./recommender";
+import {
+  areMarmiteUnits,
+  DEFAULT_DOUM_IN_TI_MAMIT,
+  fromBaseMarmite,
+  getMarmiteFactor,
+  normalizeUnitKey,
+  toBaseMarmite,
+} from "./units";
 
 export function generateMealPlan(params: {
   days: number;
@@ -109,8 +117,14 @@ export function buildSmartShoppingList(params: {
   mealPlan: MealPlanEntry[];
   pantry: PantryItem[];
   localPriceMap: Record<string, number>;
+  doumInTiMamit?: number;
 }): ShoppingListItem[] {
-  const { mealPlan, pantry, localPriceMap } = params;
+  const {
+    mealPlan,
+    pantry,
+    localPriceMap,
+    doumInTiMamit = DEFAULT_DOUM_IN_TI_MAMIT,
+  } = params;
 
   const neededMap: Record<string, { qty: number; unit: string }> = {};
 
@@ -122,30 +136,72 @@ export function buildSmartShoppingList(params: {
       const current = neededMap[ing.ingredientId];
       const scaledQty = ing.quantity * scale;
       if (current) {
-        current.qty += scaledQty;
+        if (areMarmiteUnits(current.unit, ing.unit)) {
+          const currentBase = toBaseMarmite(
+            current.qty,
+            current.unit,
+            doumInTiMamit,
+          );
+          const addedBase = toBaseMarmite(scaledQty, ing.unit, doumInTiMamit);
+          current.qty = fromBaseMarmite(
+            currentBase + addedBase,
+            current.unit,
+            doumInTiMamit,
+          );
+        } else {
+          current.qty += scaledQty;
+        }
       } else {
-        neededMap[ing.ingredientId] = { qty: scaledQty, unit: ing.unit };
+        neededMap[ing.ingredientId] = {
+          qty: scaledQty,
+          unit: normalizeUnitKey(ing.unit),
+        };
       }
     }
   }
 
-  const pantryQtyMap: Record<string, number> = {};
+  const pantryByIngredient: Record<string, PantryItem[]> = {};
   for (const p of pantry) {
-    pantryQtyMap[p.ingredientId] =
-      (pantryQtyMap[p.ingredientId] ?? 0) + p.quantity;
+    const list = pantryByIngredient[p.ingredientId] ?? [];
+    list.push(p);
+    pantryByIngredient[p.ingredientId] = list;
   }
 
   const items: ShoppingListItem[] = [];
   for (const [ingredientId, { qty, unit }] of Object.entries(neededMap)) {
-    const inStock = pantryQtyMap[ingredientId] ?? 0;
-    const missing = Math.max(0, Number((qty - inStock).toFixed(2)));
+    const resolvedUnit =
+      normalizeUnitKey(unit) ||
+      INGREDIENT_BY_ID[ingredientId]?.defaultUnit ||
+      "inite";
+    const matchingPantry = pantryByIngredient[ingredientId] ?? [];
+    let inStockInNeededUnit = 0;
+
+    for (const p of matchingPantry) {
+      if (areMarmiteUnits(p.unit, resolvedUnit)) {
+        const base = toBaseMarmite(p.quantity, p.unit, doumInTiMamit);
+        inStockInNeededUnit += fromBaseMarmite(
+          base,
+          resolvedUnit,
+          doumInTiMamit,
+        );
+      } else {
+        inStockInNeededUnit += p.quantity;
+      }
+    }
+
+    const missing = Math.max(0, Number((qty - inStockInNeededUnit).toFixed(2)));
     if (missing > 0) {
-      const unitPrice = getIngredientPriceHTG(ingredientId, localPriceMap);
+      const baseUnitPrice = getIngredientPriceHTG(ingredientId, localPriceMap);
+      const defaultUnit = INGREDIENT_BY_ID[ingredientId]?.defaultUnit ?? "inite";
+      const priceFactor = areMarmiteUnits(resolvedUnit, defaultUnit)
+        ? getMarmiteFactor(resolvedUnit, doumInTiMamit) /
+          getMarmiteFactor(defaultUnit, doumInTiMamit)
+        : 1;
       items.push({
         ingredientId,
         neededQuantity: missing,
-        unit: unit || INGREDIENT_BY_ID[ingredientId]?.defaultUnit || "inite",
-        estimatedCostHTG: Math.round(missing * unitPrice),
+        unit: resolvedUnit,
+        estimatedCostHTG: Math.round(missing * baseUnitPrice * priceFactor),
         checked: false,
         substitutedWithId: null,
       });

@@ -2,6 +2,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { APP_CONFIG, SupportedLocale, ThemeMode } from "../config/app.config";
+import {
+  clampDoumInTiMamit,
+  DEFAULT_DOUM_IN_TI_MAMIT,
+} from "../core/engine/units";
 import { Namespace, translate } from "../i18n";
 
 export type WeightGoal = "maintain" | "lose" | "gain";
@@ -25,6 +29,8 @@ interface AppState {
   weightGoal: WeightGoal;
   restrictions: DietaryRestriction[];
   dailyBudgetHTG: number;
+  doumInTiMamit: number;
+  favoriteRecipeIds: string[];
 
   setLocale: (locale: SupportedLocale) => void;
   toggleLocale: () => void;
@@ -35,6 +41,8 @@ interface AppState {
   setWeightGoal: (goal: WeightGoal) => void;
   toggleRestriction: (restriction: DietaryRestriction) => void;
   setDailyBudgetHTG: (amount: number) => void;
+  setDoumInTiMamit: (val: number) => void;
+  toggleFavorite: (recipeId: string) => void;
   t: (
     namespace: Namespace,
     key: string,
@@ -51,6 +59,8 @@ export const useAppStore = create<AppState>()(
       weightGoal: "maintain",
       restrictions: [],
       dailyBudgetHTG: APP_CONFIG.defaults.dailyBudgetHTG,
+      doumInTiMamit: DEFAULT_DOUM_IN_TI_MAMIT,
+      favoriteRecipeIds: [],
 
       setLocale: (locale) => set({ locale }),
       toggleLocale: () =>
@@ -68,6 +78,14 @@ export const useAppStore = create<AppState>()(
             : [...state.restrictions, restriction],
         })),
       setDailyBudgetHTG: (dailyBudgetHTG) => set({ dailyBudgetHTG }),
+      setDoumInTiMamit: (val) =>
+        set({ doumInTiMamit: clampDoumInTiMamit(val) }),
+      toggleFavorite: (recipeId) =>
+        set((state) => ({
+          favoriteRecipeIds: state.favoriteRecipeIds.includes(recipeId)
+            ? state.favoriteRecipeIds.filter((id) => id !== recipeId)
+            : [...state.favoriteRecipeIds, recipeId],
+        })),
       t: (namespace, key, params) =>
         translate(get().locale, namespace, key, params),
     }),
@@ -81,6 +99,8 @@ export const useAppStore = create<AppState>()(
         weightGoal: state.weightGoal,
         restrictions: state.restrictions,
         dailyBudgetHTG: state.dailyBudgetHTG,
+        doumInTiMamit: state.doumInTiMamit,
+        favoriteRecipeIds: state.favoriteRecipeIds,
       }),
     },
   ),

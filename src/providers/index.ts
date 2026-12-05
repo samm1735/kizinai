@@ -2,6 +2,8 @@ import { APP_CONFIG } from "../config/app.config";
 import { AIProvider } from "../core/interfaces/AIProvider";
 import { AuthProvider } from "../core/interfaces/AuthProvider";
 import { DataRepository } from "../core/interfaces/DataRepository";
+import { GeminiAIProvider } from "./cloudAI/GeminiAIProvider";
+import { ProxyAIProvider } from "./cloudAI/ProxyAIProvider";
 import { GuestAuthProvider } from "./guestAuth/GuestAuthProvider";
 import { OfflineAIProvider } from "./offlineAI/OfflineAIProvider";
 import { SQLiteRepository } from "./sqlite/SQLiteRepository";
@@ -30,8 +32,18 @@ export function getAuthProvider(): AuthProvider {
 
 export function getAIProvider(): AIProvider {
   if (!aiInstance) {
-    // Future: wrap OfflineAIProvider with CloudAIProvider + APP_CONFIG.providers.aiTimeoutMs fallback
-    aiInstance = new OfflineAIProvider();
+    switch (APP_CONFIG.providers.ai) {
+      case "gemini":
+        aiInstance = new GeminiAIProvider();
+        break;
+      case "proxy":
+        aiInstance = new ProxyAIProvider();
+        break;
+      case "offline":
+      default:
+        aiInstance = new OfflineAIProvider();
+        break;
+    }
   }
   return aiInstance;
 }

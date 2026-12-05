@@ -18,6 +18,11 @@ export interface BilingualText {
   fr: string;
 }
 
+export interface BilingualList {
+  ht: string[];
+  fr: string[];
+}
+
 export interface Ingredient {
   id: string;
   name: BilingualText;
@@ -67,11 +72,29 @@ export interface PantryItem {
   quantity: number;
   unit: string;
   updatedAt: string;
+  expiresAt?: string | null;
 }
 
 export interface LocalPriceOverride {
   ingredientId: string;
   priceHTG: number;
+  updatedAt: string;
+}
+
+export interface CustomIngredient {
+  id: string;
+  name: string;
+  category: Ingredient["category"];
+  defaultUnit: string;
+  defaultPriceHTG: number;
+  imageUri?: string | null;
+  createdAt: string;
+  syncedAt?: string | null;
+}
+
+export interface IngredientMediaOverride {
+  ingredientId: string;
+  imageUri: string;
   updatedAt: string;
 }
 
@@ -113,6 +136,8 @@ export interface RecipeRecommendation {
 
 export type ActivityLevel = "sedentary" | "moderate" | "active";
 
+export type KitchenEquipment = "stove_gas" | "charcoal" | "blender" | "oven";
+
 export interface UserProfile {
   id: string;
   fullName: string;
@@ -124,6 +149,7 @@ export interface UserProfile {
   householdSize: number;
   weightGoal: WeightGoal;
   restrictions: DietaryRestriction[];
+  equipment: KitchenEquipment[];
   dailyBudgetHTG: number;
   isGuest: boolean;
   createdAt: string;
@@ -142,4 +168,36 @@ export interface UserNutritionProfile {
   weightGoal: WeightGoal;
   restrictions: DietaryRestriction[];
   dailyBudgetHTG: number;
+}
+
+export interface AICustomMealProposal {
+  title: BilingualText;
+  summary: BilingualText;
+  whyItFits: BilingualText;
+  didYouMean?: BilingualText;
+  prepMinutes: number;
+  estimatedCostHTG: number;
+  servings: number;
+  ingredients: BilingualList;
+  steps: BilingualList;
+  providerName: string;
+}
+
+export interface SavedAIRecipe extends AICustomMealProposal {
+  id: string;
+  contentHash: string;
+  locale: SupportedLocale;
+  createdAt: string;
+  syncedAt?: string | null;
+}
+
+export interface CookingHistoryEntry {
+  id: string;
+  recipeId: string;
+  title: BilingualText;
+  cookedAt: string;
+  servings: number;
+  estimatedCostHTG: number;
+  caloriesPerServing: number;
+  syncedAt?: string | null;
 }

@@ -50,5 +50,23 @@
   "guestMode": "Mode invité (100 % local sur l'appareil)",
   "cloudComingSoon": "La synchronisation cloud est prête pour la prochaine version.",
   "replayOnboarding": "Revoir l'accueil",
-  "demoLoaded": "Données démo chargées !"
+  "demoLoaded": "Données démo chargées !",
+  "cookingHistoryTitle": "Historique des repas",
+  "cookingHistorySubtitle": "Vos plats récemment préparés",
+  "cookingHistoryThisWeek": "{{count}} repas cette semaine",
+  "cookingHistoryThisWeekOne": "1 repas cette semaine",
+  "cookingHistoryWeekSummary": "Cette semaine : {{count}} repas cuisiné(s)",
+  "cookingHistoryWeekSpend": "Cuisiné cette semaine ({{count}} repas • ~{{spent}} {{currency}})",
+  "cookingHistoryWeeklyBudget": "Budget semaine : {{budget}} {{currency}}",
+  "cookingHistoryEmpty": "Aucun repas enregistré pour le moment. Appuyez sur Terminer après avoir cuisiné une recette !",
+  "doumSizeTitle": "Mesure de votre marché local",
+  "doumSizeSubtitle": "Ajustez la taille d'un « doum » selon votre marché (1,0 – 5,0 petites marmites)",
+  "equipmentTitle": "Mon équipement de cuisine",
+  "equipmentHint": "L'IA adapte ses recettes au matériel dont vous disposez",
+  "equipment": {
+    "stove_gas": "Gaz / Réchaud",
+    "charcoal": "Charbon",
+    "blender": "Blender",
+    "oven": "Four"
+  }
 }

@@ -1,9 +1,27 @@
+import { SupportedLocale } from "../../config/app.config";
 import {
-    LocalPriceOverride,
-    MealPlanEntry,
-    PantryItem,
-    ShoppingListItem,
+  AICustomMealProposal,
+  CookingHistoryEntry,
+  CustomIngredient,
+  IngredientMediaOverride,
+  LocalPriceOverride,
+  MealPlanEntry,
+  PantryItem,
+  SavedAIRecipe,
+  ShoppingListItem,
 } from "./types";
+
+export interface SaveAIRecipeResult {
+  recipe: SavedAIRecipe;
+  alreadyExists: boolean;
+}
+
+export type AddCookingHistoryInput = Omit<
+  CookingHistoryEntry,
+  "id" | "cookedAt"
+> & {
+  cookedAt?: string;
+};
 
 export interface DataRepository {
   init(): Promise<void>;
@@ -18,6 +36,33 @@ export interface DataRepository {
   getLocalPrices(): Promise<LocalPriceOverride[]>;
   setLocalPrice(ingredientId: string, priceHTG: number): Promise<void>;
 
+  // Custom Unlisted Ingredients
+  getCustomIngredients(): Promise<CustomIngredient[]>;
+  upsertCustomIngredient(
+    item: Omit<CustomIngredient, "createdAt"> & { createdAt?: string },
+  ): Promise<void>;
+
+  // Custom Ingredient Photos
+  getIngredientMedia(): Promise<IngredientMediaOverride[]>;
+  setIngredientMedia(
+    ingredientId: string,
+    imageUri: string | null,
+  ): Promise<void>;
+
+  // Saved AI Recipes
+  getSavedAIRecipes(): Promise<SavedAIRecipe[]>;
+  saveAIRecipe(
+    proposal: AICustomMealProposal,
+    locale: SupportedLocale,
+  ): Promise<SaveAIRecipeResult>;
+  deleteSavedAIRecipe(id: string): Promise<void>;
+
+  // Cooking History
+  getCookingHistory(): Promise<CookingHistoryEntry[]>;
+  addCookingHistory(
+    entry: AddCookingHistoryInput,
+  ): Promise<CookingHistoryEntry>;
+
   // Meal Plan
   getMealPlan(): Promise<MealPlanEntry[]>;
   saveMealPlan(entries: MealPlanEntry[]): Promise<void>;
@@ -26,4 +71,12 @@ export interface DataRepository {
   getShoppingList(): Promise<ShoppingListItem[]>;
   saveShoppingList(items: ShoppingListItem[]): Promise<void>;
   toggleShoppingItem(ingredientId: string, checked: boolean): Promise<void>;
+  moveCheckedShoppingToPantry(doumInTiMamit?: number): Promise<number>;
+  addManualShoppingItem(
+    ingredientId: string,
+    quantity: number,
+    unit: string,
+    estimatedCostHTG?: number,
+  ): Promise<void>;
+  removeShoppingItem(ingredientId: string): Promise<void>;
 }

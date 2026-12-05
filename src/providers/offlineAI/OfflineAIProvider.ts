@@ -1,10 +1,15 @@
 import { APP_CONFIG, SupportedLocale } from "../../config/app.config";
 import { parseOfflineQuery } from "../../core/engine/nlpParser";
-import { AIProvider } from "../../core/interfaces/AIProvider";
 import {
-    ParsedQueryIntent,
-    Recipe,
-    UserNutritionProfile,
+  AIProvider,
+  AIProviderError,
+  ProposeCustomMealParams,
+} from "../../core/interfaces/AIProvider";
+import {
+  AICustomMealProposal,
+  ParsedQueryIntent,
+  Recipe,
+  UserNutritionProfile,
 } from "../../core/interfaces/types";
 
 export class OfflineAIProvider implements AIProvider {
@@ -31,5 +36,11 @@ export class OfflineAIProvider implements AIProvider {
       return `Recommandé car vous avez ${matchedCount}/${totalCount} ingrédients, prêt en ${recipe.prepMinutes} min (~${estimatedCostHTG} ${APP_CONFIG.currency.code}).`;
     }
     return `Nou rekòmande l paske ou gen ${matchedCount}/${totalCount} engredyan yo, li pare nan ${recipe.prepMinutes} min (~${estimatedCostHTG} ${APP_CONFIG.currency.code}).`;
+  }
+
+  async proposeCustomMeal(
+    _params: ProposeCustomMealParams,
+  ): Promise<AICustomMealProposal> {
+    throw new AIProviderError("OFFLINE", "Offline mode");
   }
 }

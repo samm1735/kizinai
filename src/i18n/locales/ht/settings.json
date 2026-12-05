@@ -41,7 +41,7 @@
   "searchIngredients": "Chèche yon engredyan...",
   "noIngredientsFound": "Pa gen engredyan ki koresponn.",
   "customBadge": "Pèsonalize",
-  "savedToast": "Sove",
+  "savedToast": "Anrejistre",
   "done": "Fini",
   "offlineToolsTitle": "San entènèt, kont ak zouti demo",
   "accountTitle": "Kont ak senkronizasyon",
@@ -50,5 +50,23 @@
   "guestMode": "Mòd Envite (100% lokal sou telefòn nan)",
   "cloudComingSoon": "Senkronizasyon nwaj la pare pou pwochen vèsyon an.",
   "replayOnboarding": "Refè entwodiksyon an",
-  "demoLoaded": "Done Demo yo chaje!"
+  "demoLoaded": "Done Demo yo chaje!",
+  "cookingHistoryTitle": "Istwa kwizin mwen",
+  "cookingHistorySubtitle": "Plat ou fèk kwit yo",
+  "cookingHistoryThisWeek": "{{count}} plat semèn sa a",
+  "cookingHistoryThisWeekOne": "1 plat semèn sa a",
+  "cookingHistoryWeekSummary": "Semèn sa a: {{count}} plat kwit",
+  "cookingHistoryWeekSpend": "Kwit semèn sa a ({{count}} plat • ~{{spent}} {{currency}})",
+  "cookingHistoryWeeklyBudget": "Bidjè semèn: {{budget}} {{currency}}",
+  "cookingHistoryEmpty": "Ou poko anrejistre okenn plat kwit. Peze Fini apre ou kwit yon resèt!",
+  "doumSizeTitle": "Mezi mache lokal ou",
+  "doumSizeSubtitle": "Ajiste gwosè yon doum nan zòn ou (1.0 – 5.0 ti mamit)",
+  "equipmentTitle": "Ekipman kizin mwen",
+  "equipmentHint": "IA a ap adapte resèt yo ak sa ou genyen lakay ou",
+  "equipment": {
+    "stove_gas": "Gaz / Recho",
+    "charcoal": "Chabon",
+    "blender": "Blender",
+    "oven": "Fou"
+  }
 }

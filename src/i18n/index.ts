@@ -79,12 +79,16 @@ export function translate(
 }
 
 const UNIT_LABELS: Record<string, Record<SupportedLocale, string>> = {
-  tas: { ht: "tas", fr: "tasse" },
+  ti_mamit: { ht: "ti mamit", fr: "petite marmite" },
+  tas: { ht: "ti mamit", fr: "petite marmite" },
+  doum: { ht: "doum", fr: "« doum »" },
+  gwo_mamit: { ht: "gwo mamit", fr: "grande marmite" },
   "kuyè": { ht: "kuyè", fr: "c. à s." },
   pense: { ht: "pense", fr: "pincée" },
   dan: { ht: "dan", fr: "gousse" },
   inite: { ht: "inite", fr: "unité" },
   "pòsyon": { ht: "pòsyon", fr: "portion" },
+  liv: { ht: "liv", fr: "lb" },
 };
 
 export function formatUnit(unit: string, locale: SupportedLocale): string {

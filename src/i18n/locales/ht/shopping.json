@@ -11,5 +11,15 @@
   "inPantryTag": "Ou deja genyen l",
   "substitutedWith": "Ranplase ak {{name}}",
   "empty": "Pa gen anyen pou achte pou kounye a.",
-  "emptyHint": "Kreye yon plan alimantè nan onglet Plan pou wè sa ki manke."
+  "emptyHint": "Kreye yon plan alimantè nan onglet Plan oswa ajoute atik alamen.",
+  "addBtn": "+ Ajoute",
+  "addModalTitle": "Ajoute nan lis kous la",
+  "addModalSubtitle": "Chwazi yon engredyan epi kantite pou achte",
+  "searchPlaceholder": "Chèche yon engredyan...",
+  "quantityLabel": "Kantite",
+  "noSearchResults": "Pa gen engredyan ki koresponn.",
+  "inListBadge": "Nan lis la ({{qty}})",
+  "syncToPantryBtn": "Mete sa m achte yo nan gadmanje",
+  "syncSuccess": "{{count}} atik ajoute nan gadmanje ou!",
+  "syncSuccessNone": "Atik koche yo retire nan lis kous la."
 }

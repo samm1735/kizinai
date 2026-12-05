@@ -3,6 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "nativewind";
 import { useEffect } from "react";
 import "../../global.css";
+import { AppSplashScreen } from "../components/AppSplashScreen";
 import { useAppStore } from "../store/useAppStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { useKitchenStore } from "../store/useKitchenStore";
@@ -11,7 +12,9 @@ import { useThemeColors } from "../theme/useThemeColors";
 export default function RootLayout() {
   const theme = useAppStore((s) => s.theme);
   const hydrateKitchen = useKitchenStore((s) => s.hydrate);
+  const kitchenHydrated = useKitchenStore((s) => s.initialized);
   const hydrateAuth = useAuthStore((s) => s.hydrateAuth);
+  const authHydrated = useAuthStore((s) => s.hydrated);
   const colors = useThemeColors();
   const { setColorScheme } = useColorScheme();
   const isDark = theme === "dark";
@@ -41,6 +44,8 @@ export default function RootLayout() {
           options={{
             headerShown: true,
             title: "",
+            headerBackButtonDisplayMode: "minimal",
+            headerBackTitle: "",
             headerStyle: {
               backgroundColor: colors.card,
             },
@@ -48,6 +53,7 @@ export default function RootLayout() {
           }}
         />
       </Stack>
+      <AppSplashScreen ready={authHydrated && kitchenHydrated} />
     </>
   );
 }

@@ -1,35 +1,113 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Stack, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import * as Sharing from "expo-sharing";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Alert,
+  Image,
+  Platform,
+  ScrollView,
+  Share,
+  Text,
+  View,
+} from "react-native";
 import { AnimatedPressable } from "../../components/AnimatedPressable";
 import { FadeInView } from "../../components/FadeInView";
-import { AppCard, Badge, RecipeCover } from "../../components/ui";
+import {
+  AppButton,
+  AppCard,
+  Badge,
+  BottomSheetModal,
+  CookingTimerBar,
+  IngredientThumbnail,
+  RecipeCover,
+  TimerExternalStart,
+} from "../../components/ui";
 import { APP_CONFIG } from "../../config/app.config";
 import { getAvailableSubstitutions } from "../../core/engine/planner";
 import { estimateRecipeCostHTG } from "../../core/engine/recommender";
+import {
+  areMarmiteUnits,
+  convertMarmiteQuantity,
+  formatQuantity,
+  isItalicUnit,
+} from "../../core/engine/units";
 import { INGREDIENT_BY_ID, RECIPE_BY_ID } from "../../data";
 import { formatUnit, translate } from "../../i18n";
+import { savedAIRecipeToCoverRecipe } from "../../providers/media/mediaResolver";
 import { useAppStore } from "../../store/useAppStore";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useKitchenStore } from "../../store/useKitchenStore";
 import { useThemeColors } from "../../theme/useThemeColors";
 
+const STEP_DURATION_REGEX = /(\d+)\s*(min|minit|minutes)/i;
+
 export default function RecipeDetailScreen() {
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const locale = useAppStore((s) => s.locale);
+  const doumInTiMamit = useAppStore((s) => s.doumInTiMamit);
+  const favoriteRecipeIds = useAppStore((s) => s.favoriteRecipeIds);
+  const toggleFavorite = useAppStore((s) => s.toggleFavorite);
+
   const pantry = useKitchenStore((s) => s.pantry);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
+  const savedAIRecipes = useKitchenStore((s) => s.savedAIRecipes);
+  const deleteSavedAIRecipe = useKitchenStore((s) => s.deleteSavedAIRecipe);
+  const addCookingHistory = useKitchenStore((s) => s.addCookingHistory);
+  const deductRecipeFromPantry = useKitchenStore(
+    (s) => s.deductRecipeFromPantry,
+  );
+  const addMissingToShoppingList = useKitchenStore(
+    (s) => s.addMissingToShoppingList,
+  );
   const user = useAuthStore((s) => s.user);
   const colors = useThemeColors();
 
-  const recipe = id ? RECIPE_BY_ID[id] : undefined;
+  const builtinRecipe = id ? RECIPE_BY_ID[id] : undefined;
+  const savedAIRecipe =
+    !builtinRecipe && id
+      ? savedAIRecipes.find((item) => item.id === id)
+      : undefined;
+
   const [servings, setServings] = useState(
-    user?.householdSize || recipe?.servings || 2,
+    savedAIRecipe
+      ? savedAIRecipe.servings
+      : user?.householdSize || builtinRecipe?.servings || 2,
   );
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [timerTrigger, setTimerTrigger] = useState<TimerExternalStart | null>(
+    null,
+  );
+  const [addedMissingFeedback, setAddedMissingFeedback] = useState(false);
 
-  if (!recipe) {
+  const [finishModalVisible, setFinishModalVisible] = useState(false);
+  const [deductPantry, setDeductPantry] = useState(true);
+  const [pantryDeducted, setPantryDeducted] = useState(false);
+  const [finishCompleted, setFinishCompleted] = useState(false);
+  const [deducting, setDeducting] = useState(false);
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [permissionNotice, setPermissionNotice] = useState(false);
+  const historyLoggedRef = useRef(false);
+  const finishCloseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+
+  useEffect(() => {
+    return () => {
+      if (finishCloseTimeoutRef.current) {
+        clearTimeout(finishCloseTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const pantryById = useMemo(
+    () => new Map(pantry.map((p) => [p.ingredientId, p])),
+    [pantry],
+  );
+
+  if (!builtinRecipe && !savedAIRecipe) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas p-6">
         <Text className="text-base text-muted">
@@ -39,10 +117,78 @@ export default function RecipeDetailScreen() {
     );
   }
 
-  const pantryIds = new Set(pantry.map((p) => p.ingredientId));
-  const scale = servings / recipe.servings;
-  const totalCost = estimateRecipeCostHTG(recipe, localPriceMap, servings);
-  const steps = recipe.steps[locale];
+  const isAIRecipe = Boolean(savedAIRecipe);
+  const activeId = builtinRecipe ? builtinRecipe.id : savedAIRecipe!.id;
+  const displayTitle = builtinRecipe
+    ? builtinRecipe.title[locale]
+    : savedAIRecipe!.title[locale];
+  const displayDescription = builtinRecipe
+    ? builtinRecipe.description[locale]
+    : savedAIRecipe!.summary[locale];
+  const prepMinutes = builtinRecipe
+    ? builtinRecipe.prepMinutes
+    : savedAIRecipe!.prepMinutes;
+  const coverRecipe = builtinRecipe
+    ? builtinRecipe
+    : savedAIRecipeToCoverRecipe(savedAIRecipe!);
+  const isFavorite = favoriteRecipeIds.includes(activeId);
+
+  const scale = builtinRecipe ? servings / builtinRecipe.servings : 1;
+  const totalCost = builtinRecipe
+    ? estimateRecipeCostHTG(builtinRecipe, localPriceMap, servings)
+    : savedAIRecipe!.estimatedCostHTG;
+  const steps = builtinRecipe
+    ? builtinRecipe.steps[locale]
+    : savedAIRecipe!.steps[locale];
+  const savedAIIngredients = savedAIRecipe
+    ? savedAIRecipe.ingredients[locale]
+    : [];
+  const effectiveServings = builtinRecipe ? servings : savedAIRecipe!.servings;
+
+  const ingredientAvailability = builtinRecipe
+    ? builtinRecipe.ingredients.map((item) => {
+        const neededQty = Number((item.quantity * scale).toFixed(2));
+        const pantryItem = pantryById.get(item.ingredientId);
+        let inStockQty = 0;
+        if (pantryItem && pantryItem.quantity > 0) {
+          inStockQty = areMarmiteUnits(pantryItem.unit, item.unit)
+            ? convertMarmiteQuantity(
+                pantryItem.quantity,
+                pantryItem.unit,
+                item.unit,
+                doumInTiMamit,
+              )
+            : Number(pantryItem.quantity.toFixed(2));
+        }
+
+        const missingQty = Math.max(
+          0,
+          Number((neededQty - inStockQty).toFixed(2)),
+        );
+        const status: "full" | "partial" | "missing" =
+          inStockQty >= neededQty - 0.01
+            ? "full"
+            : inStockQty > 0
+              ? "partial"
+              : "missing";
+
+        return {
+          item,
+          neededQty,
+          inStockQty,
+          missingQty,
+          status,
+        };
+      })
+    : [];
+
+  const missingIngredients = ingredientAvailability
+    .filter((entry) => entry.missingQty > 0)
+    .map((entry) => ({
+      ingredientId: entry.item.ingredientId,
+      quantity: entry.missingQty,
+      unit: entry.item.unit,
+    }));
 
   const toggleStep = (idx: number) => {
     setCompletedSteps((prev) =>
@@ -50,15 +196,231 @@ export default function RecipeDetailScreen() {
     );
   };
 
+  const handleStartStepTimer = (minutes: number) => {
+    setTimerTrigger({ minutes, triggerKey: Date.now() });
+  };
+
+  const handleAddMissingToShopping = async () => {
+    if (missingIngredients.length === 0) return;
+    await addMissingToShoppingList(missingIngredients);
+    setAddedMissingFeedback(true);
+    setTimeout(() => setAddedMissingFeedback(false), 2500);
+  };
+
+  const handleShareRecipeText = async () => {
+    const ingredientsLines = builtinRecipe
+      ? builtinRecipe.ingredients
+          .map((item) => {
+            const ing = INGREDIENT_BY_ID[item.ingredientId];
+            const qty = Number((item.quantity * scale).toFixed(2));
+            return `• ${ing ? ing.name[locale] : item.ingredientId} (${qty} ${formatUnit(item.unit, locale)})`;
+          })
+          .join("\n")
+      : savedAIIngredients.map((line) => `• ${line}`).join("\n");
+
+    const stepsLines = steps
+      .map((stepText, idx) => `${idx + 1}. ${stepText}`)
+      .join("\n");
+
+    const message = [
+      `🍽️ ${displayTitle}`,
+      `${translate(locale, "common", "status.minutes", { count: prepMinutes })} • ${translate(locale, "common", "status.servings", { count: effectiveServings })} • ~${totalCost} ${APP_CONFIG.currency.code}`,
+      "",
+      `${translate(locale, "common", "recipe.ingredients")}:`,
+      ingredientsLines,
+      "",
+      `${translate(locale, "common", "recipe.stepsTitle")}:`,
+      stepsLines,
+      "",
+      translate(locale, "common", "recipe.shareRecipeFooter"),
+    ].join("\n");
+
+    try {
+      await Share.share({ message });
+    } catch {
+      // User dismissed share sheet
+    }
+  };
+
+  const handleOpenFinishModal = () => {
+    if (finishCloseTimeoutRef.current) {
+      clearTimeout(finishCloseTimeoutRef.current);
+      finishCloseTimeoutRef.current = null;
+    }
+    setPermissionNotice(false);
+    setFinishCompleted(false);
+    setFinishModalVisible(true);
+  };
+
+  const handlePickPhoto = async (source: "camera" | "gallery") => {
+    setPermissionNotice(false);
+    try {
+      const permission =
+        source === "camera"
+          ? await ImagePicker.requestCameraPermissionsAsync()
+          : await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permission.granted) {
+        setPermissionNotice(true);
+        return;
+      }
+
+      const pickerOptions: ImagePicker.ImagePickerOptions = {
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        quality: 0.7,
+      };
+
+      const result =
+        source === "camera"
+          ? await ImagePicker.launchCameraAsync(pickerOptions)
+          : await ImagePicker.launchImageLibraryAsync(pickerOptions);
+
+      if (!result.canceled && result.assets && result.assets[0]?.uri) {
+        setPhotoUri(result.assets[0].uri);
+      }
+    } catch {
+      setPermissionNotice(true);
+    }
+  };
+
+  const handleShareDishPhoto = async () => {
+    const caption = translate(locale, "common", "recipe.shareDishCaption", {
+      title: displayTitle,
+    });
+
+    try {
+      if (photoUri && Platform.OS === "ios") {
+        await Share.share({
+          message: caption,
+          url: photoUri,
+        });
+        return;
+      }
+
+      if (photoUri && (await Sharing.isAvailableAsync())) {
+        await Sharing.shareAsync(photoUri, {
+          dialogTitle: caption,
+        });
+        return;
+      }
+
+      await Share.share({ message: caption });
+    } catch {
+      // User dismissed share sheet
+    }
+  };
+
+  const handleCloseAndReturn = () => {
+    if (finishCloseTimeoutRef.current) {
+      clearTimeout(finishCloseTimeoutRef.current);
+      finishCloseTimeoutRef.current = null;
+    }
+    setFinishModalVisible(false);
+    router.back();
+  };
+
+  const handleCompleteFinish = async () => {
+    if (finishCompleted) {
+      handleCloseAndReturn();
+      return;
+    }
+
+    if (builtinRecipe && deductPantry && !pantryDeducted && !deducting) {
+      setDeducting(true);
+      try {
+        await deductRecipeFromPantry(
+          builtinRecipe.ingredients.map((item) => ({
+            ingredientId: item.ingredientId,
+            quantity: Number((item.quantity * scale).toFixed(2)),
+            unit: item.unit,
+          })),
+        );
+        setPantryDeducted(true);
+      } finally {
+        setDeducting(false);
+      }
+    }
+
+    if (!historyLoggedRef.current) {
+      historyLoggedRef.current = true;
+      await addCookingHistory({
+        recipeId: activeId,
+        title: builtinRecipe ? builtinRecipe.title : savedAIRecipe!.title,
+        servings: effectiveServings,
+        estimatedCostHTG: totalCost,
+        caloriesPerServing: builtinRecipe
+          ? builtinRecipe.caloriesPerServing
+          : 0,
+      });
+    }
+
+    setFinishCompleted(true);
+    finishCloseTimeoutRef.current = setTimeout(() => {
+      finishCloseTimeoutRef.current = null;
+      setFinishModalVisible(false);
+      router.back();
+    }, 1200);
+  };
+
+  const handleConfirmDeleteAIRecipe = () => {
+    if (!savedAIRecipe) return;
+    Alert.alert(
+      translate(locale, "common", "recipe.deleteConfirmTitle"),
+      translate(locale, "common", "recipe.deleteConfirmBody"),
+      [
+        {
+          text: translate(locale, "common", "actions.cancel"),
+          style: "cancel",
+        },
+        {
+          text: translate(locale, "common", "actions.delete"),
+          style: "destructive",
+          onPress: async () => {
+            await deleteSavedAIRecipe(savedAIRecipe.id);
+            router.back();
+          },
+        },
+      ],
+    );
+  };
+
   return (
     <>
       <Stack.Screen
         options={{
-          title: recipe.title[locale],
+          title: displayTitle,
+          headerBackButtonDisplayMode: "minimal",
+          headerBackTitle: "",
           headerStyle: {
             backgroundColor: colors.card,
           },
           headerTintColor: colors.ink,
+          headerRight: () => (
+            <View className="flex-row items-center gap-1.5">
+              <AnimatedPressable
+                onPress={() => toggleFavorite(activeId)}
+                hitSlop={8}
+                accessibilityRole="button"
+                className="w-9 h-9 rounded-full bg-surface border border-border items-center justify-center"
+              >
+                <Ionicons
+                  name={isFavorite ? "heart" : "heart-outline"}
+                  size={18}
+                  color={isFavorite ? colors.danger : colors.ink}
+                />
+              </AnimatedPressable>
+
+              <AnimatedPressable
+                onPress={handleShareRecipeText}
+                hitSlop={8}
+                accessibilityRole="button"
+                className="w-9 h-9 rounded-full bg-surface border border-border items-center justify-center"
+              >
+                <Ionicons name="share-outline" size={18} color={colors.ink} />
+              </AnimatedPressable>
+            </View>
+          ),
         }}
       />
       <ScrollView
@@ -68,18 +430,28 @@ export default function RecipeDetailScreen() {
         {/* Header Summary with Culinary Cover */}
         <FadeInView delay={0}>
           <AppCard className="gap-3.5">
-            <RecipeCover recipe={recipe} size="hero" />
+            <RecipeCover recipe={coverRecipe} size="hero" />
 
             <View className="gap-1.5">
               <Text className="text-2xl font-extrabold text-ink">
-                {recipe.title[locale]}
+                {displayTitle}
               </Text>
-              <Text className="text-sm text-muted leading-5">
-                {recipe.description[locale]}
-              </Text>
+              {displayDescription ? (
+                <Text className="text-sm text-muted leading-5">
+                  {displayDescription}
+                </Text>
+              ) : null}
             </View>
 
             <View className="flex-row flex-wrap gap-2">
+              {isAIRecipe && (
+                <Badge
+                  label="IA"
+                  icon="sparkles"
+                  variant="accent"
+                  size="md"
+                />
+              )}
               <Badge
                 label={`~${totalCost} ${APP_CONFIG.currency.code}`}
                 variant="primary"
@@ -87,102 +459,218 @@ export default function RecipeDetailScreen() {
               />
               <Badge
                 label={translate(locale, "common", "status.minutes", {
-                  count: recipe.prepMinutes,
+                  count: prepMinutes,
                 })}
                 icon="time-outline"
                 variant="neutral"
                 size="md"
               />
-              <Badge
-                label={`${recipe.caloriesPerServing} kcal • ${recipe.proteinGrams}g P`}
-                variant="neutral"
-                size="md"
-              />
+              {builtinRecipe ? (
+                <Badge
+                  label={`${builtinRecipe.caloriesPerServing} kcal • ${builtinRecipe.proteinGrams}g P`}
+                  variant="neutral"
+                  size="md"
+                />
+              ) : (
+                <Badge
+                  label={translate(locale, "common", "status.servings", {
+                    count: effectiveServings,
+                  })}
+                  icon="people-outline"
+                  variant="neutral"
+                  size="md"
+                />
+              )}
             </View>
 
-            {/* Portion Scaler */}
-            <View className="flex-row items-center justify-between pt-3 border-t border-border">
-              <Text className="text-sm font-bold text-ink">
-                {translate(locale, "common", "status.servings", {
-                  count: servings,
-                })}
-              </Text>
-              <View className="flex-row items-center gap-3">
-                <AnimatedPressable
-                  onPress={() => setServings((s) => Math.max(1, s - 1))}
-                  className="w-8 h-8 rounded-full bg-surface border border-border items-center justify-center"
-                >
-                  <Ionicons name="remove" size={18} color={colors.ink} />
-                </AnimatedPressable>
-                <Text className="text-base font-extrabold text-ink w-6 text-center">
-                  {servings}
+            {/* AI Why It Fits Note */}
+            {savedAIRecipe?.whyItFits[locale] ? (
+              <View className="p-3 rounded-xl bg-primary-soft border border-primary/20">
+                <Text className="text-xs text-ink leading-5">
+                  <Text className="font-bold text-primary">
+                    {translate(locale, "home", "whyMatch")}:{" "}
+                  </Text>
+                  {savedAIRecipe.whyItFits[locale]}
                 </Text>
-                <AnimatedPressable
-                  onPress={() => setServings((s) => Math.min(12, s + 1))}
-                  className="w-8 h-8 rounded-full bg-primary items-center justify-center"
-                >
-                  <Ionicons name="add" size={18} color={colors.onPrimary} />
-                </AnimatedPressable>
               </View>
-            </View>
+            ) : null}
+
+            {/* Portion Scaler (built-in recipes) */}
+            {builtinRecipe && (
+              <View className="flex-row items-center justify-between pt-3 border-t border-border">
+                <Text className="text-sm font-bold text-ink">
+                  {translate(locale, "common", "status.servings", {
+                    count: servings,
+                  })}
+                </Text>
+                <View className="flex-row items-center gap-3">
+                  <AnimatedPressable
+                    onPress={() => setServings((s) => Math.max(1, s - 1))}
+                    className="w-8 h-8 rounded-full bg-surface border border-border items-center justify-center"
+                  >
+                    <Ionicons name="remove" size={18} color={colors.ink} />
+                  </AnimatedPressable>
+                  <Text className="text-base font-extrabold text-ink w-6 text-center">
+                    {servings}
+                  </Text>
+                  <AnimatedPressable
+                    onPress={() => setServings((s) => Math.min(12, s + 1))}
+                    className="w-8 h-8 rounded-full bg-primary items-center justify-center"
+                  >
+                    <Ionicons name="add" size={18} color={colors.onPrimary} />
+                  </AnimatedPressable>
+                </View>
+              </View>
+            )}
           </AppCard>
         </FadeInView>
 
-        {/* Ingredients + Local Substitutions */}
-        <FadeInView delay={50}>
+        {/* Ingredients */}
+        <FadeInView delay={40}>
           <AppCard className="gap-3">
             <Text className="text-base font-extrabold text-ink">
               {translate(locale, "common", "recipe.ingredients")}
             </Text>
 
-            {recipe.ingredients.map((item, idx) => {
-              const ing = INGREDIENT_BY_ID[item.ingredientId];
-              const hasIt = pantryIds.has(item.ingredientId);
-              const qty = Number((item.quantity * scale).toFixed(2));
-              const subs = !hasIt
-                ? getAvailableSubstitutions(item.ingredientId, pantry)
-                : [];
-              const isLast = idx === recipe.ingredients.length - 1;
+            {builtinRecipe
+              ? ingredientAvailability.map((entry, idx) => {
+                  const { item, neededQty, inStockQty, status } = entry;
+                  const ing = INGREDIENT_BY_ID[item.ingredientId];
+                  const subs =
+                    status === "missing"
+                      ? getAvailableSubstitutions(item.ingredientId, pantry)
+                      : [];
+                  const isLast = idx === ingredientAvailability.length - 1;
 
-              return (
-                <View
-                  key={item.ingredientId}
-                  className={`gap-1 ${
-                    isLast ? "" : "pb-2.5 border-b border-border"
-                  }`}
-                >
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-2 flex-1">
+                  return (
+                    <View
+                      key={item.ingredientId}
+                      className={`gap-1.5 ${
+                        isLast ? "" : "pb-2.5 border-b border-border"
+                      }`}
+                    >
+                      <View className="flex-row items-center justify-between gap-2.5">
+                        <View className="flex-row items-center gap-2.5 flex-1">
+                          <IngredientThumbnail
+                            ingredient={ing}
+                            ingredientId={item.ingredientId}
+                            size="sm"
+                          />
+                          <Ionicons
+                            name={
+                              status === "full"
+                                ? "checkmark-circle"
+                                : status === "partial"
+                                  ? "pie-chart-outline"
+                                  : "alert-circle-outline"
+                            }
+                            size={16}
+                            color={
+                              status === "full"
+                                ? colors.success
+                                : colors.warning
+                            }
+                          />
+                          <View className="flex-1 gap-0.5">
+                            <Text className="text-sm font-semibold text-ink">
+                              {ing ? ing.name[locale] : item.ingredientId}
+                            </Text>
+                            {status === "partial" && (
+                              <View className="self-start">
+                                <Badge
+                                  label={translate(
+                                    locale,
+                                    "common",
+                                    "recipe.partialStock",
+                                    {
+                                      have: formatQuantity(inStockQty, locale),
+                                      need: formatQuantity(neededQty, locale),
+                                    },
+                                  )}
+                                  variant="warning"
+                                />
+                              </View>
+                            )}
+                          </View>
+                        </View>
+                        <Text className="text-sm font-bold text-muted shrink-0">
+                          {formatQuantity(neededQty, locale)}{" "}
+                          <Text
+                            className={
+                              isItalicUnit(item.unit, locale)
+                                ? "italic"
+                                : undefined
+                            }
+                          >
+                            {formatUnit(item.unit, locale)}
+                          </Text>
+                        </Text>
+                      </View>
+
+                      {subs.length > 0 && (
+                        <Text className="text-xs text-accent pl-10 leading-4">
+                          {translate(locale, "common", "recipe.alternative")}:{" "}
+                          {INGREDIENT_BY_ID[subs[0].ingredientId]?.name[locale]}{" "}
+                          — {subs[0].note[locale]}
+                        </Text>
+                      )}
+                    </View>
+                  );
+                })
+              : savedAIIngredients.map((line, idx) => {
+                  const isLast = idx === savedAIIngredients.length - 1;
+                  return (
+                    <View
+                      key={idx}
+                      className={`flex-row items-start gap-2.5 ${
+                        isLast ? "" : "pb-2.5 border-b border-border"
+                      }`}
+                    >
                       <Ionicons
-                        name={
-                          hasIt ? "checkmark-circle" : "alert-circle-outline"
-                        }
-                        size={18}
-                        color={hasIt ? colors.success : colors.warning}
+                        name="ellipse"
+                        size={7}
+                        color={colors.primary}
+                        style={{ marginTop: 7 }}
                       />
-                      <Text className="flex-1 text-sm font-semibold text-ink">
-                        {ing ? ing.name[locale] : item.ingredientId}
+                      <Text className="flex-1 text-sm font-medium text-ink leading-5">
+                        {line}
                       </Text>
                     </View>
-                    <Text className="text-sm font-bold text-muted shrink-0 ml-2">
-                      {qty} {formatUnit(item.unit, locale)}
-                    </Text>
-                  </View>
+                  );
+                })}
 
-                  {subs.length > 0 && (
-                    <Text className="text-xs text-accent pl-6 leading-4">
-                      {translate(locale, "common", "recipe.alternative")}:{" "}
-                      {INGREDIENT_BY_ID[subs[0].ingredientId]?.name[locale]} —{" "}
-                      {subs[0].note[locale]}
-                    </Text>
-                  )}
-                </View>
-              );
-            })}
+            {missingIngredients.length > 0 && (
+              <View className="pt-2 border-t border-border">
+                <AppButton
+                  label={
+                    addedMissingFeedback
+                      ? translate(locale, "common", "recipe.addedMissing")
+                      : translate(locale, "common", "recipe.addMissingBtn")
+                  }
+                  onPress={handleAddMissingToShopping}
+                  icon={
+                    addedMissingFeedback
+                      ? "checkmark-circle-outline"
+                      : "cart-outline"
+                  }
+                  variant={addedMissingFeedback ? "secondary" : "accent"}
+                  size="sm"
+                  fullWidth
+                />
+              </View>
+            )}
           </AppCard>
         </FadeInView>
 
-        {/* Guided Step-by-Step Mode */}
+        {/* Built-in Cooking Timer */}
+        <FadeInView delay={70}>
+          <CookingTimerBar
+            externalStart={timerTrigger}
+            cookMinutes={prepMinutes}
+          />
+        </FadeInView>
+
+        {/* Guided Step-by-Step Mode + Finish CTA */}
         <FadeInView delay={100}>
           <AppCard className="gap-3">
             <View className="flex-row items-center justify-between">
@@ -197,39 +685,97 @@ export default function RecipeDetailScreen() {
 
             {steps.map((stepText, idx) => {
               const done = completedSteps.includes(idx);
+              const durationMatch = stepText.match(STEP_DURATION_REGEX);
+              const stepMinutes = durationMatch
+                ? Number(durationMatch[1])
+                : null;
+
               return (
-                <AnimatedPressable
+                <View
                   key={idx}
-                  onPress={() => toggleStep(idx)}
-                  className={`flex-row items-start gap-3 p-3 rounded-xl border ${
+                  className={`p-3 rounded-xl border gap-2 ${
                     done
                       ? "bg-primary-soft border-primary/40"
                       : "bg-surface border-border"
                   }`}
                 >
-                  <View
-                    className={`w-6 h-6 rounded-full items-center justify-center mt-0.5 ${
-                      done ? "bg-primary" : "bg-border"
-                    }`}
+                  <AnimatedPressable
+                    onPress={() => toggleStep(idx)}
+                    className="flex-row items-start gap-3"
                   >
-                    <Text
-                      className={`text-xs font-bold ${
-                        done ? "text-on-primary" : "text-ink"
+                    <View
+                      className={`w-6 h-6 rounded-full items-center justify-center mt-0.5 ${
+                        done ? "bg-primary" : "bg-border"
                       }`}
                     >
-                      {idx + 1}
+                      <Text
+                        className={`text-xs font-bold ${
+                          done ? "text-on-primary" : "text-ink"
+                        }`}
+                      >
+                        {idx + 1}
+                      </Text>
+                    </View>
+                    <Text
+                      className={`flex-1 text-sm leading-5 ${
+                        done ? "line-through text-muted" : "text-ink"
+                      }`}
+                    >
+                      {stepText}
                     </Text>
-                  </View>
-                  <Text
-                    className={`flex-1 text-sm leading-5 ${
-                      done ? "line-through text-muted" : "text-ink"
-                    }`}
-                  >
-                    {stepText}
-                  </Text>
-                </AnimatedPressable>
+                  </AnimatedPressable>
+
+                  {stepMinutes !== null && stepMinutes > 0 && (
+                    <View className="pl-9">
+                      <AnimatedPressable
+                        onPress={() => handleStartStepTimer(stepMinutes)}
+                        className="self-start flex-row items-center gap-1 px-2.5 py-1 rounded-full bg-card border border-primary/30"
+                      >
+                        <Ionicons
+                          name="timer-outline"
+                          size={12}
+                          color={colors.primary}
+                        />
+                        <Text className="text-xs font-bold text-primary">
+                          ⏱{" "}
+                          {translate(locale, "common", "status.minutes", {
+                            count: stepMinutes,
+                          })}
+                        </Text>
+                      </AnimatedPressable>
+                    </View>
+                  )}
+                </View>
               );
             })}
+
+            <View className="pt-2 gap-2.5">
+              <AppButton
+                label={translate(locale, "common", "recipe.finishBtn")}
+                onPress={handleOpenFinishModal}
+                icon="checkmark-done-outline"
+                variant="primary"
+                size="lg"
+                fullWidth
+              />
+
+              {isAIRecipe && (
+                <AnimatedPressable
+                  onPress={handleConfirmDeleteAIRecipe}
+                  accessibilityRole="button"
+                  className="flex-row items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-surface border border-danger/35"
+                >
+                  <Ionicons
+                    name="trash-outline"
+                    size={16}
+                    color={colors.danger}
+                  />
+                  <Text className="text-xs font-bold text-danger">
+                    {translate(locale, "common", "recipe.deleteBtn")}
+                  </Text>
+                </AnimatedPressable>
+              )}
+            </View>
           </AppCard>
         </FadeInView>
 
@@ -237,6 +783,147 @@ export default function RecipeDetailScreen() {
           {translate(locale, "common", "disclaimer")}
         </Text>
       </ScrollView>
+
+      {/* Celebratory Finish Cooking Modal */}
+      <BottomSheetModal
+        visible={finishModalVisible}
+        onClose={() => {
+          if (finishCompleted) {
+            handleCloseAndReturn();
+          } else {
+            setFinishModalVisible(false);
+          }
+        }}
+        title={translate(locale, "common", "recipe.finishTitle")}
+        subtitle={translate(locale, "common", "recipe.finishSubtitle")}
+        maxHeightClassName="max-h-[85%]"
+      >
+        <ScrollView contentContainerClassName="gap-3.5 pb-4">
+          {finishCompleted ? (
+            <FadeInView delay={0}>
+              <View className="bg-primary-soft border border-primary/40 rounded-2xl p-5 items-center gap-2">
+                <View className="w-12 h-12 rounded-full bg-primary items-center justify-center">
+                  <Ionicons
+                    name="checkmark"
+                    size={26}
+                    color={colors.onPrimary}
+                  />
+                </View>
+                <Text className="text-base font-extrabold text-primary text-center">
+                  {translate(locale, "common", "recipe.finishSuccessTitle")}
+                </Text>
+                {pantryDeducted && (
+                  <Text className="text-xs font-semibold text-ink text-center">
+                    ✓ {translate(locale, "common", "recipe.deductSuccess")}
+                  </Text>
+                )}
+              </View>
+            </FadeInView>
+          ) : (
+            <>
+              {/* Deduct Pantry Toggle (for built-in recipes with structured ingredient IDs) */}
+              {builtinRecipe && (
+                <AnimatedPressable
+                  onPress={() => {
+                    if (!pantryDeducted) setDeductPantry((prev) => !prev);
+                  }}
+                  className={`flex-row items-center justify-between p-3.5 rounded-xl border gap-3 ${
+                    deductPantry || pantryDeducted
+                      ? "bg-primary-soft border-primary/40"
+                      : "bg-surface border-border"
+                  }`}
+                >
+                  <View className="flex-1 gap-0.5">
+                    <Text className="text-sm font-bold text-ink">
+                      {translate(locale, "common", "recipe.deductToggle")}
+                    </Text>
+                    {pantryDeducted && (
+                      <Text className="text-xs font-semibold text-success">
+                        ✓ {translate(locale, "common", "recipe.deductSuccess")}
+                      </Text>
+                    )}
+                  </View>
+
+                  <View
+                    className={`w-6 h-6 rounded-md items-center justify-center border ${
+                      deductPantry || pantryDeducted
+                        ? "bg-primary border-primary"
+                        : "bg-card border-border"
+                    }`}
+                  >
+                    {(deductPantry || pantryDeducted) && (
+                      <Ionicons
+                        name="checkmark"
+                        size={15}
+                        color={colors.onPrimary}
+                      />
+                    )}
+                  </View>
+                </AnimatedPressable>
+              )}
+
+              {/* Photo Preview (when selected) */}
+              {photoUri && (
+                <View className="gap-2.5">
+                  <Image
+                    source={{ uri: photoUri }}
+                    resizeMode="cover"
+                    className="w-full h-48 rounded-2xl border border-border"
+                  />
+                  <AppButton
+                    label={translate(locale, "common", "recipe.shareDish")}
+                    onPress={handleShareDishPhoto}
+                    icon="share-social-outline"
+                    variant="accent"
+                    size="md"
+                    fullWidth
+                  />
+                </View>
+              )}
+
+              {/* Camera & Gallery Picker Buttons */}
+              <View className="flex-row items-center gap-2.5">
+                <AppButton
+                  label={translate(locale, "common", "recipe.takePhoto")}
+                  onPress={() => handlePickPhoto("camera")}
+                  icon="camera-outline"
+                  variant="secondary"
+                  size="sm"
+                  className="flex-1"
+                />
+                <AppButton
+                  label={translate(locale, "common", "recipe.chooseGallery")}
+                  onPress={() => handlePickPhoto("gallery")}
+                  icon="images-outline"
+                  variant="secondary"
+                  size="sm"
+                  className="flex-1"
+                />
+              </View>
+
+              {permissionNotice && (
+                <Text className="text-xs text-warning text-center">
+                  {translate(locale, "common", "recipe.permissionDenied")}
+                </Text>
+              )}
+            </>
+          )}
+
+          <AppButton
+            label={
+              finishCompleted
+                ? translate(locale, "common", "recipe.doneBtn")
+                : translate(locale, "common", "recipe.finishConfirmBtn")
+            }
+            onPress={handleCompleteFinish}
+            loading={deducting}
+            icon="checkmark-circle-outline"
+            variant="primary"
+            size="lg"
+            fullWidth
+          />
+        </ScrollView>
+      </BottomSheetModal>
     </>
   );
 }

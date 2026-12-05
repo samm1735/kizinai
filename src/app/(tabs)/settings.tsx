@@ -16,11 +16,22 @@ import {
   AppCard,
   Badge,
   BottomSheetModal,
+  IngredientPhotoModal,
+  IngredientThumbnail,
 } from "../../components/ui";
 import { APP_CONFIG, SupportedLocale } from "../../config/app.config";
 import { estimateDailyCalories } from "../../core/engine/nutrition";
-import { ActivityLevel } from "../../core/interfaces/types";
-import { DEMO_SEED, getIngredientPriceHTG, INGREDIENTS } from "../../data";
+import {
+  isItalicUnit,
+  MAX_DOUM_IN_TI_MAMIT,
+  MIN_DOUM_IN_TI_MAMIT,
+} from "../../core/engine/units";
+import {
+  ActivityLevel,
+  Ingredient,
+  KitchenEquipment,
+} from "../../core/interfaces/types";
+import { DEMO_SEED } from "../../data";
 import { formatUnit, translate } from "../../i18n";
 import {
   DietaryRestriction,
@@ -28,12 +39,34 @@ import {
   WeightGoal,
 } from "../../store/useAppStore";
 import { useAuthStore } from "../../store/useAuthStore";
-import { useKitchenStore } from "../../store/useKitchenStore";
+import {
+  getAllIngredients,
+  getResolvedIngredientPriceHTG,
+  useKitchenStore,
+} from "../../store/useKitchenStore";
 import { useThemeColors } from "../../theme/useThemeColors";
 
 const WEIGHT_GOALS: WeightGoal[] = ["maintain", "lose", "gain"];
 const HOUSEHOLD_OPTIONS = [1, 2, 3, 4] as const;
 const ACTIVITY_OPTIONS: ActivityLevel[] = ["sedentary", "moderate", "active"];
+const EQUIPMENT_OPTIONS: KitchenEquipment[] = [
+  "stove_gas",
+  "charcoal",
+  "blender",
+  "oven",
+];
+
+function formatCookedDate(iso: string, locale: SupportedLocale): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return locale === "fr"
+    ? `${day}/${month} • ${hours}h${minutes}`
+    : `${day}/${month} • ${hours}:${minutes}`;
+}
 
 const ALL_RESTRICTIONS: DietaryRestriction[] = [
   "peanuts",
@@ -75,6 +108,8 @@ export default function SettingsScreen() {
   const toggleRestriction = useAppStore((s) => s.toggleRestriction);
   const dailyBudgetHTG = useAppStore((s) => s.dailyBudgetHTG);
   const setDailyBudgetHTG = useAppStore((s) => s.setDailyBudgetHTG);
+  const doumInTiMamit = useAppStore((s) => s.doumInTiMamit);
+  const setDoumInTiMamit = useAppStore((s) => s.setDoumInTiMamit);
   const resetOnboarding = useAppStore((s) => s.resetOnboarding);
 
   const user = useAuthStore((s) => s.user);
@@ -82,12 +117,15 @@ export default function SettingsScreen() {
   const signOut = useAuthStore((s) => s.signOut);
 
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
+  const customIngredients = useKitchenStore((s) => s.customIngredients);
+  const cookingHistory = useKitchenStore((s) => s.cookingHistory);
   const setLocalPrice = useKitchenStore((s) => s.setLocalPrice);
   const loadDemoData = useKitchenStore((s) => s.loadDemoData);
   const colors = useThemeColors();
   const isDark = theme === "dark";
 
   const [budgetInput, setBudgetInput] = useState(String(dailyBudgetHTG));
+  const [doumInput, setDoumInput] = useState(String(doumInTiMamit));
   const [profileModalVisible, setProfileModalVisible] = useState(false);
   const [editName, setEditName] = useState("");
   const [editEmail, setEditEmail] = useState("");
@@ -96,20 +134,31 @@ export default function SettingsScreen() {
   const [editWeight, setEditWeight] = useState("");
   const [editActivity, setEditActivity] = useState<ActivityLevel>("moderate");
   const [editHousehold, setEditHousehold] = useState<number>(1);
+  const [editEquipment, setEditEquipment] = useState<KitchenEquipment[]>([
+    "stove_gas",
+  ]);
   const [savingProfile, setSavingProfile] = useState(false);
 
+  const [historyModalVisible, setHistoryModalVisible] = useState(false);
   const [allergiesModalVisible, setAllergiesModalVisible] = useState(false);
   const [pricesModalVisible, setPricesModalVisible] = useState(false);
   const [priceSearch, setPriceSearch] = useState("");
   const [editingIngId, setEditingIngId] = useState<string | null>(null);
   const [editingPriceDraft, setEditingPriceDraft] = useState("");
   const [recentlySavedId, setRecentlySavedId] = useState<string | null>(null);
+  const [photoModalIngredient, setPhotoModalIngredient] =
+    useState<Ingredient | null>(null);
+  const [reopenPricesAfterPhoto, setReopenPricesAfterPhoto] = useState(false);
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [demoLoadedNotice, setDemoLoadedNotice] = useState(false);
 
   useEffect(() => {
     setBudgetInput(String(dailyBudgetHTG));
   }, [dailyBudgetHTG]);
+
+  useEffect(() => {
+    setDoumInput(String(doumInTiMamit));
+  }, [doumInTiMamit]);
 
   const customPriceCount = useMemo(
     () => Object.keys(localPriceMap).length,
@@ -121,14 +170,43 @@ export default function SettingsScreen() {
     [user, weightGoal],
   );
 
+  const { mealsThisWeek, spentThisWeekHTG, weeklyBudgetHTG } = useMemo(() => {
+    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    let count = 0;
+    let spent = 0;
+    for (const entry of cookingHistory) {
+      const ts = Date.parse(entry.cookedAt);
+      if (Number.isFinite(ts) && ts >= sevenDaysAgo) {
+        count += 1;
+        spent += entry.estimatedCostHTG;
+      }
+    }
+    return {
+      mealsThisWeek: count,
+      spentThisWeekHTG: Math.round(spent),
+      weeklyBudgetHTG: Math.round(dailyBudgetHTG * 7),
+    };
+  }, [cookingHistory, dailyBudgetHTG]);
+
+  const weeklySpendRatio =
+    weeklyBudgetHTG > 0
+      ? Math.min(1, spentThisWeekHTG / weeklyBudgetHTG)
+      : 0;
+  const isWeeklySpendOver = spentThisWeekHTG > weeklyBudgetHTG;
+
+  const allIngredients = useMemo(
+    () => getAllIngredients(customIngredients),
+    [customIngredients],
+  );
+
   const filteredIngredients = useMemo(() => {
     const q = normalizeSearch(priceSearch);
-    if (!q) return INGREDIENTS;
-    return INGREDIENTS.filter((ing) => {
+    if (!q) return allIngredients;
+    return allIngredients.filter((ing) => {
       const candidates = [ing.name.ht, ing.name.fr, ...ing.synonyms];
       return candidates.some((text) => normalizeSearch(text).includes(q));
     });
-  }, [priceSearch]);
+  }, [priceSearch, allIngredients]);
 
   const openEditProfileModal = () => {
     setEditName(user?.fullName ?? "");
@@ -138,7 +216,21 @@ export default function SettingsScreen() {
     setEditWeight(user?.weightKg ? String(user.weightKg) : "");
     setEditActivity(user?.activityLevel ?? "moderate");
     setEditHousehold(user?.householdSize ?? 1);
+    setEditEquipment(
+      user?.equipment && user.equipment.length > 0
+        ? user.equipment
+        : ["stove_gas"],
+    );
     setProfileModalVisible(true);
+  };
+
+  const toggleEditEquipment = (item: KitchenEquipment) => {
+    setEditEquipment((prev) => {
+      if (prev.includes(item)) {
+        return prev.length > 1 ? prev.filter((eq) => eq !== item) : prev;
+      }
+      return [...prev, item];
+    });
   };
 
   const handleSaveProfile = async () => {
@@ -156,6 +248,7 @@ export default function SettingsScreen() {
         weightKg: parseOptionalNumber(editWeight),
         activityLevel: editActivity,
         householdSize: editHousehold,
+        equipment: editEquipment,
       });
       setProfileModalVisible(false);
     } finally {
@@ -177,8 +270,25 @@ export default function SettingsScreen() {
     }
   };
 
+  const handleDoumStep = (delta: number) => {
+    setDoumInTiMamit(Number((doumInTiMamit + delta).toFixed(1)));
+  };
+
+  const handleDoumBlur = () => {
+    const parsed = Number(doumInput.replace(",", ".").trim());
+    if (Number.isFinite(parsed)) {
+      setDoumInTiMamit(parsed);
+    } else {
+      setDoumInput(String(doumInTiMamit));
+    }
+  };
+
   const startInlinePriceEdit = (ingredientId: string) => {
-    const current = getIngredientPriceHTG(ingredientId, localPriceMap);
+    const current = getResolvedIngredientPriceHTG(
+      ingredientId,
+      localPriceMap,
+      customIngredients,
+    );
     setEditingIngId(ingredientId);
     setEditingPriceDraft(String(current));
     setRecentlySavedId(null);
@@ -297,6 +407,52 @@ export default function SettingsScreen() {
                 />
               )}
             </View>
+
+            {/* Cooking History Row */}
+            <AnimatedPressable
+              onPress={() => setHistoryModalVisible(true)}
+              className="flex-row items-center justify-between pt-3 border-t border-border gap-2"
+            >
+              <View className="flex-row items-center gap-2.5 flex-1">
+                <View className="w-8 h-8 rounded-full bg-primary-soft items-center justify-center shrink-0">
+                  <Ionicons
+                    name="restaurant-outline"
+                    size={16}
+                    color={colors.primary}
+                  />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-sm font-bold text-ink">
+                    {translate(locale, "settings", "cookingHistoryTitle")}
+                  </Text>
+                  <Text className="text-xs text-muted">
+                    {mealsThisWeek === 1
+                      ? translate(
+                          locale,
+                          "settings",
+                          "cookingHistoryThisWeekOne",
+                        )
+                      : translate(locale, "settings", "cookingHistoryThisWeek", {
+                          count: mealsThisWeek,
+                        })}
+                  </Text>
+                </View>
+              </View>
+
+              <View className="flex-row items-center gap-1.5">
+                {cookingHistory.length > 0 && (
+                  <Badge
+                    label={String(cookingHistory.length)}
+                    variant="primary"
+                  />
+                )}
+                <Ionicons
+                  name="chevron-forward"
+                  size={18}
+                  color={colors.muted}
+                />
+              </View>
+            </AnimatedPressable>
           </AppCard>
         </FadeInView>
 
@@ -493,49 +649,112 @@ export default function SettingsScreen() {
           </AppCard>
         </FadeInView>
 
-        {/* Card 3: My Local Market Prices */}
+        {/* Card 3: My Local Market Prices & Local Doum Measure */}
         <FadeInView delay={90}>
-          <AppCard
-            onPress={() => {
-              setPriceSearch("");
-              setEditingIngId(null);
-              setRecentlySavedId(null);
-              setPricesModalVisible(true);
-            }}
-            className="gap-3"
-          >
-            <View className="flex-row items-center gap-3">
-              <View className="w-10 h-10 rounded-full bg-primary-soft items-center justify-center shrink-0">
+          <AppCard className="gap-3.5">
+            <AnimatedPressable
+              onPress={() => {
+                setPriceSearch("");
+                setEditingIngId(null);
+                setRecentlySavedId(null);
+                setPricesModalVisible(true);
+              }}
+              className="gap-2.5"
+            >
+              <View className="flex-row items-center gap-3">
+                <View className="w-10 h-10 rounded-full bg-primary-soft items-center justify-center shrink-0">
+                  <Ionicons
+                    name="pricetag-outline"
+                    size={19}
+                    color={colors.primary}
+                  />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base font-extrabold text-ink">
+                    {translate(locale, "settings", "marketPricesTitle", {
+                      currency: APP_CONFIG.currency.code,
+                    })}
+                  </Text>
+                  <Text className="text-xs text-muted mt-0.5">
+                    {translate(locale, "settings", "marketPricesSubtitle")}
+                  </Text>
+                </View>
                 <Ionicons
-                  name="pricetag-outline"
-                  size={19}
-                  color={colors.primary}
+                  name="chevron-forward"
+                  size={18}
+                  color={colors.muted}
                 />
               </View>
-              <View className="flex-1">
-                <Text className="text-base font-extrabold text-ink">
-                  {translate(locale, "settings", "marketPricesTitle", {
-                    currency: APP_CONFIG.currency.code,
-                  })}
+
+              <View className="flex-row items-center pl-[52px]">
+                <Badge
+                  label={
+                    customPriceCount > 0
+                      ? translate(locale, "settings", "customPricesCount", {
+                          count: customPriceCount,
+                        })
+                      : translate(locale, "settings", "defaultPricesHint")
+                  }
+                  variant="primary"
+                />
+              </View>
+            </AnimatedPressable>
+
+            {/* Local Market Doum Calibration: 1 doum = [ 2.5 ] ti mamit */}
+            <View className="pt-3 border-t border-border gap-2">
+              <View className="gap-0.5">
+                <Text className="text-sm font-bold text-ink">
+                  {translate(locale, "settings", "doumSizeTitle")}
                 </Text>
-                <Text className="text-xs text-muted mt-0.5">
-                  {translate(locale, "settings", "marketPricesSubtitle")}
+                <Text className="text-xs text-muted">
+                  {translate(locale, "settings", "doumSizeSubtitle")}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-            </View>
 
-            <View className="flex-row items-center pl-[52px]">
-              <Badge
-                label={
-                  customPriceCount > 0
-                    ? translate(locale, "settings", "customPricesCount", {
-                        count: customPriceCount,
-                      })
-                    : translate(locale, "settings", "defaultPricesHint")
-                }
-                variant="primary"
-              />
+              <View className="flex-row flex-wrap items-center justify-between gap-2 bg-surface px-3 py-2.5 rounded-xl border border-border">
+                <Text className="text-sm font-bold text-ink">
+                  1{" "}
+                  <Text
+                    className={
+                      isItalicUnit("doum", locale) ? "italic" : undefined
+                    }
+                  >
+                    {formatUnit("doum", locale)}
+                  </Text>{" "}
+                  =
+                </Text>
+
+                <View className="flex-row items-center gap-2">
+                  <AnimatedPressable
+                    onPress={() => handleDoumStep(-0.5)}
+                    disabled={doumInTiMamit <= MIN_DOUM_IN_TI_MAMIT}
+                    className="w-8 h-8 rounded-full bg-card border border-border items-center justify-center"
+                  >
+                    <Ionicons name="remove" size={16} color={colors.ink} />
+                  </AnimatedPressable>
+
+                  <TextInput
+                    value={doumInput}
+                    onChangeText={setDoumInput}
+                    onBlur={handleDoumBlur}
+                    onSubmitEditing={handleDoumBlur}
+                    keyboardType="decimal-pad"
+                    className="min-w-[54px] px-2 py-1 rounded-lg bg-card border border-border text-center text-sm font-extrabold text-ink"
+                  />
+
+                  <AnimatedPressable
+                    onPress={() => handleDoumStep(0.5)}
+                    disabled={doumInTiMamit >= MAX_DOUM_IN_TI_MAMIT}
+                    className="w-8 h-8 rounded-full bg-primary items-center justify-center"
+                  >
+                    <Ionicons name="add" size={16} color={colors.onPrimary} />
+                  </AnimatedPressable>
+
+                  <Text className="text-xs font-bold text-muted">
+                    {formatUnit("ti_mamit", locale)}
+                  </Text>
+                </View>
+              </View>
             </View>
           </AppCard>
         </FadeInView>
@@ -790,6 +1009,47 @@ export default function SettingsScreen() {
             </View>
           </View>
 
+          {/* Kitchen Equipment Pills */}
+          <View className="gap-1.5">
+            <Text className="text-xs font-bold text-muted">
+              {translate(locale, "settings", "equipmentTitle")}
+            </Text>
+            <Text className="text-[11px] text-muted">
+              {translate(locale, "settings", "equipmentHint")}
+            </Text>
+            <View className="flex-row flex-wrap gap-2 pt-0.5">
+              {EQUIPMENT_OPTIONS.map((eq) => {
+                const active = editEquipment.includes(eq);
+                return (
+                  <AnimatedPressable
+                    key={eq}
+                    onPress={() => toggleEditEquipment(eq)}
+                    className={`flex-row items-center gap-1.5 px-3 py-2 rounded-full border ${
+                      active
+                        ? "bg-primary border-primary"
+                        : "bg-surface border-border"
+                    }`}
+                  >
+                    {active && (
+                      <Ionicons
+                        name="checkmark"
+                        size={13}
+                        color={colors.onPrimary}
+                      />
+                    )}
+                    <Text
+                      className={`text-xs font-bold ${
+                        active ? "text-on-primary" : "text-ink"
+                      }`}
+                    >
+                      {translate(locale, "settings", `equipment.${eq}`)}
+                    </Text>
+                  </AnimatedPressable>
+                );
+              })}
+            </View>
+          </View>
+
           <View className="flex-row items-center gap-2.5 pt-2">
             <AppButton
               label={translate(locale, "common", "actions.cancel")}
@@ -809,6 +1069,93 @@ export default function SettingsScreen() {
             />
           </View>
         </ScrollView>
+      </BottomSheetModal>
+
+      {/* Modal 0B: Cooking History */}
+      <BottomSheetModal
+        visible={historyModalVisible}
+        onClose={() => setHistoryModalVisible(false)}
+        title={translate(locale, "settings", "cookingHistoryTitle")}
+        subtitle={translate(locale, "settings", "cookingHistorySubtitle")}
+        maxHeightClassName="max-h-[82%]"
+      >
+        <View className="p-3.5 rounded-xl bg-primary-soft border border-primary/25 gap-2">
+          <View className="flex-row items-center justify-between gap-2">
+            <View className="flex-row items-center gap-2 flex-1">
+              <Ionicons
+                name="calendar-outline"
+                size={16}
+                color={colors.primary}
+              />
+              <Text className="text-xs font-extrabold text-primary flex-1">
+                {translate(locale, "settings", "cookingHistoryWeekSpend", {
+                  count: mealsThisWeek,
+                  spent: spentThisWeekHTG,
+                  currency: APP_CONFIG.currency.code,
+                })}
+              </Text>
+            </View>
+            <Badge
+              label={translate(locale, "settings", "cookingHistoryWeeklyBudget", {
+                budget: weeklyBudgetHTG,
+                currency: APP_CONFIG.currency.code,
+              })}
+              variant={isWeeklySpendOver ? "warning" : "neutral"}
+            />
+          </View>
+
+          <View className="h-1.5 rounded-full bg-border overflow-hidden">
+            <View
+              className={`h-full rounded-full ${
+                isWeeklySpendOver ? "bg-accent" : "bg-primary"
+              }`}
+              style={{ width: `${Math.round(weeklySpendRatio * 100)}%` }}
+            />
+          </View>
+        </View>
+
+        {cookingHistory.length === 0 ? (
+          <View className="py-8 items-center gap-2 px-4">
+            <Ionicons
+              name="restaurant-outline"
+              size={28}
+              color={colors.muted}
+            />
+            <Text className="text-xs text-muted text-center leading-5">
+              {translate(locale, "settings", "cookingHistoryEmpty")}
+            </Text>
+          </View>
+        ) : (
+          <FlatList
+            data={cookingHistory}
+            keyExtractor={(item) => item.id}
+            ItemSeparatorComponent={() => <View className="h-2" />}
+            contentContainerStyle={{ paddingBottom: 16 }}
+            renderItem={({ item }) => (
+              <View className="flex-row items-center justify-between p-3.5 rounded-xl bg-surface border border-border gap-3">
+                <View className="flex-1 gap-0.5">
+                  <Text
+                    numberOfLines={1}
+                    className="text-sm font-bold text-ink"
+                  >
+                    {item.title[locale]}
+                  </Text>
+                  <Text className="text-xs text-muted">
+                    {formatCookedDate(item.cookedAt, locale)} •{" "}
+                    {translate(locale, "common", "status.servings", {
+                      count: item.servings,
+                    })}
+                  </Text>
+                </View>
+
+                <Badge
+                  label={`~${item.estimatedCostHTG} ${APP_CONFIG.currency.code}`}
+                  variant="primary"
+                />
+              </View>
+            )}
+          />
+        )}
       </BottomSheetModal>
 
       {/* Modal 1: Allergies & Dietary Precautions */}
@@ -898,14 +1245,30 @@ export default function SettingsScreen() {
             </Text>
           }
           renderItem={({ item: ing }) => {
-            const currentPrice = getIngredientPriceHTG(ing.id, localPriceMap);
+            const currentPrice = getResolvedIngredientPriceHTG(
+              ing.id,
+              localPriceMap,
+              customIngredients,
+            );
             const isCustom = ing.id in localPriceMap;
             const isEditing = editingIngId === ing.id;
             const isSaved = recentlySavedId === ing.id;
 
             return (
               <View className="p-3.5 rounded-xl bg-surface border border-border gap-2.5">
-                <View className="flex-row items-center justify-between gap-2">
+                <View className="flex-row items-center justify-between gap-2.5">
+                  <IngredientThumbnail
+                    ingredient={ing}
+                    onPress={
+                      APP_CONFIG.features.allowCustomIngredientPhotos
+                        ? () => {
+                            setPricesModalVisible(false);
+                            setReopenPricesAfterPhoto(true);
+                            setTimeout(() => setPhotoModalIngredient(ing), 180);
+                          }
+                        : undefined
+                    }
+                  />
                   <View className="flex-1">
                     <View className="flex-row items-center gap-1.5 flex-wrap">
                       <Text className="text-sm font-bold text-ink">
@@ -981,6 +1344,18 @@ export default function SettingsScreen() {
           }}
         />
       </BottomSheetModal>
+
+      {/* Modal 3: Edit Ingredient Photo */}
+      <IngredientPhotoModal
+        ingredient={photoModalIngredient}
+        onClose={() => {
+          setPhotoModalIngredient(null);
+          if (reopenPricesAfterPhoto) {
+            setReopenPricesAfterPhoto(false);
+            setTimeout(() => setPricesModalVisible(true), 180);
+          }
+        }}
+      />
     </View>
   );
 }

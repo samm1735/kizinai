@@ -14,7 +14,10 @@ import {
 } from "../../components/ui";
 import { APP_CONFIG } from "../../config/app.config";
 import { estimateDailyCalories } from "../../core/engine/nutrition";
-import { isRecipeSafeForProfile } from "../../core/engine/recommender";
+import {
+  estimateRecipeCostHTG,
+  isRecipeSafeForProfile,
+} from "../../core/engine/recommender";
 import { MealPlanEntry, MealType, Recipe } from "../../core/interfaces/types";
 import { RECIPE_BY_ID, RECIPES } from "../../data";
 import { translate } from "../../i18n";
@@ -39,6 +42,7 @@ export default function PlannerScreen() {
   const dailyBudgetHTG = useAppStore((s) => s.dailyBudgetHTG);
 
   const mealPlan = useKitchenStore((s) => s.mealPlan);
+  const localPriceMap = useKitchenStore((s) => s.localPriceMap);
   const generateAndSavePlan = useKitchenStore((s) => s.generateAndSavePlan);
   const swapMealInPlan = useKitchenStore((s) => s.swapMealInPlan);
   const user = useAuthStore((s) => s.user);
@@ -81,6 +85,27 @@ export default function PlannerScreen() {
         ),
       }));
   }, [mealPlan]);
+
+  const { plannedCostHTG, periodBudgetHTG, planDaysCount } = useMemo(() => {
+    const daysCount = groupedDays.length > 0 ? groupedDays.length : selectedDays;
+    let total = 0;
+    for (const entry of mealPlan) {
+      const recipe = RECIPE_BY_ID[entry.recipeId];
+      if (!recipe) continue;
+      total += estimateRecipeCostHTG(recipe, localPriceMap, entry.servings);
+    }
+    return {
+      plannedCostHTG: Math.round(total),
+      periodBudgetHTG: Math.round(dailyBudgetHTG * daysCount),
+      planDaysCount: daysCount,
+    };
+  }, [groupedDays.length, selectedDays, mealPlan, localPriceMap, dailyBudgetHTG]);
+
+  const isOverBudget = plannedCostHTG > periodBudgetHTG;
+  const budgetRatio =
+    periodBudgetHTG > 0
+      ? Math.min(1, plannedCostHTG / periodBudgetHTG)
+      : 0;
 
   const safeAlternatives = useMemo<Recipe[]>(() => {
     if (!swapTarget) return [];
@@ -185,6 +210,53 @@ export default function PlannerScreen() {
                 );
               })}
             </View>
+
+            {/* Weekly HTG Planned vs Budget Summary Strip */}
+            {mealPlan.length > 0 && (
+              <View className="p-3 rounded-xl bg-surface border border-border gap-2">
+                <View className="flex-row items-center justify-between gap-2">
+                  <View>
+                    <Text className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                      {translate(locale, "planner", "plannedCostLabel")}
+                    </Text>
+                    <Text className="text-base font-extrabold text-ink">
+                      ~{plannedCostHTG} {APP_CONFIG.currency.code}
+                    </Text>
+                  </View>
+
+                  <View className="items-end">
+                    <Text className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                      {translate(locale, "planner", "periodBudgetLabel", {
+                        days: planDaysCount,
+                      })}
+                    </Text>
+                    <Text className="text-sm font-extrabold text-primary">
+                      {periodBudgetHTG} {APP_CONFIG.currency.code}
+                    </Text>
+                  </View>
+                </View>
+
+                <View className="h-1.5 rounded-full bg-border overflow-hidden">
+                  <View
+                    className={`h-full rounded-full ${
+                      isOverBudget ? "bg-accent" : "bg-primary"
+                    }`}
+                    style={{ width: `${Math.round(budgetRatio * 100)}%` }}
+                  />
+                </View>
+
+                <View className="flex-row items-center justify-end">
+                  <Badge
+                    label={translate(
+                      locale,
+                      "planner",
+                      isOverBudget ? "overBudget" : "withinBudget",
+                    )}
+                    variant={isOverBudget ? "warning" : "success"}
+                  />
+                </View>
+              </View>
+            )}
 
             {/* Primary Generate Plan Button */}
             <AppButton

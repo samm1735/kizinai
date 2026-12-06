@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   FlatList,
   Image,
   Pressable,
@@ -17,8 +18,8 @@ import {
   AppCard,
   Badge,
   BottomSheetModal,
+  EditIngredientModal,
   EmptyStateCard,
-  IngredientPhotoModal,
   IngredientThumbnail,
 } from "../../components/ui";
 import { APP_CONFIG } from "../../config/app.config";
@@ -139,11 +140,12 @@ export default function PantryScreen() {
 
   const pantry = useKitchenStore((s) => s.pantry);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
+  const ingredientOverrides = useKitchenStore((s) => s.ingredientOverrides);
   const customIngredients = useKitchenStore((s) => s.customIngredients);
   const upsertPantryItem = useKitchenStore((s) => s.upsertPantryItem);
   const setPantryItemExpiry = useKitchenStore((s) => s.setPantryItemExpiry);
   const removePantryItem = useKitchenStore((s) => s.removePantryItem);
-  const setLocalPrice = useKitchenStore((s) => s.setLocalPrice);
+  const clearAllPantry = useKitchenStore((s) => s.clearAllPantry);
   const addCustomIngredient = useKitchenStore((s) => s.addCustomIngredient);
   const loadDemoData = useKitchenStore((s) => s.loadDemoData);
   const user = useAuthStore((s) => s.user);
@@ -158,22 +160,18 @@ export default function PantryScreen() {
   const [customPhotoUri, setCustomPhotoUri] = useState<string | null>(null);
   const [creatingCustom, setCreatingCustom] = useState(false);
 
-  const [editingPriceItem, setEditingPriceItem] = useState<PantryItem | null>(
-    null,
-  );
+  const [editingIngredient, setEditingIngredient] =
+    useState<Ingredient | null>(null);
   const [editingExpiryItem, setEditingExpiryItem] =
     useState<PantryItem | null>(null);
   const [editingUnitItem, setEditingUnitItem] = useState<PantryItem | null>(
     null,
   );
-  const [priceInput, setPriceInput] = useState("");
-  const [photoModalIngredient, setPhotoModalIngredient] =
-    useState<Ingredient | null>(null);
   const [loadingDemo, setLoadingDemo] = useState(false);
 
   const allIngredients = useMemo(
-    () => getAllIngredients(customIngredients),
-    [customIngredients],
+    () => getAllIngredients(customIngredients, ingredientOverrides),
+    [customIngredients, ingredientOverrides],
   );
 
   const pantryById = useMemo(
@@ -237,23 +235,25 @@ export default function PantryScreen() {
     );
   };
 
-  const openPriceModal = (item: PantryItem) => {
-    const currentPrice = getResolvedIngredientPriceHTG(
-      item.ingredientId,
-      localPriceMap,
-      customIngredients,
+  const handleConfirmClearPantry = () => {
+    if (pantry.length === 0) return;
+    Alert.alert(
+      translate(locale, "pantry", "clearPantryConfirmTitle"),
+      translate(locale, "pantry", "clearPantryConfirmBody"),
+      [
+        {
+          text: translate(locale, "common", "actions.cancel"),
+          style: "cancel",
+        },
+        {
+          text: translate(locale, "common", "actions.delete"),
+          style: "destructive",
+          onPress: () => {
+            clearAllPantry().catch(() => {});
+          },
+        },
+      ],
     );
-    setEditingPriceItem(item);
-    setPriceInput(String(currentPrice));
-  };
-
-  const handleSavePrice = async () => {
-    if (!editingPriceItem) return;
-    const parsed = Number(priceInput.replace(",", ".").trim());
-    if (!Number.isFinite(parsed) || parsed < 0) return;
-    await setLocalPrice(editingPriceItem.ingredientId, Math.round(parsed));
-    setEditingPriceItem(null);
-    setPriceInput("");
   };
 
   const openAddModal = () => {
@@ -355,16 +355,20 @@ export default function PantryScreen() {
     setEditingUnitItem(null);
   };
 
-  const editingIngredient = editingPriceItem
-    ? getIngredientById(editingPriceItem.ingredientId, customIngredients)
-    : undefined;
-
   const editingExpiryIngredient = editingExpiryItem
-    ? getIngredientById(editingExpiryItem.ingredientId, customIngredients)
+    ? getIngredientById(
+        editingExpiryItem.ingredientId,
+        customIngredients,
+        ingredientOverrides,
+      )
     : undefined;
 
   const editingUnitIngredient = editingUnitItem
-    ? getIngredientById(editingUnitItem.ingredientId, customIngredients)
+    ? getIngredientById(
+        editingUnitItem.ingredientId,
+        customIngredients,
+        ingredientOverrides,
+      )
     : undefined;
 
   return (
@@ -386,12 +390,36 @@ export default function PantryScreen() {
                   {itemCountLabel}
                 </Text>
               </View>
-              <View className="w-10 h-10 rounded-full bg-primary-soft items-center justify-center">
-                <Ionicons
-                  name="basket-outline"
-                  size={20}
-                  color={colors.primary}
-                />
+              <View className="flex-row items-center gap-2">
+                {pantry.length > 0 && (
+                  <AnimatedPressable
+                    onPress={handleConfirmClearPantry}
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    accessibilityLabel={translate(
+                      locale,
+                      "pantry",
+                      "clearPantryBtn",
+                    )}
+                    className="flex-row items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface border border-border"
+                  >
+                    <Ionicons
+                      name="trash-outline"
+                      size={14}
+                      color={colors.danger}
+                    />
+                    <Text className="text-xs font-bold text-danger">
+                      {translate(locale, "pantry", "clearPantryBtn")}
+                    </Text>
+                  </AnimatedPressable>
+                )}
+                <View className="w-10 h-10 rounded-full bg-primary-soft items-center justify-center">
+                  <Ionicons
+                    name="basket-outline"
+                    size={20}
+                    color={colors.primary}
+                  />
+                </View>
               </View>
             </View>
 
@@ -451,6 +479,7 @@ export default function PantryScreen() {
                 const ingredient = getIngredientById(
                   item.ingredientId,
                   customIngredients,
+                  ingredientOverrides,
                 );
                 const priceHTG = getResolvedIngredientPriceHTG(
                   item.ingredientId,
@@ -462,25 +491,30 @@ export default function PantryScreen() {
 
                 return (
                   <AppCard key={item.ingredientId} className="gap-3">
-                    {/* Top Row: Thumbnail + Ingredient Name + Freshness + Price Badge */}
+                    {/* Top Row: Thumbnail + Ingredient Name + Freshness + Price/Edit Badge */}
                     <View className="flex-row items-center justify-between gap-2">
                       <View className="flex-row items-center gap-2.5 flex-1">
                         <IngredientThumbnail
                           ingredient={ingredient}
                           ingredientId={item.ingredientId}
                           onPress={
-                            APP_CONFIG.features.allowCustomIngredientPhotos &&
                             ingredient
-                              ? () => setPhotoModalIngredient(ingredient)
+                              ? () => setEditingIngredient(ingredient)
                               : undefined
                           }
                         />
                         <View className="flex-1 gap-1">
-                          <Text className="text-base font-bold text-ink">
-                            {ingredient
-                              ? ingredient.name[locale]
-                              : item.ingredientId}
-                          </Text>
+                          <Pressable
+                            onPress={() => {
+                              if (ingredient) setEditingIngredient(ingredient);
+                            }}
+                          >
+                            <Text className="text-base font-bold text-ink">
+                              {ingredient
+                                ? ingredient.name[locale]
+                                : item.ingredientId}
+                            </Text>
+                          </Pressable>
                           {expiringSoon ? (
                             <AnimatedPressable
                               onPress={() => setEditingExpiryItem(item)}
@@ -536,7 +570,9 @@ export default function PantryScreen() {
                         </AnimatedPressable>
 
                         <AnimatedPressable
-                          onPress={() => openPriceModal(item)}
+                          onPress={() => {
+                            if (ingredient) setEditingIngredient(ingredient);
+                          }}
                           className="flex-row items-center gap-1 px-2.5 py-1.5 rounded-full bg-primary-soft border border-primary/20"
                         >
                           <Text className="text-xs font-extrabold text-primary">
@@ -642,55 +678,6 @@ export default function PantryScreen() {
           </FadeInView>
         )}
       </ScrollView>
-
-      {/* Modal: Edit Local Price */}
-      <BottomSheetModal
-        visible={editingPriceItem !== null}
-        onClose={() => setEditingPriceItem(null)}
-        title={translate(locale, "pantry", "editPriceTitle", {
-          currency: APP_CONFIG.currency.code,
-        })}
-        subtitle={
-          editingPriceItem
-            ? `${editingIngredient ? editingIngredient.name[locale] : editingPriceItem.ingredientId} • ${translate(locale, "pantry", "pricePerUnit", { unit: formatUnit(editingPriceItem.unit, locale) })}`
-            : undefined
-        }
-      >
-        <View className="gap-4 pt-1">
-          <View className="flex-row items-center bg-surface rounded-xl border border-border px-3.5">
-            <TextInput
-              value={priceInput}
-              onChangeText={setPriceInput}
-              keyboardType="numeric"
-              placeholder={translate(locale, "pantry", "pricePlaceholder")}
-              placeholderTextColor={colors.muted}
-              autoFocus
-              onSubmitEditing={handleSavePrice}
-              className="flex-1 py-3 text-base font-bold text-ink"
-            />
-            <Text className="text-sm font-bold text-muted">
-              {APP_CONFIG.currency.code}
-            </Text>
-          </View>
-
-          <View className="flex-row items-center gap-2.5">
-            <AppButton
-              label={translate(locale, "common", "actions.cancel")}
-              onPress={() => setEditingPriceItem(null)}
-              variant="secondary"
-              size="md"
-              className="flex-1"
-            />
-            <AppButton
-              label={translate(locale, "common", "actions.save")}
-              onPress={handleSavePrice}
-              variant="primary"
-              size="md"
-              className="flex-1"
-            />
-          </View>
-        </View>
-      </BottomSheetModal>
 
       {/* Modal: Search, Add, or Create Custom Ingredient */}
       <BottomSheetModal
@@ -1050,10 +1037,10 @@ export default function PantryScreen() {
         </View>
       </BottomSheetModal>
 
-      {/* Modal: Edit Ingredient Photo */}
-      <IngredientPhotoModal
-        ingredient={photoModalIngredient}
-        onClose={() => setPhotoModalIngredient(null)}
+      {/* Unified Modal: Edit Ingredient (Name, Photo, Unit, Price, Reset/Delete) */}
+      <EditIngredientModal
+        ingredient={editingIngredient}
+        onClose={() => setEditingIngredient(null)}
       />
     </View>
   );

@@ -243,3 +243,205 @@ export function formatDisplayQuantity(
 
   return snapToQuarterFraction(qty);
 }
+
+const SPOON_UNIT_REGEX =
+  /\b(?:cuill[eè]res?\s+[àa]\s+(?:soupe|caf[ée]|th[ée])|cuill[eè]res?|c\.\s*[àa]\s*[sc]\.?|cas|cac|kuy[eè](?:\s+a\s+soup)?|kiy[eè](?:\s+a\s+soup)?|tbsp\.?|tsp\.?)\b/i;
+
+const LIQUID_OR_GRATED_EXCEPTION_REGEX =
+  /\b(?:fondu[es]?|rape[es]?|sos|sauce|krem|creme|poud|poudre|pat|pate|lwil|huile|sik|sucre|sel|be|beurre|manba)\b/i;
+
+const SOLID_CHEESE_WORDS = [
+  "mozzarella",
+  "cheddar",
+  "fromage",
+  "fwomaj",
+  "gouda",
+  "parmesan",
+];
+
+const SOLID_MEAT_FISH_WORDS = [
+  "poul",
+  "poulet",
+  "pwason",
+  "poisson",
+  "vyann",
+  "viande",
+  "aran",
+  "hareng",
+  "sosis",
+  "saucisse",
+  "saucisses",
+  "kribich",
+  "crevette",
+  "crevettes",
+  "jambon",
+  "janbon",
+  "bef",
+  "boeuf",
+  "porc",
+  "pok",
+];
+
+const SOLID_BREAD_WORDS = ["pen", "pain", "kasav", "cassave"];
+
+const SOLID_PRODUCE_EGG_WORDS = [
+  "bannann",
+  "banane",
+  "bananes",
+  "fig",
+  "patat",
+  "patate",
+  "patates",
+  "ze",
+  "oeuf",
+  "oeufs",
+  "tomat",
+  "tomate",
+  "tomates",
+  "zonyon",
+  "oignon",
+  "oignons",
+  "zaboka",
+  "avocat",
+  "avocats",
+  "kawot",
+  "carotte",
+  "carottes",
+  "berejen",
+  "aubergine",
+  "aubergines",
+  "militon",
+  "mirliton",
+  "chou",
+  "piman",
+  "poivron",
+  "poivrons",
+];
+
+function normalizeForSanitizer(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/œ/g, "oe")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function hasAnyWord(normText: string, words: string[]): boolean {
+  for (const w of words) {
+    if (new RegExp(`(?:^|\\s)${w}(?:\\s|$)`).test(normText)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function parseLeadingQuantity(line: string): number {
+  const match = line.trim().match(/^(\d+(?:[.,]\d+)?)/);
+  if (!match) return 1;
+  const num = Number(match[1].replace(",", "."));
+  return Number.isFinite(num) && num > 0 ? num : 1;
+}
+
+function localizeSolidUnit(
+  rawUnit: string,
+  locale: SupportedLocale,
+  isPlural: boolean,
+): string | null {
+  const norm = normalizeForSanitizer(rawUnit);
+  if (!norm || SPOON_UNIT_REGEX.test(rawUnit)) return null;
+
+  if (norm === "inite" || norm === "unite" || norm === "unites") {
+    return locale === "fr" ? (isPlural ? "unités" : "unité") : "inite";
+  }
+  if (norm === "tranch" || norm === "tranche" || norm === "tranches") {
+    return locale === "fr" ? (isPlural ? "tranches" : "tranche") : "tranch";
+  }
+  if (norm === "moso" || norm === "morceau" || norm === "morceaux") {
+    return locale === "fr" ? (isPlural ? "morceaux" : "morceau") : "mòso";
+  }
+  if (norm === "posyon" || norm === "portion" || norm === "portions") {
+    return locale === "fr" ? (isPlural ? "portions" : "portion") : "pòsyon";
+  }
+  if (norm === "pake" || norm === "paquet" || norm === "paquets") {
+    return locale === "fr" ? (isPlural ? "paquets" : "paquet") : "pakè";
+  }
+  if (norm === "liv" || norm === "livre" || norm === "livres" || norm === "lb") {
+    return locale === "fr" ? (isPlural ? "livres" : "livre") : "liv";
+  }
+  if (norm === "boule" || norm === "boules" || norm === "boul") {
+    return locale === "fr" ? (isPlural ? "boules" : "boule") : "boul";
+  }
+  return rawUnit.trim();
+}
+
+/**
+ * Deterministic post-AI culinary unit sanity guard:
+ * Prevents solid foods (cheeses, meats, fish, plantains, eggs, bread, whole produce)
+ * from being measured in spoons (cuillères / c. à s. / kuyè) unless explicitly
+ * grated, melted, or in a sauce. Prefers the user's stored pantry unit when available.
+ */
+export function sanitizeAIIngredientLine(
+  line: string,
+  locale: SupportedLocale,
+  pantryItems?: Array<{ name: string; unit: string }>,
+): string {
+  if (!line || !SPOON_UNIT_REGEX.test(line)) {
+    return line;
+  }
+
+  const normLine = normalizeForSanitizer(line);
+  if (!normLine || LIQUID_OR_GRATED_EXCEPTION_REGEX.test(normLine)) {
+    return line;
+  }
+
+  const isCheese = hasAnyWord(normLine, SOLID_CHEESE_WORDS);
+  const isMeatFish = hasAnyWord(normLine, SOLID_MEAT_FISH_WORDS);
+  const isBread = hasAnyWord(normLine, SOLID_BREAD_WORDS);
+  const isProduceEgg = hasAnyWord(normLine, SOLID_PRODUCE_EGG_WORDS);
+
+  let matchedPantryUnit: string | null = null;
+  const qty = parseLeadingQuantity(line);
+  const isPlural = qty > 1;
+
+  if (pantryItems && pantryItems.length > 0) {
+    const sortedPantry = [...pantryItems].sort(
+      (a, b) => b.name.length - a.name.length,
+    );
+    for (const item of sortedPantry) {
+      const normName = normalizeForSanitizer(item.name);
+      if (
+        normName.length >= 2 &&
+        new RegExp(`(?:^|\\s)${normName}[sx]?(?:\\s|$)`).test(normLine)
+      ) {
+        matchedPantryUnit = localizeSolidUnit(item.unit, locale, isPlural);
+        if (matchedPantryUnit) break;
+      }
+    }
+  }
+
+  if (!isCheese && !isMeatFish && !isBread && !isProduceEgg && !matchedPantryUnit) {
+    return line;
+  }
+
+  let replacementUnit = matchedPantryUnit;
+  if (!replacementUnit) {
+    if (isCheese || isBread) {
+      replacementUnit =
+        locale === "fr" ? (isPlural ? "tranches" : "tranche") : "tranch";
+    } else if (isMeatFish) {
+      replacementUnit =
+        locale === "fr" ? (isPlural ? "morceaux" : "morceau") : "pòsyon";
+    } else {
+      replacementUnit =
+        locale === "fr" ? (isPlural ? "unités" : "unité") : "inite";
+    }
+  }
+
+  return line
+    .replace(SPOON_UNIT_REGEX, replacementUnit)
+    .replace(/\s+/g, " ")
+    .trim();
+}

@@ -26,6 +26,7 @@ import {
   Ingredient,
   IngredientBuyMode,
   IngredientMediaOverride,
+  IngredientOverride,
   IngredientPackaging,
   LocalPriceOverride,
   MealPlanEntry,
@@ -417,6 +418,97 @@ export class SQLiteRepository implements DataRepository {
         item.createdAt ?? new Date().toISOString(),
         item.syncedAt ?? null,
       ],
+    );
+  }
+
+  async deleteCustomIngredient(ingredientId: string): Promise<void> {
+    const db = await this.getDb();
+    await db.withTransactionAsync(async () => {
+      await db.runAsync("DELETE FROM custom_ingredients WHERE id = ?", [
+        ingredientId,
+      ]);
+      await db.runAsync("DELETE FROM pantry_items WHERE ingredient_id = ?", [
+        ingredientId,
+      ]);
+      await db.runAsync("DELETE FROM shopping_list WHERE ingredient_id = ?", [
+        ingredientId,
+      ]);
+      await db.runAsync("DELETE FROM local_prices WHERE ingredient_id = ?", [
+        ingredientId,
+      ]);
+      await db.runAsync("DELETE FROM ingredient_media WHERE ingredient_id = ?", [
+        ingredientId,
+      ]);
+      await db.runAsync(
+        "DELETE FROM ingredient_packaging WHERE ingredient_id = ?",
+        [ingredientId],
+      );
+      await db.runAsync(
+        "DELETE FROM ingredient_overrides WHERE ingredient_id = ?",
+        [ingredientId],
+      );
+    });
+  }
+
+  async getIngredientOverrides(): Promise<IngredientOverride[]> {
+    const db = await this.getDb();
+    const rows = await db.getAllAsync<{
+      ingredient_id: string;
+      custom_name: string | null;
+      default_unit: string | null;
+      updated_at: string;
+      synced_at: string | null;
+    }>("SELECT * FROM ingredient_overrides");
+
+    return rows.map((r) => ({
+      ingredientId: r.ingredient_id,
+      customName: r.custom_name ?? null,
+      defaultUnit: r.default_unit ?? null,
+      updatedAt: r.updated_at,
+      syncedAt: r.synced_at ?? null,
+    }));
+  }
+
+  async upsertIngredientOverride(
+    override: Omit<IngredientOverride, "updatedAt"> & { updatedAt?: string },
+  ): Promise<void> {
+    const db = await this.getDb();
+    const updatedAt = override.updatedAt ?? new Date().toISOString();
+    const customName = override.customName?.trim() || null;
+    const defaultUnit = override.defaultUnit?.trim() || null;
+
+    if (!customName && !defaultUnit) {
+      await db.runAsync(
+        "DELETE FROM ingredient_overrides WHERE ingredient_id = ?",
+        [override.ingredientId],
+      );
+      return;
+    }
+
+    await db.runAsync(
+      `INSERT INTO ingredient_overrides
+       (ingredient_id, custom_name, default_unit, updated_at, synced_at)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(ingredient_id) DO UPDATE SET
+         custom_name = excluded.custom_name,
+         default_unit = excluded.default_unit,
+         updated_at = excluded.updated_at,
+         synced_at = excluded.synced_at`,
+      [
+        override.ingredientId,
+        customName,
+        defaultUnit,
+        updatedAt,
+        override.syncedAt ?? null,
+      ],
+    );
+  }
+
+  async deleteIngredientOverride(ingredientId: string): Promise<void> {
+    const db = await this.getDb();
+    await db.runAsync(
+      "DELETE FROM ingredient_overrides WHERE ingredient_id = ?",
+      [ingredientId],
     );
   }
 

@@ -36,12 +36,15 @@ export function IngredientThumbnail({
 }: IngredientThumbnailProps) {
   const theme = useAppStore((s) => s.theme);
   const customIngredients = useKitchenStore((s) => s.customIngredients);
+  const ingredientOverrides = useKitchenStore((s) => s.ingredientOverrides);
   const ingredientMediaMap = useKitchenStore((s) => s.ingredientMediaMap);
 
   const resolvedId = ingredient?.id ?? ingredientId;
   const resolvedIngredient =
     ingredient ??
-    (resolvedId ? getIngredientById(resolvedId, customIngredients) : undefined) ??
+    (resolvedId
+      ? getIngredientById(resolvedId, customIngredients, ingredientOverrides)
+      : undefined) ??
     FALLBACK_INGREDIENT;
 
   const customPhotoUri = resolvedId

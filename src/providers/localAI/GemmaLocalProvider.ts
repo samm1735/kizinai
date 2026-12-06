@@ -2,6 +2,10 @@ import * as FileSystem from "expo-file-system/legacy";
 import { NativeModules, Platform, TurboModuleRegistry } from "react-native";
 import { APP_CONFIG } from "../../config/app.config";
 import {
+  formatDisplayQuantity,
+  sanitizeAIIngredientLine,
+} from "../../core/engine/units";
+import {
   AIProviderError,
   ProposeCustomMealParams,
 } from "../../core/interfaces/AIProvider";
@@ -397,9 +401,17 @@ const EQUIPMENT_LABELS: Record<KitchenEquipment, string> = {
 function buildGemmaMessages(params: ProposeCustomMealParams): LlamaMessage[] {
   const usePantryOnly = params.usePantryOnly ?? true;
   const pantrySummary =
-    params.pantryNames.length > 0
-      ? params.pantryNames.slice(0, 14).join(", ")
-      : "basic Haitian staples";
+    params.pantryItems && params.pantryItems.length > 0
+      ? params.pantryItems
+          .slice(0, 14)
+          .map(
+            (item) =>
+              `${item.name} (${formatDisplayQuantity(item.quantity, item.unit, undefined, "pantry", params.locale)} ${item.unit})`,
+          )
+          .join(", ")
+      : params.pantryNames.length > 0
+        ? params.pantryNames.slice(0, 14).join(", ")
+        : "basic Haitian staples";
   const allergies =
     params.profile.restrictions.length > 0
       ? params.profile.restrictions.join(", ")
@@ -420,13 +432,13 @@ function buildGemmaMessages(params: ProposeCustomMealParams): LlamaMessage[] {
       : "";
 
   const scopeInstruction = usePantryOnly
-    ? `Actively use pantry items by exact name: ${pantrySummary}.${customNote}`
+    ? `Actively use pantry items by exact name and respect their stored units: ${pantrySummary}.${customNote}`
     : `OPEN MODE: Do NOT restrict to pantry; propose the best Haitian dish for the request.${customNote}`;
 
   const systemPrompt = [
     `You are a Haitian home-cooking assistant. Output ONLY one valid JSON object (no markdown, no extra text).`,
     `Write EVERY text field in BOTH Haitian Creole ("ht") and French ("fr").`,
-    `Kreyòl rules: use "Bannann" (plantain), "Fig" (sweet banana), "ti mamit"/"doum" for dry grains, "vè" for water/milk. NEVER use "tas", "tasse", "tasses", "òflayn", or "bannann plantyen".`,
+    `Kreyòl & culinary unit rules: use "Bannann" (plantain), "Fig" (sweet banana), "ti mamit"/"doum" for dry grains, "vè"/"verre" for water/milk, "cuillère"/"kuyè" ONLY for oils/butter/pastes/spices/sauces, and "unité"/"tranche"/"morceau"/"portion"/"liv"/"g" for solids. NEVER measure solid cheese (mozzarella, fromage, fwomaj), meat, fish, plantains, eggs, bread, or whole vegetables in spoons unless grated/melted/sauce. Respect user pantry units and ensure every listed ingredient is realistic and used in the steps. NEVER use "tas", "tasse", "tasses", "òflayn", or "bannann plantyen".`,
     `JSON format:`,
     `{"title":{"ht":"...","fr":"..."},"summary":{"ht":"...","fr":"..."},"whyItFits":{"ht":"...","fr":"..."},"prepMinutes":25,"estimatedCostHTG":250,"servings":${params.householdSize},"ingredients":{"ht":["..."],"fr":["..."]},"steps":{"ht":[{"title":"...","substeps":["...","..."]}],"fr":[{"title":"...","substeps":["...","..."]}]}}`,
   ].join("\n");
@@ -487,7 +499,15 @@ export class GemmaLocalProvider {
       }
 
       const title = toBilingualText(parsed.title);
-      const ingredients = toBilingualList(parsed.ingredients);
+      const rawIngredients = toBilingualList(parsed.ingredients);
+      const ingredients: BilingualList = {
+        ht: rawIngredients.ht.map((line) =>
+          sanitizeAIIngredientLine(line, "ht", params.pantryItems),
+        ),
+        fr: rawIngredients.fr.map((line) =>
+          sanitizeAIIngredientLine(line, "fr", params.pantryItems),
+        ),
+      };
       const steps = toBilingualSteps(parsed.steps);
 
       if (

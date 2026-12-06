@@ -29,10 +29,17 @@ export interface AIConversationTurn {
   text: string;
 }
 
+export interface PantryItemPromptSummary {
+  name: string;
+  quantity: number;
+  unit: string;
+}
+
 export interface ProposeCustomMealParams {
   prompt: string;
   locale: SupportedLocale;
   pantryNames: string[];
+  pantryItems?: PantryItemPromptSummary[];
   customPantryNames?: string[];
   profile: UserNutritionProfile;
   userName?: string;

@@ -123,6 +123,14 @@ export interface IngredientMediaOverride {
   updatedAt: string;
 }
 
+export interface IngredientOverride {
+  ingredientId: string;
+  customName?: string | null;
+  defaultUnit?: string | null;
+  updatedAt: string;
+  syncedAt?: string | null;
+}
+
 export interface MealPlanEntry {
   id: string;
   dayIndex: number; // 0..6

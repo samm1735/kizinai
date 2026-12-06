@@ -19,6 +19,7 @@ import {
   CookingHistoryEntry,
   CustomIngredient,
   Ingredient,
+  IngredientOverride,
   IngredientPackaging,
   MealPlanEntry,
   PantryItem,
@@ -46,18 +47,55 @@ export function customToIngredient(custom: CustomIngredient): Ingredient {
   };
 }
 
+export function applyIngredientOverride(
+  ingredient: Ingredient,
+  override?: IngredientOverride,
+): Ingredient {
+  if (!override) return ingredient;
+  const customName = override.customName?.trim() || "";
+  const defaultUnit = override.defaultUnit?.trim() || "";
+  if (!customName && !defaultUnit) return ingredient;
+
+  const lowerCustom = customName.toLowerCase();
+  const nextSynonyms =
+    customName && !ingredient.synonyms.includes(lowerCustom)
+      ? [...ingredient.synonyms, lowerCustom]
+      : ingredient.synonyms;
+
+  return {
+    ...ingredient,
+    name: customName ? { ht: customName, fr: customName } : ingredient.name,
+    synonyms: nextSynonyms,
+    defaultUnit: defaultUnit || ingredient.defaultUnit,
+  };
+}
+
 export function getAllIngredients(
   customIngredients: CustomIngredient[],
+  ingredientOverrides?: Record<string, IngredientOverride>,
 ): Ingredient[] {
-  return [...customIngredients.map(customToIngredient), ...INGREDIENTS];
+  const overrides =
+    ingredientOverrides ?? useKitchenStore.getState().ingredientOverrides;
+  return [
+    ...customIngredients.map(customToIngredient),
+    ...INGREDIENTS.map((ing) =>
+      applyIngredientOverride(ing, overrides[ing.id]),
+    ),
+  ];
 }
 
 export function getIngredientById(
   ingredientId: string,
   customIngredients: CustomIngredient[],
+  ingredientOverrides?: Record<string, IngredientOverride>,
 ): Ingredient | undefined {
+  const overrides =
+    ingredientOverrides ?? useKitchenStore.getState().ingredientOverrides;
   if (ingredientId in INGREDIENT_BY_ID) {
-    return INGREDIENT_BY_ID[ingredientId];
+    return applyIngredientOverride(
+      INGREDIENT_BY_ID[ingredientId],
+      overrides[ingredientId],
+    );
   }
   const custom = customIngredients.find((c) => c.id === ingredientId);
   return custom ? customToIngredient(custom) : undefined;
@@ -93,6 +131,7 @@ interface KitchenState {
   pantry: PantryItem[];
   localPriceMap: Record<string, number>;
   ingredientPackaging: Record<string, IngredientPackaging>;
+  ingredientOverrides: Record<string, IngredientOverride>;
   customIngredients: CustomIngredient[];
   ingredientMediaMap: Record<string, string>;
   savedAIRecipes: SavedAIRecipe[];
@@ -114,9 +153,26 @@ interface KitchenState {
   removePantryItem: (ingredientId: string) => Promise<void>;
   setLocalPrice: (ingredientId: string, priceHTG: number) => Promise<void>;
   setIngredientPackaging: (packaging: IngredientPackaging) => Promise<void>;
+  upsertIngredientOverride: (
+    ingredientId: string,
+    patch: { customName?: string | null; defaultUnit?: string | null },
+  ) => Promise<void>;
+  deleteIngredientOverride: (ingredientId: string) => Promise<void>;
   addCustomIngredient: (
     input: CreateCustomIngredientInput,
   ) => Promise<Ingredient>;
+  updateCustomIngredient: (
+    ingredientId: string,
+    patch: {
+      name?: string;
+      defaultUnit?: string;
+      defaultPriceHTG?: number;
+      imageUri?: string | null;
+    },
+  ) => Promise<void>;
+  deleteCustomIngredient: (ingredientId: string) => Promise<void>;
+  clearAllPantry: () => Promise<void>;
+  clearCheckedShoppingItems: () => Promise<void>;
   setIngredientMedia: (
     ingredientId: string,
     imageUri: string | null,
@@ -182,6 +238,7 @@ function repriceShoppingItems(params: {
   items: ShoppingListItem[];
   localPriceMap: Record<string, number>;
   ingredientPackaging: Record<string, IngredientPackaging>;
+  ingredientOverrides?: Record<string, IngredientOverride>;
   customIngredients: CustomIngredient[];
   doumInTiMamit: number;
 }): ShoppingListItem[] {
@@ -189,12 +246,17 @@ function repriceShoppingItems(params: {
     items,
     localPriceMap,
     ingredientPackaging,
+    ingredientOverrides,
     customIngredients,
     doumInTiMamit,
   } = params;
   return items
     .map((item) => {
-      const ing = getIngredientById(item.ingredientId, customIngredients);
+      const ing = getIngredientById(
+        item.ingredientId,
+        customIngredients,
+        ingredientOverrides,
+      );
       const defaultUnit = ing?.defaultUnit ?? item.unit ?? "inite";
       const baseUnitPriceHTG = getResolvedIngredientPriceHTG(
         item.ingredientId,
@@ -220,6 +282,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
   pantry: [],
   localPriceMap: {},
   ingredientPackaging: {},
+  ingredientOverrides: {},
   customIngredients: [],
   ingredientMediaMap: {},
   savedAIRecipes: [],
@@ -234,6 +297,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       pantry,
       prices,
       packagingRows,
+      overrideRows,
       customIngredients,
       mediaRows,
       savedAIRecipes,
@@ -244,6 +308,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       repo.getPantry(),
       repo.getLocalPrices(),
       repo.getIngredientPackaging(),
+      repo.getIngredientOverrides(),
       repo.getCustomIngredients(),
       repo.getIngredientMedia(),
       repo.getSavedAIRecipes(),
@@ -257,6 +322,9 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     );
     const ingredientPackaging = Object.fromEntries(
       packagingRows.map((p) => [p.ingredientId, p]),
+    );
+    const ingredientOverrides = Object.fromEntries(
+      overrideRows.map((o) => [o.ingredientId, o]),
     );
 
     const ingredientMediaMap: Record<string, string> = {};
@@ -274,6 +342,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       pantry,
       localPriceMap,
       ingredientPackaging,
+      ingredientOverrides,
       customIngredients,
       ingredientMediaMap,
       savedAIRecipes,
@@ -367,6 +436,212 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     });
     await repo.saveShoppingList(shoppingList);
     set({ ingredientPackaging, shoppingList });
+  },
+
+  upsertIngredientOverride: async (ingredientId, patch) => {
+    const repo = getDataRepository();
+    const now = new Date().toISOString();
+    const existing = get().ingredientOverrides[ingredientId];
+    const customName =
+      patch.customName !== undefined
+        ? patch.customName?.trim() || null
+        : (existing?.customName ?? null);
+    const defaultUnit =
+      patch.defaultUnit !== undefined
+        ? patch.defaultUnit?.trim() || null
+        : (existing?.defaultUnit ?? null);
+
+    await repo.upsertIngredientOverride({
+      ingredientId,
+      customName,
+      defaultUnit,
+      updatedAt: now,
+    });
+
+    const nextOverrides = { ...get().ingredientOverrides };
+    if (!customName && !defaultUnit) {
+      delete nextOverrides[ingredientId];
+    } else {
+      nextOverrides[ingredientId] = {
+        ingredientId,
+        customName,
+        defaultUnit,
+        updatedAt: now,
+        syncedAt: null,
+      };
+    }
+
+    // If the ingredient is currently in Pantry and its default unit changed, update Pantry unit too
+    const inPantry = get().pantry.find((p) => p.ingredientId === ingredientId);
+    if (inPantry && defaultUnit && inPantry.unit !== defaultUnit) {
+      await repo.upsertPantryItem({
+        ingredientId: inPantry.ingredientId,
+        quantity: inPantry.quantity,
+        unit: defaultUnit,
+        expiresAt: inPantry.expiresAt,
+      });
+      const pantry = await repo.getPantry();
+      set({ ingredientOverrides: nextOverrides, pantry });
+      return;
+    }
+
+    set({ ingredientOverrides: nextOverrides });
+  },
+
+  deleteIngredientOverride: async (ingredientId) => {
+    const repo = getDataRepository();
+    await repo.deleteIngredientOverride(ingredientId);
+    const nextOverrides = { ...get().ingredientOverrides };
+    delete nextOverrides[ingredientId];
+
+    // If ingredient is in Pantry, restore built-in defaultUnit cleanly
+    const inPantry = get().pantry.find((p) => p.ingredientId === ingredientId);
+    const builtin = INGREDIENT_BY_ID[ingredientId];
+    if (inPantry && builtin && inPantry.unit !== builtin.defaultUnit) {
+      await repo.upsertPantryItem({
+        ingredientId: inPantry.ingredientId,
+        quantity: inPantry.quantity,
+        unit: builtin.defaultUnit,
+        expiresAt: inPantry.expiresAt,
+      });
+      const pantry = await repo.getPantry();
+      set({ ingredientOverrides: nextOverrides, pantry });
+      return;
+    }
+
+    set({ ingredientOverrides: nextOverrides });
+  },
+
+  updateCustomIngredient: async (ingredientId, patch) => {
+    const repo = getDataRepository();
+    const existing = get().customIngredients.find((c) => c.id === ingredientId);
+    if (!existing) return;
+
+    const updated: CustomIngredient = {
+      ...existing,
+      name: patch.name?.trim() || existing.name,
+      defaultUnit: patch.defaultUnit?.trim() || existing.defaultUnit,
+      defaultPriceHTG:
+        typeof patch.defaultPriceHTG === "number" &&
+        Number.isFinite(patch.defaultPriceHTG) &&
+        patch.defaultPriceHTG >= 0
+          ? Math.round(patch.defaultPriceHTG)
+          : existing.defaultPriceHTG,
+      imageUri:
+        patch.imageUri !== undefined ? patch.imageUri : existing.imageUri,
+    };
+
+    await repo.upsertCustomIngredient(updated);
+    if (patch.imageUri !== undefined) {
+      await repo.setIngredientMedia(ingredientId, patch.imageUri);
+    }
+
+    const inPantry = get().pantry.find((p) => p.ingredientId === ingredientId);
+    if (inPantry && inPantry.unit !== updated.defaultUnit) {
+      await repo.upsertPantryItem({
+        ingredientId: inPantry.ingredientId,
+        quantity: inPantry.quantity,
+        unit: updated.defaultUnit,
+        expiresAt: inPantry.expiresAt,
+      });
+    }
+
+    const [customIngredients, pantry] = await Promise.all([
+      repo.getCustomIngredients(),
+      repo.getPantry(),
+    ]);
+    const nextMediaMap = { ...get().ingredientMediaMap };
+    if (updated.imageUri) {
+      nextMediaMap[ingredientId] = updated.imageUri;
+    } else if (patch.imageUri === null) {
+      delete nextMediaMap[ingredientId];
+    }
+
+    const shoppingList = repriceShoppingItems({
+      items: get().shoppingList,
+      localPriceMap: get().localPriceMap,
+      ingredientPackaging: get().ingredientPackaging,
+      customIngredients,
+      doumInTiMamit: useAppStore.getState().doumInTiMamit,
+    });
+    await repo.saveShoppingList(shoppingList);
+
+    set({
+      customIngredients,
+      pantry,
+      ingredientMediaMap: nextMediaMap,
+      shoppingList,
+    });
+  },
+
+  deleteCustomIngredient: async (ingredientId) => {
+    const repo = getDataRepository();
+    await repo.deleteCustomIngredient(ingredientId);
+    const [
+      customIngredients,
+      pantry,
+      shoppingList,
+      prices,
+      packagingRows,
+      overrideRows,
+      mediaRows,
+    ] = await Promise.all([
+      repo.getCustomIngredients(),
+      repo.getPantry(),
+      repo.getShoppingList(),
+      repo.getLocalPrices(),
+      repo.getIngredientPackaging(),
+      repo.getIngredientOverrides(),
+      repo.getIngredientMedia(),
+    ]);
+
+    const localPriceMap = Object.fromEntries(
+      prices.map((p) => [p.ingredientId, p.priceHTG]),
+    );
+    const ingredientPackaging = Object.fromEntries(
+      packagingRows.map((p) => [p.ingredientId, p]),
+    );
+    const ingredientOverrides = Object.fromEntries(
+      overrideRows.map((o) => [o.ingredientId, o]),
+    );
+    const ingredientMediaMap: Record<string, string> = {};
+    for (const custom of customIngredients) {
+      if (custom.imageUri) ingredientMediaMap[custom.id] = custom.imageUri;
+    }
+    for (const row of mediaRows) {
+      ingredientMediaMap[row.ingredientId] = row.imageUri;
+    }
+
+    set({
+      customIngredients,
+      pantry,
+      shoppingList,
+      localPriceMap,
+      ingredientPackaging,
+      ingredientOverrides,
+      ingredientMediaMap,
+    });
+  },
+
+  clearAllPantry: async () => {
+    const repo = getDataRepository();
+    await repo.clearPantry();
+    const shoppingList = buildSmartShoppingList({
+      mealPlan: get().mealPlan,
+      pantry: [],
+      localPriceMap: get().localPriceMap,
+      packagingMap: get().ingredientPackaging,
+      doumInTiMamit: useAppStore.getState().doumInTiMamit,
+    });
+    await repo.saveShoppingList(shoppingList);
+    set({ pantry: [], shoppingList });
+  },
+
+  clearCheckedShoppingItems: async () => {
+    const repo = getDataRepository();
+    const remaining = get().shoppingList.filter((item) => !item.checked);
+    await repo.saveShoppingList(remaining);
+    set({ shoppingList: remaining });
   },
 
   addCustomIngredient: async (input) => {

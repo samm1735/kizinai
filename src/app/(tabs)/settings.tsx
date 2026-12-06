@@ -18,7 +18,7 @@ import {
   AppCard,
   Badge,
   BottomSheetModal,
-  IngredientPhotoModal,
+  EditIngredientModal,
   IngredientThumbnail,
 } from "../../components/ui";
 import { APP_CONFIG, SupportedLocale } from "../../config/app.config";
@@ -127,9 +127,9 @@ export default function SettingsScreen() {
   const signOut = useAuthStore((s) => s.signOut);
 
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
+  const ingredientOverrides = useKitchenStore((s) => s.ingredientOverrides);
   const customIngredients = useKitchenStore((s) => s.customIngredients);
   const cookingHistory = useKitchenStore((s) => s.cookingHistory);
-  const setLocalPrice = useKitchenStore((s) => s.setLocalPrice);
   const loadDemoData = useKitchenStore((s) => s.loadDemoData);
   const colors = useThemeColors();
   const isDark = theme === "dark";
@@ -153,12 +153,10 @@ export default function SettingsScreen() {
   const [allergiesModalVisible, setAllergiesModalVisible] = useState(false);
   const [pricesModalVisible, setPricesModalVisible] = useState(false);
   const [priceSearch, setPriceSearch] = useState("");
-  const [editingIngId, setEditingIngId] = useState<string | null>(null);
-  const [editingPriceDraft, setEditingPriceDraft] = useState("");
   const [recentlySavedId, setRecentlySavedId] = useState<string | null>(null);
-  const [photoModalIngredient, setPhotoModalIngredient] =
+  const [editingMarketIngredient, setEditingMarketIngredient] =
     useState<Ingredient | null>(null);
-  const [reopenPricesAfterPhoto, setReopenPricesAfterPhoto] = useState(false);
+  const [reopenPricesAfterEdit, setReopenPricesAfterEdit] = useState(false);
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [demoLoadedNotice, setDemoLoadedNotice] = useState(false);
 
@@ -226,8 +224,8 @@ export default function SettingsScreen() {
   const isWeeklySpendOver = spentThisWeekHTG > weeklyBudgetHTG;
 
   const allIngredients = useMemo(
-    () => getAllIngredients(customIngredients),
-    [customIngredients],
+    () => getAllIngredients(customIngredients, ingredientOverrides),
+    [customIngredients, ingredientOverrides],
   );
 
   const filteredIngredients = useMemo(() => {
@@ -314,24 +312,10 @@ export default function SettingsScreen() {
     }
   };
 
-  const startInlinePriceEdit = (ingredientId: string) => {
-    const current = getResolvedIngredientPriceHTG(
-      ingredientId,
-      localPriceMap,
-      customIngredients,
-    );
-    setEditingIngId(ingredientId);
-    setEditingPriceDraft(String(current));
-    setRecentlySavedId(null);
-  };
-
-  const saveInlinePriceEdit = async (ingredientId: string) => {
-    const parsed = Number(editingPriceDraft.replace(",", ".").trim());
-    if (!Number.isFinite(parsed) || parsed < 0) return;
-    await setLocalPrice(ingredientId, Math.round(parsed));
-    setEditingIngId(null);
-    setEditingPriceDraft("");
-    setRecentlySavedId(ingredientId);
+  const openEditMarketIngredient = (ing: Ingredient) => {
+    setPricesModalVisible(false);
+    setReopenPricesAfterEdit(true);
+    setTimeout(() => setEditingMarketIngredient(ing), 180);
   };
 
   const handleLoadDemo = async () => {
@@ -734,7 +718,6 @@ export default function SettingsScreen() {
             <AnimatedPressable
               onPress={() => {
                 setPriceSearch("");
-                setEditingIngId(null);
                 setRecentlySavedId(null);
                 setPricesModalVisible(true);
               }}
@@ -1474,108 +1457,73 @@ export default function SettingsScreen() {
               localPriceMap,
               customIngredients,
             );
-            const isCustom = ing.id in localPriceMap;
-            const isEditing = editingIngId === ing.id;
+            const isCustomized =
+              ing.id in localPriceMap ||
+              ing.id in ingredientOverrides ||
+              ing.id.startsWith("custom_");
             const isSaved = recentlySavedId === ing.id;
 
             return (
-              <View className="p-3.5 rounded-xl bg-surface border border-border gap-2.5">
-                <View className="flex-row items-center justify-between gap-2.5">
-                  <IngredientThumbnail
-                    ingredient={ing}
-                    onPress={
-                      APP_CONFIG.features.allowCustomIngredientPhotos
-                        ? () => {
-                            setPricesModalVisible(false);
-                            setReopenPricesAfterPhoto(true);
-                            setTimeout(() => setPhotoModalIngredient(ing), 180);
-                          }
-                        : undefined
-                    }
-                  />
-                  <View className="flex-1">
-                    <View className="flex-row items-center gap-1.5 flex-wrap">
-                      <Text className="text-sm font-bold text-ink">
-                        {ing.name[locale]}
-                      </Text>
-                      {isCustom && (
-                        <Badge
-                          label={translate(locale, "settings", "customBadge")}
-                          variant="success"
-                        />
-                      )}
-                      {isSaved && (
-                        <Text className="text-[11px] font-bold text-success">
-                          ✓ {translate(locale, "settings", "savedToast")}
-                        </Text>
-                      )}
-                    </View>
-                    <Text className="text-xs text-muted mt-0.5">
-                      1 {formatUnit(ing.defaultUnit, locale)}
+              <AnimatedPressable
+                onPress={() => openEditMarketIngredient(ing)}
+                className="p-3.5 rounded-xl bg-surface border border-border flex-row items-center justify-between gap-2.5"
+              >
+                <IngredientThumbnail ingredient={ing} />
+                <View className="flex-1">
+                  <View className="flex-row items-center gap-1.5 flex-wrap">
+                    <Text className="text-sm font-bold text-ink">
+                      {ing.name[locale]}
                     </Text>
-                  </View>
-
-                  {!isEditing && (
-                    <AnimatedPressable
-                      onPress={() => startInlinePriceEdit(ing.id)}
-                      className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border"
-                    >
-                      <Text className="text-xs font-extrabold text-primary">
-                        {currentPrice} {APP_CONFIG.currency.code}
-                      </Text>
-                      <Ionicons
-                        name="pencil-outline"
-                        size={12}
-                        color={colors.primary}
+                    {isCustomized && (
+                      <Badge
+                        label={translate(locale, "settings", "customBadge")}
+                        variant="success"
                       />
-                    </AnimatedPressable>
-                  )}
+                    )}
+                    {isSaved && (
+                      <Text className="text-[11px] font-bold text-success">
+                        ✓ {translate(locale, "settings", "savedToast")}
+                      </Text>
+                    )}
+                  </View>
+                  <Text className="text-xs text-muted mt-0.5">
+                    1{" "}
+                    <Text
+                      className={
+                        isItalicUnit(ing.defaultUnit, locale)
+                          ? "italic"
+                          : undefined
+                      }
+                    >
+                      {formatUnit(ing.defaultUnit, locale)}
+                    </Text>
+                  </Text>
                 </View>
 
-                {isEditing && (
-                  <View className="flex-row items-center gap-2">
-                    <View className="flex-1 flex-row items-center bg-card px-3 rounded-xl border border-primary/50">
-                      <TextInput
-                        value={editingPriceDraft}
-                        onChangeText={setEditingPriceDraft}
-                        keyboardType="numeric"
-                        autoFocus
-                        onSubmitEditing={() => saveInlinePriceEdit(ing.id)}
-                        className="flex-1 py-2 text-sm font-bold text-ink"
-                      />
-                      <Text className="text-xs font-bold text-muted">
-                        {APP_CONFIG.currency.code}
-                      </Text>
-                    </View>
-
-                    <AnimatedPressable
-                      onPress={() => setEditingIngId(null)}
-                      className="w-9 h-9 rounded-xl bg-card border border-border items-center justify-center"
-                    >
-                      <Ionicons name="close" size={16} color={colors.muted} />
-                    </AnimatedPressable>
-
-                    <AppButton
-                      label={translate(locale, "common", "actions.save")}
-                      onPress={() => saveInlinePriceEdit(ing.id)}
-                      variant="primary"
-                      size="sm"
-                    />
-                  </View>
-                )}
-              </View>
+                <View className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border">
+                  <Text className="text-xs font-extrabold text-primary">
+                    {currentPrice} {APP_CONFIG.currency.code}
+                  </Text>
+                  <Ionicons
+                    name="pencil-outline"
+                    size={12}
+                    color={colors.primary}
+                  />
+                </View>
+              </AnimatedPressable>
             );
           }}
         />
       </BottomSheetModal>
 
-      {/* Modal 3: Edit Ingredient Photo */}
-      <IngredientPhotoModal
-        ingredient={photoModalIngredient}
+      {/* Modal 3: Unified Edit Ingredient Modal (Name, Photo, Unit, Price, Reset/Delete) */}
+      <EditIngredientModal
+        ingredient={editingMarketIngredient}
+        onSaved={(id) => setRecentlySavedId(id)}
         onClose={() => {
-          setPhotoModalIngredient(null);
-          if (reopenPricesAfterPhoto) {
-            setReopenPricesAfterPhoto(false);
+          setEditingMarketIngredient(null);
+          if (reopenPricesAfterEdit) {
+            setReopenPricesAfterEdit(false);
             setTimeout(() => setPricesModalVisible(true), 180);
           }
         }}

@@ -37,6 +37,7 @@ import {
   AIConversationTurn,
   AIErrorCode,
   AIProviderError,
+  PantryItemPromptSummary,
 } from "../../core/interfaces/AIProvider";
 import {
   AICustomMealProposal,
@@ -45,7 +46,7 @@ import {
   SavedAIRecipe,
 } from "../../core/interfaces/types";
 import { DEMO_SEED, RECIPES } from "../../data";
-import { translate } from "../../i18n";
+import { formatUnit, translate } from "../../i18n";
 import { getAIProvider } from "../../providers";
 import { OFFLINE_SMART_COMPOSER_NAME } from "../../providers/hybridAI/OfflineSmartComposer";
 import { GEMMA_LOCAL_PROVIDER_NAME } from "../../providers/localAI/GemmaLocalProvider";
@@ -81,6 +82,7 @@ export default function HomeScreen() {
 
   const pantry = useKitchenStore((s) => s.pantry);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
+  const ingredientOverrides = useKitchenStore((s) => s.ingredientOverrides);
   const customIngredients = useKitchenStore((s) => s.customIngredients);
   const savedAIRecipes = useKitchenStore((s) => s.savedAIRecipes);
   const saveAIRecipe = useKitchenStore((s) => s.saveAIRecipe);
@@ -118,8 +120,8 @@ export default function HomeScreen() {
   const trimmedQuery = query.trim();
 
   const allIngredients = useMemo(
-    () => getAllIngredients(customIngredients),
-    [customIngredients],
+    () => getAllIngredients(customIngredients, ingredientOverrides),
+    [customIngredients, ingredientOverrides],
   );
 
   const matchedCustomQueryIngredient = useMemo(() => {
@@ -350,19 +352,37 @@ export default function HomeScreen() {
     const customIdSet = new Set(customIngredients.map((c) => c.id));
     const customPantryNames: string[] = [];
     const regularPantryNames: string[] = [];
+    const customPantryItems: PantryItemPromptSummary[] = [];
+    const regularPantryItems: PantryItemPromptSummary[] = [];
 
     for (const item of pantry) {
       const resolved = allById.get(item.ingredientId);
       const name = resolved ? resolved.name[locale] : item.ingredientId;
       if (!name) continue;
+      const formattedUnit = formatUnit(
+        item.unit || resolved?.defaultUnit || "inite",
+        locale,
+      );
+      const summaryEntry: PantryItemPromptSummary = {
+        name,
+        quantity: item.quantity,
+        unit: formattedUnit,
+      };
       if (customIdSet.has(item.ingredientId)) {
-        if (!customPantryNames.includes(name)) customPantryNames.push(name);
+        if (!customPantryNames.includes(name)) {
+          customPantryNames.push(name);
+          customPantryItems.push(summaryEntry);
+        }
       } else {
-        if (!regularPantryNames.includes(name)) regularPantryNames.push(name);
+        if (!regularPantryNames.includes(name)) {
+          regularPantryNames.push(name);
+          regularPantryItems.push(summaryEntry);
+        }
       }
     }
 
     const pantryNames = [...customPantryNames, ...regularPantryNames];
+    const pantryItems = [...customPantryItems, ...regularPantryItems];
 
     try {
       const ai = getAIProvider();
@@ -370,6 +390,7 @@ export default function HomeScreen() {
         prompt: cleanedPrompt,
         locale,
         pantryNames,
+        pantryItems: pantryItems.length > 0 ? pantryItems : undefined,
         customPantryNames:
           customPantryNames.length > 0 ? customPantryNames : undefined,
         profile: { weightGoal, restrictions, dailyBudgetHTG },

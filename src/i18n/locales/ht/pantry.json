@@ -38,5 +38,13 @@
   "freshness7d": "7 jou",
   "freshness14d": "14 jou",
   "unitSwitchTitle": "Chanje mezi mamit la",
-  "unitSwitchSubtitle": "Kantite a ap konvèti otomatikman pou {{name}}"
+  "unitSwitchSubtitle": "Kantite a ap konvèti otomatikman pou {{name}}",
+  "editIngredientTitle": "Modifye engredyan an",
+  "resetIngredientDefault": "Reyinisyalize pa defo",
+  "deleteCustomBtn": "Efase engredyan sa a",
+  "deleteCustomConfirmTitle": "Efase engredyan an?",
+  "deleteCustomConfirmBody": "« {{name}} » ap efase nan gadmanje ou ak nan lis kous ou.",
+  "clearPantryBtn": "Vide",
+  "clearPantryConfirmTitle": "Vide tout gadmanje a?",
+  "clearPantryConfirmBody": "Tout engredyan ki nan gadmanje ou yo ap retire."
 }

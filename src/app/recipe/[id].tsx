@@ -42,6 +42,7 @@ import { useAppStore } from "../../store/useAppStore";
 import { useAuthStore } from "../../store/useAuthStore";
 import {
   getAllIngredients,
+  getIngredientById,
   useKitchenStore,
 } from "../../store/useKitchenStore";
 import { useThemeColors } from "../../theme/useThemeColors";
@@ -74,6 +75,7 @@ export default function RecipeDetailScreen() {
 
   const pantry = useKitchenStore((s) => s.pantry);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
+  const ingredientOverrides = useKitchenStore((s) => s.ingredientOverrides);
   const customIngredients = useKitchenStore((s) => s.customIngredients);
   const savedAIRecipes = useKitchenStore((s) => s.savedAIRecipes);
   const deleteSavedAIRecipe = useKitchenStore((s) => s.deleteSavedAIRecipe);
@@ -130,8 +132,8 @@ export default function RecipeDetailScreen() {
   );
 
   const allIngredients = useMemo(
-    () => getAllIngredients(customIngredients),
-    [customIngredients],
+    () => getAllIngredients(customIngredients, ingredientOverrides),
+    [customIngredients, ingredientOverrides],
   );
 
   if (!builtinRecipe && !savedAIRecipe) {
@@ -570,7 +572,11 @@ export default function RecipeDetailScreen() {
             {builtinRecipe
               ? ingredientAvailability.map((entry, idx) => {
                   const { item, neededQty, inStockQty, status } = entry;
-                  const ing = INGREDIENT_BY_ID[item.ingredientId];
+                  const ing = getIngredientById(
+                    item.ingredientId,
+                    customIngredients,
+                    ingredientOverrides,
+                  );
                   const subs =
                     status === "missing"
                       ? getAvailableSubstitutions(item.ingredientId, pantry)

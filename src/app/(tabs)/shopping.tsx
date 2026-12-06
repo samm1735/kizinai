@@ -71,11 +71,15 @@ export default function ShoppingScreen() {
   const pantry = useKitchenStore((s) => s.pantry);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
   const ingredientPackaging = useKitchenStore((s) => s.ingredientPackaging);
+  const ingredientOverrides = useKitchenStore((s) => s.ingredientOverrides);
   const customIngredients = useKitchenStore((s) => s.customIngredients);
   const shoppingList = useKitchenStore((s) => s.shoppingList);
   const toggleShoppingChecked = useKitchenStore((s) => s.toggleShoppingChecked);
   const moveCheckedShoppingToPantry = useKitchenStore(
     (s) => s.moveCheckedShoppingToPantry,
+  );
+  const clearCheckedShoppingItems = useKitchenStore(
+    (s) => s.clearCheckedShoppingItems,
   );
   const addManualShoppingItem = useKitchenStore((s) => s.addManualShoppingItem);
   const removeShoppingItem = useKitchenStore((s) => s.removeShoppingItem);
@@ -109,8 +113,8 @@ export default function ShoppingScreen() {
   }, []);
 
   const allIngredients = useMemo(
-    () => getAllIngredients(customIngredients),
-    [customIngredients],
+    () => getAllIngredients(customIngredients, ingredientOverrides),
+    [customIngredients, ingredientOverrides],
   );
 
   const shoppingById = useMemo(
@@ -409,15 +413,27 @@ export default function ShoppingScreen() {
             </Text>
 
             {checkedCount > 0 && (
-              <AppButton
-                label={`${translate(locale, "shopping", "syncToPantryBtn")} (${checkedCount})`}
-                onPress={handleSyncBoughtToPantry}
-                loading={syncingPantry}
-                icon="basket-outline"
-                variant="primary"
-                size="md"
-                fullWidth
-              />
+              <View className="gap-2">
+                <AppButton
+                  label={`${translate(locale, "shopping", "syncToPantryBtn")} (${checkedCount})`}
+                  onPress={handleSyncBoughtToPantry}
+                  loading={syncingPantry}
+                  icon="basket-outline"
+                  variant="primary"
+                  size="md"
+                  fullWidth
+                />
+                <AppButton
+                  label={translate(locale, "shopping", "clearCheckedBtn")}
+                  onPress={() => {
+                    clearCheckedShoppingItems().catch(() => {});
+                  }}
+                  icon="trash-outline"
+                  variant="ghost"
+                  size="sm"
+                  fullWidth
+                />
+              </View>
             )}
 
             {syncNotice && (

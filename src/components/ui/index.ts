@@ -15,6 +15,8 @@ export type {
   CookingTimerBarProps,
   TimerExternalStart,
 } from "./CookingTimerBar";
+export { EditIngredientModal } from "./EditIngredientModal";
+export type { EditIngredientModalProps } from "./EditIngredientModal";
 export { EmptyStateCard } from "./EmptyStateCard";
 export type {
   EmptyStateAction,

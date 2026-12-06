@@ -20,6 +20,7 @@
   "noSearchResults": "Pa gen engredyan ki koresponn.",
   "inListBadge": "Nan lis la ({{qty}})",
   "syncToPantryBtn": "Mete sa m achte yo nan gadmanje",
+  "clearCheckedBtn": "Efase sa ki achte yo",
   "syncSuccess": "{{count}} atik ajoute nan gadmanje ou!",
   "syncSuccessNone": "Atik koche yo retire nan lis kous la.",
   "packSummaryOne": "1 pakè ({{totalUnits}} inite)",

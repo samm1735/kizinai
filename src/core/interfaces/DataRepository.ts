@@ -4,6 +4,7 @@ import {
   CookingHistoryEntry,
   CustomIngredient,
   IngredientMediaOverride,
+  IngredientOverride,
   IngredientPackaging,
   LocalPriceOverride,
   MealPlanEntry,
@@ -46,6 +47,14 @@ export interface DataRepository {
   upsertCustomIngredient(
     item: Omit<CustomIngredient, "createdAt"> & { createdAt?: string },
   ): Promise<void>;
+  deleteCustomIngredient(ingredientId: string): Promise<void>;
+
+  // Built-in Ingredient Overrides (Custom Name & Default Unit)
+  getIngredientOverrides(): Promise<IngredientOverride[]>;
+  upsertIngredientOverride(
+    override: Omit<IngredientOverride, "updatedAt"> & { updatedAt?: string },
+  ): Promise<void>;
+  deleteIngredientOverride(ingredientId: string): Promise<void>;
 
   // Custom Ingredient Photos
   getIngredientMedia(): Promise<IngredientMediaOverride[]>;

@@ -79,6 +79,14 @@ export const SQLITE_SCHEMA = `
     updated_at TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS ingredient_overrides (
+    ingredient_id TEXT PRIMARY KEY NOT NULL,
+    custom_name TEXT,
+    default_unit TEXT,
+    updated_at TEXT NOT NULL,
+    synced_at TEXT
+  );
+
   CREATE TABLE IF NOT EXISTS saved_ai_recipes (
     id TEXT PRIMARY KEY NOT NULL,
     content_hash TEXT UNIQUE NOT NULL,
@@ -153,4 +161,13 @@ export async function runSafeSchemaMigrations(
     "open_unit",
     "ALTER TABLE ingredient_packaging ADD COLUMN open_unit TEXT;",
   );
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS ingredient_overrides (
+      ingredient_id TEXT PRIMARY KEY NOT NULL,
+      custom_name TEXT,
+      default_unit TEXT,
+      updated_at TEXT NOT NULL,
+      synced_at TEXT
+    );
+  `);
 }

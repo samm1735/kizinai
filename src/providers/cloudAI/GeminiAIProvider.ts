@@ -1,5 +1,9 @@
 import { APP_CONFIG, SupportedLocale } from "../../config/app.config";
 import {
+  formatDisplayQuantity,
+  sanitizeAIIngredientLine,
+} from "../../core/engine/units";
+import {
   AIProvider,
   AIProviderError,
   ProposeCustomMealParams,
@@ -175,6 +179,7 @@ function buildGeminiPrompt(params: ProposeCustomMealParams): string {
     prompt,
     locale,
     pantryNames,
+    pantryItems,
     customPantryNames,
     profile,
     userName,
@@ -185,7 +190,16 @@ function buildGeminiPrompt(params: ProposeCustomMealParams): string {
   } = params;
 
   const pantrySummary =
-    pantryNames.length > 0 ? pantryNames.join(", ") : "standard Haitian staples";
+    pantryItems && pantryItems.length > 0
+      ? pantryItems
+          .map(
+            (item) =>
+              `${item.name} (${formatDisplayQuantity(item.quantity, item.unit, undefined, "pantry", locale)} ${item.unit})`,
+          )
+          .join(", ")
+      : pantryNames.length > 0
+        ? pantryNames.join(", ")
+        : "standard Haitian staples";
   const restrictionsSummary =
     profile.restrictions.length > 0
       ? profile.restrictions.join(", ")
@@ -247,9 +261,14 @@ function buildGeminiPrompt(params: ProposeCustomMealParams): string {
     `- ALWAYS use "Fig" for sweet yellow banana.`,
     `- ALWAYS use "Anrejistre" for save (NEVER "sove").`,
     `- ALWAYS use "San entènèt" for offline (NEVER "òflayn").`,
-    `- STRICT MEASUREMENT UNITS (FORBID "tas", "tasse", and "tasses" everywhere in ingredients AND steps):`,
+    `- STRICT MEASUREMENT UNITS & CULINARY REALISM (FORBID "tas", "tasse", and "tasses" everywhere in ingredients AND steps):`,
+    `  * Respect each pantry ingredient's stored user unit (e.g., if the user has Mozzarella in "unité", use "unité", "tranche", "morceau", or "boule" — NEVER invent incompatible units).`,
+    `  * NO ABSURD UNITS: NEVER measure solid cheeses (mozzarella, cheddar, fromage, fwomaj), meats, fish, plantains, eggs, bread, or whole vegetables in "cuillère" / "c. à s." / "kuyè" (unless explicitly melted, grated, or in a sauce, e.g. "fromage râpé").`,
+    `  * Reserve "cuillère" / "kuyè" strictly for oils, butter, pastes, spices, salt, sugar, and sauces.`,
     `  * For dry grains, rice, beans, cornmeal, oats, and flour: ALWAYS use "ti mamit", "doum", or "gwo mamit" in "ht", and "petite marmite", "« doum »", or "grande marmite" in "fr".`,
     `  * For water, milk, and other liquids: ALWAYS use "vè" in "ht" (e.g., "2 vè dlo") and "verre" / "verres" in "fr" (e.g., "2 verres d'eau").`,
+    `  * For solids (cheeses, meats, fish, produce, bread, eggs): use "unité"/"inite", "tranche"/"tranch", "morceau"/"mòso", "portion"/"pòsyon", "liv", or "g".`,
+    `  * Verify every ingredient listed is physically realistic and actually used in the cooking steps.`,
     `  * NEVER write "tas", "tasse", or "tasses".`,
     ``,
     `User context:`,
@@ -447,7 +466,15 @@ export class GeminiAIProvider implements AIProvider {
       }
 
       const title = toBilingualText(parsed.title);
-      const ingredients = toBilingualList(parsed.ingredients);
+      const rawIngredients = toBilingualList(parsed.ingredients);
+      const ingredients: BilingualList = {
+        ht: rawIngredients.ht.map((line) =>
+          sanitizeAIIngredientLine(line, "ht", params.pantryItems),
+        ),
+        fr: rawIngredients.fr.map((line) =>
+          sanitizeAIIngredientLine(line, "fr", params.pantryItems),
+        ),
+      };
       const steps = toBilingualSteps(parsed.steps);
 
       if (

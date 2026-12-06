@@ -38,5 +38,13 @@
   "freshness7d": "7 jours",
   "freshness14d": "14 jours",
   "unitSwitchTitle": "Changer l'unité de marmite",
-  "unitSwitchSubtitle": "La quantité est convertie automatiquement pour {{name}}"
+  "unitSwitchSubtitle": "La quantité est convertie automatiquement pour {{name}}",
+  "editIngredientTitle": "Modifier l'ingrédient",
+  "resetIngredientDefault": "Réinitialiser par défaut",
+  "deleteCustomBtn": "Supprimer cet ingrédient",
+  "deleteCustomConfirmTitle": "Supprimer l'ingrédient ?",
+  "deleteCustomConfirmBody": "« {{name}} » sera supprimé de votre garde-manger et de votre liste de courses.",
+  "clearPantryBtn": "Vider",
+  "clearPantryConfirmTitle": "Vider tout le garde-manger ?",
+  "clearPantryConfirmBody": "Tous les ingrédients de votre garde-manger seront retirés."
 }

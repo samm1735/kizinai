@@ -20,6 +20,7 @@
   "noSearchResults": "Aucun ingrédient trouvé.",
   "inListBadge": "Dans la liste ({{qty}})",
   "syncToPantryBtn": "Ajouter mes achats au garde-manger",
+  "clearCheckedBtn": "Effacer les achetés",
   "syncSuccess": "{{count}} article(s) ajouté(s) au garde-manger !",
   "syncSuccessNone": "Les articles cochés ont été retirés de la liste.",
   "packSummaryOne": "1 paquet ({{totalUnits}} unités)",

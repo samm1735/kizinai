@@ -42,6 +42,7 @@ import {
 import { DEMO_SEED, RECIPES } from "../../data";
 import { translate } from "../../i18n";
 import { getAIProvider } from "../../providers";
+import { OFFLINE_SMART_COMPOSER_NAME } from "../../providers/hybridAI/OfflineSmartComposer";
 import { savedAIRecipeToCoverRecipe } from "../../providers/media/mediaResolver";
 import { useAppStore } from "../../store/useAppStore";
 import { useAuthStore } from "../../store/useAuthStore";
@@ -93,6 +94,7 @@ export default function HomeScreen() {
   // Guided AI Sheet state
   const [aiModalVisible, setAiModalVisible] = useState(false);
   const [aiPromptDraft, setAiPromptDraft] = useState("");
+  const [aiUsePantryOnly, setAiUsePantryOnly] = useState(true);
   const [aiFollowUpDraft, setAiFollowUpDraft] = useState("");
   const [aiConversationHistory, setAiConversationHistory] = useState<
     AIConversationTurn[]
@@ -289,9 +291,10 @@ export default function HomeScreen() {
 
   const triggerAIGeneration = async (
     promptText: string,
-    options?: { isFollowUp?: boolean },
+    options?: { isFollowUp?: boolean; usePantryOnly?: boolean },
   ) => {
     const isFollowUp = Boolean(options?.isFollowUp);
+    const activeUsePantryOnly = options?.usePantryOnly ?? aiUsePantryOnly;
     const cleanedPrompt = promptText.trim();
     const priorHistory = isFollowUp
       ? aiConversationHistory.slice(-4)
@@ -323,6 +326,7 @@ export default function HomeScreen() {
         householdSize: user?.householdSize ?? 1,
         equipment: user?.equipment,
         conversationHistory: priorHistory.length > 0 ? priorHistory : undefined,
+        usePantryOnly: activeUsePantryOnly,
       });
       setAiProposal(proposal);
       setAiFollowUpDraft("");
@@ -351,6 +355,7 @@ export default function HomeScreen() {
   const openGuidedAISheet = (initialPrompt?: string, autoGenerate = false) => {
     const resolvedPrompt = initialPrompt ?? trimmedQuery;
     setAiPromptDraft(resolvedPrompt);
+    setAiUsePantryOnly(true);
     setAiFollowUpDraft("");
     setAiConversationHistory([]);
     setAiErrorCode(null);
@@ -359,7 +364,7 @@ export default function HomeScreen() {
     setAiModalVisible(true);
 
     if (autoGenerate) {
-      triggerAIGeneration(resolvedPrompt);
+      triggerAIGeneration(resolvedPrompt, { usePantryOnly: true });
     }
   };
 
@@ -538,26 +543,33 @@ export default function HomeScreen() {
     </AppCard>
   );
 
-  const starterPills = [
+  const starterPills: Array<{
+    key: string;
+    icon: keyof typeof Ionicons.glyphMap;
+    label: string;
+    usePantryOnly?: boolean;
+  }> = [
     {
       key: "pantry",
-      icon: "basket-outline" as const,
+      icon: "basket-outline",
       label: translate(locale, "home", "ai.starterPantry"),
+      usePantryOnly: true,
     },
     {
       key: "quick",
-      icon: "flash-outline" as const,
+      icon: "flash-outline",
       label: translate(locale, "home", "ai.starterQuickCheap"),
     },
     {
       key: "protein",
-      icon: "fitness-outline" as const,
+      icon: "fitness-outline",
       label: translate(locale, "home", "ai.starterHighProtein"),
     },
     {
       key: "variation",
-      icon: "shuffle-outline" as const,
+      icon: "compass-outline",
       label: translate(locale, "home", "ai.starterVariation"),
+      usePantryOnly: false,
     },
   ];
 
@@ -991,6 +1003,19 @@ export default function HomeScreen() {
             contentContainerClassName="gap-3.5 pb-4"
             showsVerticalScrollIndicator={false}
           >
+            {aiProposal.providerName === OFFLINE_SMART_COMPOSER_NAME ? (
+              <View className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-border self-start">
+                <Ionicons
+                  name="cloud-offline-outline"
+                  size={14}
+                  color={colors.muted}
+                />
+                <Text className="text-[11px] font-semibold text-muted flex-shrink">
+                  {translate(locale, "home", "ai.offlineFallbackBadge")}
+                </Text>
+              </View>
+            ) : null}
+
             {aiProposal.didYouMean?.[locale] ? (
               <View className="flex-row items-center gap-2 px-3 py-2 rounded-xl bg-accent-soft border border-accent/25">
                 <Ionicons
@@ -1212,14 +1237,23 @@ export default function HomeScreen() {
             contentContainerClassName="gap-4 pb-4"
             keyboardShouldPersistTaps="handled"
           >
-            {/* 3 One-Tap Starter Pills */}
+            {/* One-Tap Starter Pills */}
             <View className="gap-2">
               {starterPills.map((starter) => (
                 <AnimatedPressable
                   key={starter.key}
                   onPress={() => {
+                    const nextScope =
+                      starter.usePantryOnly !== undefined
+                        ? starter.usePantryOnly
+                        : aiUsePantryOnly;
+                    if (starter.usePantryOnly !== undefined) {
+                      setAiUsePantryOnly(starter.usePantryOnly);
+                    }
                     setAiPromptDraft(starter.label);
-                    triggerAIGeneration(starter.label);
+                    triggerAIGeneration(starter.label, {
+                      usePantryOnly: nextScope,
+                    });
                   }}
                   className="flex-row items-center justify-between p-3.5 rounded-xl bg-surface border border-border gap-3"
                 >
@@ -1242,6 +1276,55 @@ export default function HomeScreen() {
                   />
                 </AnimatedPressable>
               ))}
+            </View>
+
+            {/* 2-Pill Scope Selector: Pantry Only vs Open/Pantry-Free */}
+            <View className="flex-row gap-2">
+              <AnimatedPressable
+                onPress={() => setAiUsePantryOnly(true)}
+                className={`flex-1 flex-row items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border ${
+                  aiUsePantryOnly
+                    ? "bg-primary border-primary"
+                    : "bg-surface border-border"
+                }`}
+              >
+                <Ionicons
+                  name="basket-outline"
+                  size={14}
+                  color={aiUsePantryOnly ? colors.onPrimary : colors.muted}
+                />
+                <Text
+                  numberOfLines={1}
+                  className={`text-xs font-bold ${
+                    aiUsePantryOnly ? "text-on-primary" : "text-ink"
+                  }`}
+                >
+                  {translate(locale, "home", "ai.scopePantry")}
+                </Text>
+              </AnimatedPressable>
+
+              <AnimatedPressable
+                onPress={() => setAiUsePantryOnly(false)}
+                className={`flex-1 flex-row items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border ${
+                  !aiUsePantryOnly
+                    ? "bg-primary border-primary"
+                    : "bg-surface border-border"
+                }`}
+              >
+                <Ionicons
+                  name="compass-outline"
+                  size={14}
+                  color={!aiUsePantryOnly ? colors.onPrimary : colors.muted}
+                />
+                <Text
+                  numberOfLines={1}
+                  className={`text-xs font-bold ${
+                    !aiUsePantryOnly ? "text-on-primary" : "text-ink"
+                  }`}
+                >
+                  {translate(locale, "home", "ai.scopeOpen")}
+                </Text>
+              </AnimatedPressable>
             </View>
 
             {/* Optional Custom Request Input */}

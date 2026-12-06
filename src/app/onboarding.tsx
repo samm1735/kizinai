@@ -13,7 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AnimatedPressable } from "../components/AnimatedPressable";
 import { FadeInView } from "../components/FadeInView";
 import { AppButton, AppCard } from "../components/ui";
-import { SupportedLocale } from "../config/app.config";
+import { APP_CONFIG, SupportedLocale } from "../config/app.config";
 import { ActivityLevel } from "../core/interfaces/types";
 import { DEMO_SEED } from "../data";
 import { translate } from "../i18n";
@@ -48,7 +48,7 @@ export default function OnboardingScreen() {
   const loadDemoData = useKitchenStore((s) => s.loadDemoData);
   const colors = useThemeColors();
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [nameError, setNameError] = useState(false);
@@ -82,6 +82,17 @@ export default function OnboardingScreen() {
     { key: "lose", icon: "trending-down-outline" },
     { key: "gain", icon: "trending-up-outline" },
   ];
+
+  const introHighlights: Array<{
+    key: string;
+    icon: keyof typeof Ionicons.glyphMap;
+  }> = [
+    { key: "local", icon: "wallet-outline" },
+    { key: "planner", icon: "calendar-outline" },
+    { key: "offlineAi", icon: "sparkles-outline" },
+  ];
+
+  const primarySavedAccount = localAccounts[0];
 
   const handleStep1Next = () => {
     if (!fullName.trim()) {
@@ -178,46 +189,203 @@ export default function OnboardingScreen() {
         className="flex-1"
       >
         <ScrollView
-          contentContainerClassName="p-5 gap-5 pb-10"
+          contentContainerClassName="p-5 gap-5 pb-10 flex-grow"
           keyboardShouldPersistTaps="handled"
         >
-          {/* Top Brand + 3-Segment Progress Bar */}
-          <FadeInView delay={0}>
-            <View className="gap-3">
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center gap-2.5">
-                  <View className="w-10 h-10 rounded-xl bg-primary items-center justify-center">
+          {/* STEP 0: Calm Welcome Intro Presentation */}
+          {step === 0 && (
+            <FadeInView key="step-0" delay={0}>
+              <View className="gap-6">
+                {/* Clean Top Bar with Compact Language Switcher */}
+                <View className="flex-row items-center justify-end">
+                  <View className="flex-row bg-surface p-1 rounded-full border border-border">
+                    {(["ht", "fr"] as SupportedLocale[]).map((code) => {
+                      const active = locale === code;
+                      return (
+                        <AnimatedPressable
+                          key={code}
+                          onPress={() => setLocale(code)}
+                          className={`px-3.5 py-1.5 rounded-full ${
+                            active ? "bg-primary" : "bg-transparent"
+                          }`}
+                        >
+                          <Text
+                            className={`text-xs font-bold ${
+                              active ? "text-on-primary" : "text-muted"
+                            }`}
+                          >
+                            {code === "ht"
+                              ? translate(locale, "onboarding", "intro.langHt")
+                              : translate(locale, "onboarding", "intro.langFr")}
+                          </Text>
+                        </AnimatedPressable>
+                      );
+                    })}
+                  </View>
+                </View>
+
+                {/* Centered Brand Hero */}
+                <View className="items-center gap-2.5 pt-2 px-2">
+                  <View className="w-16 h-16 rounded-2xl bg-primary items-center justify-center">
                     <Ionicons
                       name="restaurant"
-                      size={20}
+                      size={32}
                       color={colors.onPrimary}
                     />
                   </View>
-                  <Text className="text-lg font-extrabold text-primary">
-                    {translate(locale, "onboarding", "welcome")}
+
+                  <Text className="text-2xl font-extrabold text-ink text-center mt-1">
+                    {APP_CONFIG.appName}
+                  </Text>
+
+                  <Text
+                    className="text-2xl text-primary text-center"
+                    style={{
+                      fontFamily: Platform.select({
+                        ios: "Noteworthy-Bold",
+                        android: "cursive",
+                        default: "serif",
+                      }),
+                      fontStyle: "italic",
+                    }}
+                  >
+                    {APP_CONFIG.splashMotto}
+                  </Text>
+
+                  <Text className="text-sm text-muted text-center leading-5 max-w-[310px] mt-1">
+                    {translate(locale, "onboarding", "intro.subtitle")}
                   </Text>
                 </View>
-                <Text className="text-xs font-bold text-muted">
-                  {translate(locale, "onboarding", "stepOf", {
-                    current: step,
-                    total: 3,
-                  })}
-                </Text>
-              </View>
 
-              {/* 3-Segment Progress Bar */}
-              <View className="flex-row gap-2">
-                {[1, 2, 3].map((segment) => (
-                  <View
-                    key={segment}
-                    className={`flex-1 h-1.5 rounded-full ${
-                      segment <= step ? "bg-primary" : "bg-border"
-                    }`}
+                {/* 3 Clean Scannable Value Cards */}
+                <View className="gap-3">
+                  {introHighlights.map((item) => (
+                    <AppCard
+                      key={item.key}
+                      className="flex-row items-center gap-3.5 p-3.5"
+                    >
+                      <View className="w-10 h-10 rounded-xl bg-primary-soft items-center justify-center shrink-0">
+                        <Ionicons
+                          name={item.icon}
+                          size={20}
+                          color={colors.primary}
+                        />
+                      </View>
+                      <View className="flex-1 gap-0.5">
+                        <Text className="text-sm font-extrabold text-ink">
+                          {translate(
+                            locale,
+                            "onboarding",
+                            `intro.cards.${item.key}.title`,
+                          )}
+                        </Text>
+                        <Text className="text-xs text-muted leading-4">
+                          {translate(
+                            locale,
+                            "onboarding",
+                            `intro.cards.${item.key}.body`,
+                          )}
+                        </Text>
+                      </View>
+                    </AppCard>
+                  ))}
+                </View>
+
+                {/* Primary CTA + Optional 1-tap Saved Account Shortcut */}
+                <View className="gap-3 pt-1">
+                  <AppButton
+                    label={translate(locale, "onboarding", "intro.startCta")}
+                    onPress={() => setStep(1)}
+                    icon="arrow-forward"
+                    iconPosition="right"
+                    variant="primary"
+                    size="lg"
+                    fullWidth
                   />
-                ))}
+
+                  {primarySavedAccount && (
+                    <AnimatedPressable
+                      onPress={() =>
+                        handleSignInExisting(primarySavedAccount.id)
+                      }
+                      disabled={submitting}
+                      className="py-2 px-3 items-center justify-center flex-row gap-1.5"
+                    >
+                      <Text className="text-xs font-bold text-primary">
+                        {translate(locale, "onboarding", "continueAs", {
+                          name: primarySavedAccount.fullName,
+                        })}
+                      </Text>
+                      <Ionicons
+                        name="arrow-forward"
+                        size={13}
+                        color={colors.primary}
+                      />
+                    </AnimatedPressable>
+                  )}
+                </View>
               </View>
-            </View>
-          </FadeInView>
+            </FadeInView>
+          )}
+
+          {/* Top Brand + 3-Segment Progress Bar (Steps 1–3) */}
+          {step >= 1 && (
+            <FadeInView delay={0}>
+              <View className="gap-3">
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center gap-2.5">
+                    {step === 1 && (
+                      <AnimatedPressable
+                        onPress={() => setStep(0)}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={translate(
+                          locale,
+                          "common",
+                          "actions.back",
+                        )}
+                        className="w-8 h-8 rounded-lg bg-surface border border-border items-center justify-center"
+                      >
+                        <Ionicons
+                          name="chevron-back"
+                          size={18}
+                          color={colors.ink}
+                        />
+                      </AnimatedPressable>
+                    )}
+                    <View className="w-10 h-10 rounded-xl bg-primary items-center justify-center">
+                      <Ionicons
+                        name="restaurant"
+                        size={20}
+                        color={colors.onPrimary}
+                      />
+                    </View>
+                    <Text className="text-lg font-extrabold text-primary">
+                      {translate(locale, "onboarding", "welcome")}
+                    </Text>
+                  </View>
+                  <Text className="text-xs font-bold text-muted">
+                    {translate(locale, "onboarding", "stepOf", {
+                      current: step,
+                      total: 3,
+                    })}
+                  </Text>
+                </View>
+
+                {/* 3-Segment Progress Bar */}
+                <View className="flex-row gap-2">
+                  {[1, 2, 3].map((segment) => (
+                    <View
+                      key={segment}
+                      className={`flex-1 h-1.5 rounded-full ${
+                        segment <= step ? "bg-primary" : "bg-border"
+                      }`}
+                    />
+                  ))}
+                </View>
+              </View>
+            </FadeInView>
+          )}
 
           {/* STEP 1: Language & Who's Cooking */}
           {step === 1 && (

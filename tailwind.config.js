@@ -22,9 +22,9 @@ module.exports = {
         warning: "rgb(var(--color-warning) / <alpha-value>)",
         danger: "rgb(var(--color-danger) / <alpha-value>)",
         brand: {
-          primary: "#1B4332",
+          primary: "#25299C",
           accent: "#D97706",
-          surface: "#F3F7F4",
+          surface: "#F4F5FA",
         },
       },
     },

@@ -135,6 +135,7 @@ function buildGeminiPrompt(params: ProposeCustomMealParams): string {
     householdSize,
     equipment,
     conversationHistory,
+    usePantryOnly = true,
   } = params;
 
   const pantrySummary =
@@ -153,9 +154,17 @@ function buildGeminiPrompt(params: ProposeCustomMealParams): string {
   const userRequest =
     prompt.trim().length > 0
       ? prompt.trim()
-      : locale === "fr"
-        ? "Propose un bon repas haïtien équilibré avec ce que j'ai."
-        : "Pwopoze yon bon plat ayisyen ekilibre ak sa m genyen.";
+      : usePantryOnly
+        ? locale === "fr"
+          ? "Propose un bon repas haïtien équilibré avec ce que j'ai."
+          : "Pwopoze yon bon plat ayisyen ekilibre ak sa m genyen."
+        : locale === "fr"
+          ? "Propose une excellente recette haïtienne équilibrée et savoureuse en mode libre."
+          : "Pwopoze yon bon resèt ayisyen ekilibre e gou an mòd lib.";
+
+  const pantryRuleLine = usePantryOnly
+    ? `- Pantry on hand (prioritize these ingredients): ${pantrySummary}`
+    : `- Pantry scope (OPEN / PANTRY-FREE MODE): Do NOT restrict the recipe to the user's pantry—propose the best authentic/creative recipe matching their request even if they own none of the ingredients yet (still strictly respect allergies, budget, household size, and Haitian context). (User's current pantry for reference only: ${pantrySummary})`;
 
   const conversationBlock =
     recentTurns.length > 0
@@ -191,7 +200,7 @@ function buildGeminiPrompt(params: ProposeCustomMealParams): string {
     `- Name: ${userName || "Guest"}`,
     `- Active language: ${locale}`,
     `- Latest request: "${userRequest}"`,
-    `- Pantry on hand: ${pantrySummary}`,
+    pantryRuleLine,
     `- Household servings: ${householdSize}`,
     `- Daily budget: ${profile.dailyBudgetHTG} ${APP_CONFIG.currency.code}`,
     `- Weight goal: ${profile.weightGoal}`,

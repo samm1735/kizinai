@@ -1,4 +1,24 @@
 {
+  "intro": {
+    "langHt": "Kreyòl",
+    "langFr": "Français",
+    "subtitle": "Votre assistant culinaire haïtien pour planifier vos repas, maîtriser votre budget et mieux cuisiner chaque jour.",
+    "cards": {
+      "local": {
+        "title": "Cuisinez local et malin",
+        "body": "Adaptez vos plats aux ingrédients locaux et à votre budget en HTG."
+      },
+      "planner": {
+        "title": "Planning 3–7 jours + Courses",
+        "body": "Planifiez vos repas avec une liste de courses automatique et des échanges locaux."
+      },
+      "offlineAi": {
+        "title": "Hors ligne + Chef IA",
+        "body": "Disponible hors ligne à tout moment, avec le Chef IA prêt dès que vous êtes en ligne."
+      }
+    },
+    "startCta": "Commencer"
+  },
   "welcome": "Bienvenue sur {{appName}}",
   "stepOf": "Étape {{current}} sur {{total}}",
   "chooseLanguage": "Choisissez votre langue",

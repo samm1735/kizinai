@@ -1,4 +1,24 @@
 {
+  "intro": {
+    "langHt": "Kreyòl",
+    "langFr": "Français",
+    "subtitle": "Asistan kizin ayisyen ou pou planifye repa, jere bidjè mache w ak dekouvri bon plat chak jou.",
+    "cards": {
+      "local": {
+        "title": "Kwit ak engredyan lokal yo",
+        "body": "Adapte repa ou yo ak engredyan ayisyen ak bidjè mache w an HTG."
+      },
+      "planner": {
+        "title": "Plan 3–7 jou + Lis kous",
+        "body": "Planifye repa semèn ou ak yon lis kous otomatik ki gen altènativ lokal."
+      },
+      "offlineAi": {
+        "title": "San entènèt + Chèf IA",
+        "body": "Fonksyone san entènèt nenpòt ki lè, ak Chèf IA ki pare lè w konekte."
+      }
+    },
+    "startCta": "Kòmanse"
+  },
   "welcome": "Byenvini sou {{appName}}",
   "stepOf": "Etap {{current}} sou {{total}}",
   "chooseLanguage": "Chwazi lang ou prefere",

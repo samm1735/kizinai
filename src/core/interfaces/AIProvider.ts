@@ -38,6 +38,7 @@ export interface ProposeCustomMealParams {
   householdSize: number;
   equipment?: KitchenEquipment[];
   conversationHistory?: AIConversationTurn[];
+  usePantryOnly?: boolean;
 }
 
 export interface AIProvider {

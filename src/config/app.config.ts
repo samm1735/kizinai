@@ -2,7 +2,7 @@ export type SupportedLocale = "ht" | "fr";
 export type ThemeMode = "light" | "dark";
 export type StorageProviderType = "sqlite" | "supabase";
 export type AuthProviderType = "sqlite" | "guest" | "supabase";
-export type AIProviderType = "gemini" | "proxy" | "offline";
+export type AIProviderType = "hybrid" | "gemini" | "proxy" | "offline";
 export type MediaProviderType = "local" | "supabase" | "r2";
 
 export const APP_CONFIG = {
@@ -19,7 +19,7 @@ export const APP_CONFIG = {
   providers: {
     storage: "sqlite" as StorageProviderType,
     auth: "sqlite" as AuthProviderType,
-    ai: "gemini" as AIProviderType,
+    ai: "hybrid" as AIProviderType,
     aiModel: "gemini-3.5-flash-lite",
     aiProxyUrl: process.env.EXPO_PUBLIC_AI_PROXY_URL ?? "",
     aiTimeoutMs: 12000,

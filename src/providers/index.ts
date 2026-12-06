@@ -5,6 +5,7 @@ import { DataRepository } from "../core/interfaces/DataRepository";
 import { GeminiAIProvider } from "./cloudAI/GeminiAIProvider";
 import { ProxyAIProvider } from "./cloudAI/ProxyAIProvider";
 import { GuestAuthProvider } from "./guestAuth/GuestAuthProvider";
+import { HybridAIProvider } from "./hybridAI/HybridAIProvider";
 import { OfflineAIProvider } from "./offlineAI/OfflineAIProvider";
 import { SQLiteRepository } from "./sqlite/SQLiteRepository";
 import { SQLiteAuthProvider } from "./sqliteAuth/SQLiteAuthProvider";
@@ -33,6 +34,9 @@ export function getAuthProvider(): AuthProvider {
 export function getAIProvider(): AIProvider {
   if (!aiInstance) {
     switch (APP_CONFIG.providers.ai) {
+      case "hybrid":
+        aiInstance = new HybridAIProvider();
+        break;
       case "gemini":
         aiInstance = new GeminiAIProvider();
         break;

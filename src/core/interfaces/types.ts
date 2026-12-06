@@ -23,6 +23,18 @@ export interface BilingualList {
   fr: string[];
 }
 
+export interface RecipeStepDetail {
+  title: string;
+  substeps?: string[];
+}
+
+export type RecipeStep = string | RecipeStepDetail;
+
+export interface BilingualSteps {
+  ht: RecipeStep[];
+  fr: RecipeStep[];
+}
+
 export interface Ingredient {
   id: string;
   name: BilingualText;
@@ -61,10 +73,7 @@ export interface Recipe {
   lowSodium: boolean;
   lowSugar: boolean;
   ingredients: RecipeIngredient[];
-  steps: {
-    ht: string[];
-    fr: string[];
-  };
+  steps: BilingualSteps;
 }
 
 export interface PantryItem {
@@ -79,6 +88,22 @@ export interface LocalPriceOverride {
   ingredientId: string;
   priceHTG: number;
   updatedAt: string;
+}
+
+export type IngredientBuyMode = "unit" | "pack";
+
+export type FlexibleStapleBuyUnit =
+  | "as_needed"
+  | "pack"
+  | "pound"
+  | "bottle";
+
+export interface IngredientPackaging {
+  ingredientId: string;
+  buyMode: IngredientBuyMode;
+  packSize: number;
+  packPriceHTG?: number;
+  openUnit?: FlexibleStapleBuyUnit;
 }
 
 export interface CustomIngredient {
@@ -179,7 +204,7 @@ export interface AICustomMealProposal {
   estimatedCostHTG: number;
   servings: number;
   ingredients: BilingualList;
-  steps: BilingualList;
+  steps: BilingualSteps;
   providerName: string;
 }
 

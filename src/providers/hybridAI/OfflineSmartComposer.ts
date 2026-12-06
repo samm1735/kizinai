@@ -5,12 +5,13 @@ import {
   isExpiringSoon,
   isRecipeSafeForProfile,
 } from "../../core/engine/recommender";
-import { formatQuantity } from "../../core/engine/units";
+import { formatDisplayQuantity } from "../../core/engine/units";
 import { ProposeCustomMealParams } from "../../core/interfaces/AIProvider";
 import {
   AICustomMealProposal,
   KitchenEquipment,
   Recipe,
+  RecipeStep,
 } from "../../core/interfaces/types";
 import { INGREDIENT_BY_ID, RECIPES, SUBSTITUTIONS } from "../../data";
 import { formatUnit } from "../../i18n";
@@ -121,13 +122,18 @@ function findBestSafeSubstitute(
   return { ingredientId: safeOptions[0].ingredientId, inPantry: false };
 }
 
+function stepToPlainText(step: RecipeStep): string {
+  if (typeof step === "string") return step;
+  return [step.title, ...(step.substeps ?? [])].join(" ");
+}
+
 function matchesEquipment(
   recipe: Recipe,
   equipment?: KitchenEquipment[],
 ): boolean {
   if (!equipment || equipment.length === 0) return true;
   const stepsNorm = normalizeText(
-    `${recipe.steps.ht.join(" ")} ${recipe.steps.fr.join(" ")}`,
+    `${recipe.steps.ht.map(stepToPlainText).join(" ")} ${recipe.steps.fr.map(stepToPlainText).join(" ")}`,
   );
   if (
     !equipment.includes("blender") &&
@@ -151,6 +157,17 @@ function sanitizeCreole(text: string): string {
     .replace(/\bbannann\s+plantain\b/gi, "Bannann")
     .replace(/\bòflayn\b/gi, "san entènèt")
     .trim();
+}
+
+function sanitizeStepCreole(step: RecipeStep): RecipeStep {
+  if (typeof step === "string") {
+    return sanitizeCreole(step);
+  }
+  const title = sanitizeCreole(step.title);
+  const substeps = step.substeps
+    ?.map(sanitizeCreole)
+    .filter((sub) => sub.length > 0);
+  return substeps && substeps.length > 0 ? { title, substeps } : { title };
 }
 
 export class OfflineSmartComposer {
@@ -384,8 +401,8 @@ export class OfflineSmartComposer {
       const nameHt = sanitizeCreole(ing?.name.ht ?? item.ingredientId);
       const nameFr = ing?.name.fr ?? item.ingredientId;
 
-      let lineHt = `${formatQuantity(scaledQty, "ht")} ${formatUnit(item.unit, "ht")} ${nameHt}`;
-      let lineFr = `${formatQuantity(scaledQty, "fr")} ${formatUnit(item.unit, "fr")} ${nameFr}`;
+      let lineHt = `${formatDisplayQuantity(scaledQty, item.unit, item.ingredientId, "recipe", "ht")} ${formatUnit(item.unit, "ht")} ${nameHt}`;
+      let lineFr = `${formatDisplayQuantity(scaledQty, item.unit, item.ingredientId, "recipe", "fr")} ${formatUnit(item.unit, "fr")} ${nameFr}`;
 
       if (usePantryOnly && !pantryIds.has(item.ingredientId)) {
         const sub = findBestSafeSubstitute(
@@ -452,7 +469,7 @@ export class OfflineSmartComposer {
         fr: ingredientsFr,
       },
       steps: {
-        ht: recipe.steps.ht.map(sanitizeCreole),
+        ht: recipe.steps.ht.map(sanitizeStepCreole),
         fr: recipe.steps.fr,
       },
       providerName: OFFLINE_SMART_COMPOSER_NAME,

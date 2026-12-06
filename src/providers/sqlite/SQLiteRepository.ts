@@ -8,6 +8,7 @@ import {
   areMarmiteUnits,
   convertMarmiteQuantity,
   DEFAULT_DOUM_IN_TI_MAMIT,
+  isWholeProduceItem,
 } from "../../core/engine/units";
 import {
   AddCookingHistoryInput,
@@ -17,15 +18,20 @@ import {
 import {
   AICustomMealProposal,
   BilingualList,
+  BilingualSteps,
   BilingualText,
   CookingHistoryEntry,
   CustomIngredient,
+  FlexibleStapleBuyUnit,
   Ingredient,
+  IngredientBuyMode,
   IngredientMediaOverride,
+  IngredientPackaging,
   LocalPriceOverride,
   MealPlanEntry,
   MealType,
   PantryItem,
+  RecipeStep,
   SavedAIRecipe,
   ShoppingListItem,
 } from "../../core/interfaces/types";
@@ -118,6 +124,70 @@ function parseBilingualListColumn(raw: string): BilingualList {
   return { ht: [], fr: [] };
 }
 
+function normalizeRecipeStepArray(value: unknown): RecipeStep[] {
+  if (!Array.isArray(value)) return [];
+  const result: RecipeStep[] = [];
+  for (const item of value) {
+    if (typeof item === "string") {
+      const trimmed = item.trim();
+      if (trimmed.length > 0) result.push(trimmed);
+      continue;
+    }
+    if (item && typeof item === "object") {
+      const obj = item as Record<string, unknown>;
+      const title =
+        typeof obj.title === "string"
+          ? obj.title.trim()
+          : typeof obj.text === "string"
+            ? obj.text.trim()
+            : typeof obj.step === "string"
+              ? obj.step.trim()
+              : "";
+      const substeps = Array.isArray(obj.substeps)
+        ? obj.substeps
+            .filter((s): s is string => typeof s === "string")
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0)
+        : [];
+      if (title.length > 0) {
+        result.push(substeps.length > 0 ? { title, substeps } : { title });
+      }
+    }
+  }
+  return result;
+}
+
+function normalizeBilingualSteps(steps: BilingualSteps): BilingualSteps {
+  const ht = normalizeRecipeStepArray(steps?.ht);
+  const fr = normalizeRecipeStepArray(steps?.fr);
+  return {
+    ht: ht.length > 0 ? ht : fr,
+    fr: fr.length > 0 ? fr : ht,
+  };
+}
+
+function parseBilingualStepsColumn(raw: string): BilingualSteps {
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      const list = normalizeRecipeStepArray(parsed);
+      return { ht: list, fr: list };
+    }
+    if (parsed && typeof parsed === "object") {
+      const obj = parsed as Record<string, unknown>;
+      const ht = normalizeRecipeStepArray(obj.ht);
+      const fr = normalizeRecipeStepArray(obj.fr);
+      return {
+        ht: ht.length > 0 ? ht : fr,
+        fr: fr.length > 0 ? fr : ht,
+      };
+    }
+  } catch {
+    // Fallback empty
+  }
+  return { ht: [], fr: [] };
+}
+
 function mapSavedAIRecipeRow(row: SavedAIRecipeRow): SavedAIRecipe {
   return {
     id: row.id,
@@ -130,7 +200,7 @@ function mapSavedAIRecipeRow(row: SavedAIRecipeRow): SavedAIRecipe {
     estimatedCostHTG: row.estimated_cost_htg,
     servings: row.servings,
     ingredients: parseBilingualListColumn(row.ingredients_json),
-    steps: parseBilingualListColumn(row.steps_json),
+    steps: parseBilingualStepsColumn(row.steps_json),
     providerName: "ai-saved",
     createdAt: row.created_at,
     syncedAt: row.synced_at,
@@ -237,6 +307,63 @@ export class SQLiteRepository implements DataRepository {
          price_htg = excluded.price_htg,
          updated_at = excluded.updated_at`,
       [ingredientId, priceHTG, new Date().toISOString()],
+    );
+  }
+
+  async getIngredientPackaging(): Promise<IngredientPackaging[]> {
+    const db = await this.getDb();
+    const rows = await db.getAllAsync<{
+      ingredient_id: string;
+      buy_mode: string;
+      pack_size: number;
+      pack_price_htg: number | null;
+      open_unit: string | null;
+    }>("SELECT * FROM ingredient_packaging");
+
+    return rows.map((r) => ({
+      ingredientId: r.ingredient_id,
+      buyMode: (r.buy_mode === "pack" ? "pack" : "unit") as IngredientBuyMode,
+      packSize: Math.max(1, Math.round(r.pack_size || 1)),
+      packPriceHTG:
+        typeof r.pack_price_htg === "number" &&
+        Number.isFinite(r.pack_price_htg)
+          ? r.pack_price_htg
+          : undefined,
+      openUnit:
+        r.open_unit === "as_needed" ||
+        r.open_unit === "pack" ||
+        r.open_unit === "pound" ||
+        r.open_unit === "bottle"
+          ? (r.open_unit as FlexibleStapleBuyUnit)
+          : undefined,
+    }));
+  }
+
+  async setIngredientPackaging(packaging: IngredientPackaging): Promise<void> {
+    const db = await this.getDb();
+    const now = new Date().toISOString();
+    const buyMode: IngredientBuyMode =
+      packaging.buyMode === "pack" ? "pack" : "unit";
+    const packSize = Math.max(1, Math.round(packaging.packSize || 1));
+    const packPriceHTG =
+      typeof packaging.packPriceHTG === "number" &&
+      Number.isFinite(packaging.packPriceHTG) &&
+      packaging.packPriceHTG >= 0
+        ? Math.round(packaging.packPriceHTG)
+        : null;
+    const openUnit = packaging.openUnit ?? null;
+
+    await db.runAsync(
+      `INSERT INTO ingredient_packaging (
+         ingredient_id, buy_mode, pack_size, pack_price_htg, open_unit, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(ingredient_id) DO UPDATE SET
+         buy_mode = excluded.buy_mode,
+         pack_size = excluded.pack_size,
+         pack_price_htg = excluded.pack_price_htg,
+         open_unit = excluded.open_unit,
+         updated_at = excluded.updated_at`,
+      [packaging.ingredientId, buyMode, packSize, packPriceHTG, openUnit, now],
     );
   }
 
@@ -377,7 +504,7 @@ export class SQLiteRepository implements DataRepository {
       summary: normalizeBilingualText(proposal.summary),
       whyItFits: normalizeBilingualText(proposal.whyItFits),
       ingredients: normalizeBilingualList(proposal.ingredients),
-      steps: normalizeBilingualList(proposal.steps),
+      steps: normalizeBilingualSteps(proposal.steps),
       id,
       contentHash,
       locale,
@@ -582,6 +709,21 @@ export class SQLiteRepository implements DataRepository {
     const now = new Date().toISOString();
     let movedToPantryCount = 0;
 
+    const packagingRows = await db.getAllAsync<{
+      ingredient_id: string;
+      buy_mode: string;
+      pack_size: number;
+    }>("SELECT ingredient_id, buy_mode, pack_size FROM ingredient_packaging");
+    const packagingById = new Map(
+      packagingRows.map((p) => [
+        p.ingredient_id,
+        {
+          buyMode: p.buy_mode === "pack" ? "pack" : "unit",
+          packSize: Math.max(1, Math.round(p.pack_size || 1)),
+        },
+      ]),
+    );
+
     await db.withTransactionAsync(async () => {
       for (const row of checkedRows) {
         // Items marked as substituted were already replaced from pantry; only add actually bought items
@@ -594,17 +736,26 @@ export class SQLiteRepository implements DataRepository {
             [row.ingredient_id],
           );
 
-          const rawAddedQty = Math.max(0.1, Number(row.needed_quantity || 1));
+          const rawNeededQty = Math.max(0.1, Number(row.needed_quantity || 1));
+          const pkg = packagingById.get(row.ingredient_id);
+          let boughtQty = rawNeededQty;
+          if (pkg && pkg.buyMode === "pack" && pkg.packSize > 1) {
+            const packsBought = Math.max(1, Math.ceil(rawNeededQty / pkg.packSize));
+            boughtQty = packsBought * pkg.packSize;
+          } else if (isWholeProduceItem(row.unit, row.ingredient_id)) {
+            boughtQty = Math.max(1, Math.ceil(rawNeededQty));
+          }
+
           const resolvedUnit = existing?.unit || row.unit || "inite";
           const addedInTargetUnit =
             existing && areMarmiteUnits(row.unit, existing.unit)
               ? convertMarmiteQuantity(
-                  rawAddedQty,
+                  boughtQty,
                   row.unit,
                   existing.unit,
                   doumInTiMamit,
                 )
-              : rawAddedQty;
+              : boughtQty;
           const nextQty = existing
             ? Number((existing.quantity + addedInTargetUnit).toFixed(2))
             : Number(addedInTargetUnit.toFixed(2));

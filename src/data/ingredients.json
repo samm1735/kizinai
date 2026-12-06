@@ -26,7 +26,7 @@
   { "id": "bell_pepper", "name": { "ht": "Piman dous", "fr": "Poivron" }, "synonyms": ["piman", "piman dous", "poivron", "poivrons"], "category": "vegetable", "defaultUnit": "inite", "defaultPriceHTG": 35, "allergens": [] },
   { "id": "oil", "name": { "ht": "Lwil", "fr": "Huile" }, "synonyms": ["lwil", "huile", "oil"], "category": "oil", "defaultUnit": "kuyè", "defaultPriceHTG": 20, "allergens": [] },
   { "id": "butter", "name": { "ht": "Bè", "fr": "Beurre" }, "synonyms": ["be", "bè", "beurre", "margarine"], "category": "dairy", "defaultUnit": "kuyè", "defaultPriceHTG": 30, "allergens": ["dairy"] },
-  { "id": "milk", "name": { "ht": "Lèt", "fr": "Lait" }, "synonyms": ["let", "lèt", "lait", "let evapore"], "category": "dairy", "defaultUnit": "ti_mamit", "defaultPriceHTG": 70, "allergens": ["dairy"] },
+  { "id": "milk", "name": { "ht": "Lèt", "fr": "Lait" }, "synonyms": ["let", "lèt", "lait", "let evapore"], "category": "dairy", "defaultUnit": "vè", "defaultPriceHTG": 70, "allergens": ["dairy"] },
   { "id": "sugar", "name": { "ht": "Sik", "fr": "Sucre" }, "synonyms": ["sik", "sucre", "sugar"], "category": "other", "defaultUnit": "kuyè", "defaultPriceHTG": 15, "allergens": [] },
   { "id": "salt", "name": { "ht": "Sèl", "fr": "Sel" }, "synonyms": ["sel", "sèl", "salt"], "category": "spice", "defaultUnit": "pense", "defaultPriceHTG": 5, "allergens": [] },
   { "id": "tomato_paste", "name": { "ht": "Pat tomat", "fr": "Pâte de tomate" }, "synonyms": ["pat tomat", "pate de tomate", "pâte de tomate", "sòs tomat"], "category": "spice", "defaultUnit": "kuyè", "defaultPriceHTG": 25, "allergens": [] },

@@ -7,9 +7,11 @@ import {
 import {
   AICustomMealProposal,
   BilingualList,
+  BilingualSteps,
   BilingualText,
   ParsedQueryIntent,
   Recipe,
+  RecipeStep,
   UserNutritionProfile,
 } from "../../core/interfaces/types";
 import { OfflineAIProvider } from "../offlineAI/OfflineAIProvider";
@@ -41,6 +43,54 @@ function coerceBilingualList(value: unknown): BilingualList {
     const fr = Array.isArray(obj.fr)
       ? obj.fr.filter((x): x is string => typeof x === "string")
       : [];
+    return {
+      ht: ht.length > 0 ? ht : fr,
+      fr: fr.length > 0 ? fr : ht,
+    };
+  }
+  return { ht: [], fr: [] };
+}
+
+function coerceStepArray(value: unknown): RecipeStep[] {
+  if (!Array.isArray(value)) return [];
+  const result: RecipeStep[] = [];
+  for (const item of value) {
+    if (typeof item === "string") {
+      const trimmed = item.trim();
+      if (trimmed) result.push(trimmed);
+      continue;
+    }
+    if (item && typeof item === "object") {
+      const obj = item as Record<string, unknown>;
+      const title =
+        typeof obj.title === "string"
+          ? obj.title.trim()
+          : typeof obj.text === "string"
+            ? obj.text.trim()
+            : "";
+      const substeps = Array.isArray(obj.substeps)
+        ? obj.substeps
+            .filter((s): s is string => typeof s === "string")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [];
+      if (title) {
+        result.push(substeps.length > 0 ? { title, substeps } : { title });
+      }
+    }
+  }
+  return result;
+}
+
+function coerceBilingualSteps(value: unknown): BilingualSteps {
+  if (Array.isArray(value)) {
+    const list = coerceStepArray(value);
+    return { ht: list, fr: list };
+  }
+  if (value && typeof value === "object") {
+    const obj = value as Record<string, unknown>;
+    const ht = coerceStepArray(obj.ht);
+    const fr = coerceStepArray(obj.fr);
     return {
       ht: ht.length > 0 ? ht : fr,
       fr: fr.length > 0 ? fr : ht,
@@ -118,7 +168,7 @@ export class ProxyAIProvider implements AIProvider {
       const payload = (await response.json()) as Record<string, unknown>;
       const title = coerceBilingualText(payload.title);
       const ingredients = coerceBilingualList(payload.ingredients);
-      const steps = coerceBilingualList(payload.steps);
+      const steps = coerceBilingualSteps(payload.steps);
 
       if (
         (!title.ht && !title.fr) ||

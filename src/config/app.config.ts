@@ -23,6 +23,13 @@ export const APP_CONFIG = {
     aiModel: "gemini-3.5-flash-lite",
     aiProxyUrl: process.env.EXPO_PUBLIC_AI_PROXY_URL ?? "",
     aiTimeoutMs: 12000,
+    localLLM: {
+      modelName: "Gemma 3 1B",
+      fileName: "gemma-3-1b-it-Q4_K_M.gguf",
+      downloadUrl:
+        "https://huggingface.co/unsloth/gemma-3-1b-it-GGUF/resolve/main/gemma-3-1b-it-Q4_K_M.gguf",
+      approxSizeMB: 810,
+    },
     media: "local" as MediaProviderType,
     mediaBaseUrl: "",
   },

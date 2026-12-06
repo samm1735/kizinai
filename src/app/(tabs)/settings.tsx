@@ -2,9 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   FlatList,
   Pressable,
   ScrollView,
+  Switch,
   Text,
   TextInput,
   View,
@@ -33,6 +35,12 @@ import {
 } from "../../core/interfaces/types";
 import { DEMO_SEED } from "../../data";
 import { formatUnit, translate } from "../../i18n";
+import {
+  deleteGemmaModel,
+  downloadGemmaModel,
+  GemmaModelStatus,
+  getGemmaModelStatus,
+} from "../../providers/localAI/GemmaLocalProvider";
 import {
   DietaryRestriction,
   useAppStore,
@@ -110,6 +118,8 @@ export default function SettingsScreen() {
   const setDailyBudgetHTG = useAppStore((s) => s.setDailyBudgetHTG);
   const doumInTiMamit = useAppStore((s) => s.doumInTiMamit);
   const setDoumInTiMamit = useAppStore((s) => s.setDoumInTiMamit);
+  const preferOfflineGemma = useAppStore((s) => s.preferOfflineGemma);
+  const setPreferOfflineGemma = useAppStore((s) => s.setPreferOfflineGemma);
   const resetOnboarding = useAppStore((s) => s.resetOnboarding);
 
   const user = useAuthStore((s) => s.user);
@@ -151,6 +161,27 @@ export default function SettingsScreen() {
   const [reopenPricesAfterPhoto, setReopenPricesAfterPhoto] = useState(false);
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [demoLoadedNotice, setDemoLoadedNotice] = useState(false);
+
+  const [gemmaStatus, setGemmaStatus] =
+    useState<GemmaModelStatus>("unsupported");
+  const [gemmaDownloading, setGemmaDownloading] = useState(false);
+  const [gemmaProgress, setGemmaProgress] = useState(0);
+  const [gemmaError, setGemmaError] = useState(false);
+  const [gemmaDeleting, setGemmaDeleting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getGemmaModelStatus()
+      .then((status) => {
+        if (active) setGemmaStatus(status);
+      })
+      .catch(() => {
+        if (active) setGemmaStatus("unsupported");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setBudgetInput(String(dailyBudgetHTG));
@@ -325,6 +356,54 @@ export default function SettingsScreen() {
   const handleReplayOnboarding = () => {
     resetOnboarding();
     router.replace("/onboarding" as never);
+  };
+
+  const handleDownloadGemma = async () => {
+    if (gemmaDownloading || gemmaDeleting) return;
+    setGemmaDownloading(true);
+    setGemmaError(false);
+    setGemmaProgress(0);
+    try {
+      await downloadGemmaModel((pct) => {
+        setGemmaProgress(pct);
+      });
+      const nextStatus = await getGemmaModelStatus();
+      setGemmaStatus(nextStatus);
+    } catch {
+      setGemmaError(true);
+    } finally {
+      setGemmaDownloading(false);
+    }
+  };
+
+  const handleDeleteGemma = () => {
+    if (gemmaDeleting || gemmaDownloading) return;
+    Alert.alert(
+      translate(locale, "settings", "localAI.deleteConfirmTitle"),
+      translate(locale, "settings", "localAI.deleteConfirmBody", {
+        sizeMB: APP_CONFIG.providers.localLLM.approxSizeMB,
+      }),
+      [
+        {
+          text: translate(locale, "common", "actions.cancel"),
+          style: "cancel",
+        },
+        {
+          text: translate(locale, "common", "actions.delete"),
+          style: "destructive",
+          onPress: async () => {
+            setGemmaDeleting(true);
+            try {
+              await deleteGemmaModel();
+              setPreferOfflineGemma(false);
+              setGemmaStatus(await getGemmaModelStatus());
+            } finally {
+              setGemmaDeleting(false);
+            }
+          },
+        },
+      ],
+    );
   };
 
   const handleLogout = async () => {
@@ -759,7 +838,152 @@ export default function SettingsScreen() {
           </AppCard>
         </FadeInView>
 
-        {/* Card 4: Offline Status, Account & Demo Tools */}
+        {/* Card 4: On-Device AI (Gemma 3) */}
+        <FadeInView delay={105}>
+          <AppCard className="gap-3.5">
+            <View className="flex-row items-center justify-between gap-2">
+              <View className="flex-row items-center gap-2.5 flex-1">
+                <View className="w-9 h-9 rounded-full bg-primary-soft items-center justify-center shrink-0">
+                  <Ionicons
+                    name="hardware-chip-outline"
+                    size={18}
+                    color={colors.primary}
+                  />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base font-extrabold text-ink">
+                    {translate(locale, "settings", "localAI.title")}
+                  </Text>
+                  <Text className="text-xs text-muted">
+                    {APP_CONFIG.providers.localLLM.modelName}
+                  </Text>
+                </View>
+              </View>
+
+              {gemmaStatus === "ready" ? (
+                <Badge
+                  label={translate(locale, "settings", "localAI.readyBadge")}
+                  variant="success"
+                />
+              ) : gemmaStatus === "unsupported" ? (
+                <Badge
+                  label={translate(
+                    locale,
+                    "settings",
+                    "localAI.unsupportedBadge",
+                  )}
+                  variant="neutral"
+                />
+              ) : (
+                <Badge
+                  label={`~${APP_CONFIG.providers.localLLM.approxSizeMB} MB`}
+                  variant="neutral"
+                />
+              )}
+            </View>
+
+            {gemmaStatus === "unsupported" && (
+              <Text className="text-xs text-muted leading-5">
+                {translate(locale, "settings", "localAI.unsupportedHint")}
+              </Text>
+            )}
+
+            {gemmaStatus === "not_downloaded" && (
+              <View className="gap-3">
+                <Text className="text-xs text-muted leading-5">
+                  {translate(locale, "settings", "localAI.downloadHint", {
+                    sizeMB: APP_CONFIG.providers.localLLM.approxSizeMB,
+                  })}
+                </Text>
+
+                {gemmaDownloading && (
+                  <View className="gap-1.5">
+                    <View className="flex-row items-center justify-between">
+                      <Text className="text-xs font-bold text-primary">
+                        {translate(locale, "settings", "localAI.downloading", {
+                          pct: gemmaProgress,
+                        })}
+                      </Text>
+                      <Text className="text-xs font-bold text-muted">
+                        {gemmaProgress}%
+                      </Text>
+                    </View>
+                    <View className="h-2 rounded-full bg-surface border border-border overflow-hidden">
+                      <View
+                        style={{ width: `${gemmaProgress}%` }}
+                        className="h-full rounded-full bg-primary"
+                      />
+                    </View>
+                  </View>
+                )}
+
+                {gemmaError && (
+                  <Text className="text-xs font-semibold text-danger">
+                    {translate(locale, "settings", "localAI.downloadError")}
+                  </Text>
+                )}
+
+                <AppButton
+                  label={
+                    gemmaDownloading
+                      ? translate(locale, "settings", "localAI.downloading", {
+                          pct: gemmaProgress,
+                        })
+                      : translate(locale, "settings", "localAI.downloadBtn")
+                  }
+                  onPress={handleDownloadGemma}
+                  loading={gemmaDownloading}
+                  disabled={gemmaDownloading}
+                  icon="cloud-download-outline"
+                  variant="primary"
+                  size="md"
+                  fullWidth
+                />
+              </View>
+            )}
+
+            {gemmaStatus === "ready" && (
+              <View className="gap-3">
+                <View className="flex-row items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-border">
+                  <View className="flex-1 gap-0.5">
+                    <Text className="text-sm font-bold text-ink">
+                      {translate(locale, "settings", "localAI.forceDemoTitle")}
+                    </Text>
+                    <Text className="text-xs text-muted leading-4">
+                      {translate(
+                        locale,
+                        "settings",
+                        "localAI.forceDemoSubtitle",
+                      )}
+                    </Text>
+                  </View>
+                  <Switch
+                    value={preferOfflineGemma}
+                    onValueChange={setPreferOfflineGemma}
+                    trackColor={{
+                      false: colors.border,
+                      true: colors.primary,
+                    }}
+                    thumbColor={colors.onPrimary}
+                  />
+                </View>
+
+                <AppButton
+                  label={translate(locale, "settings", "localAI.deleteBtn")}
+                  onPress={handleDeleteGemma}
+                  loading={gemmaDeleting}
+                  disabled={gemmaDeleting}
+                  icon="trash-outline"
+                  variant="ghost"
+                  size="sm"
+                  className="self-start"
+                />
+              </View>
+            )}
+          </AppCard>
+        </FadeInView>
+
+        {/* Card 5: Offline Status, Account & Demo Tools */}
         <FadeInView delay={120}>
           <AppCard className="gap-3.5">
             <View className="flex-row flex-wrap items-center justify-between gap-2">

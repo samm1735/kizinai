@@ -17,6 +17,15 @@ export const SQLITE_SCHEMA = `
     updated_at TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS ingredient_packaging (
+    ingredient_id TEXT PRIMARY KEY NOT NULL,
+    buy_mode TEXT NOT NULL DEFAULT 'unit',
+    pack_size INTEGER NOT NULL DEFAULT 1,
+    pack_price_htg REAL,
+    open_unit TEXT,
+    updated_at TEXT NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS meal_plan (
     id TEXT PRIMARY KEY NOT NULL,
     day_index INTEGER NOT NULL,
@@ -127,5 +136,21 @@ export async function runSafeSchemaMigrations(
     "user_profiles",
     "equipment_json",
     `ALTER TABLE user_profiles ADD COLUMN equipment_json TEXT NOT NULL DEFAULT '["stove_gas"]';`,
+  );
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS ingredient_packaging (
+      ingredient_id TEXT PRIMARY KEY NOT NULL,
+      buy_mode TEXT NOT NULL DEFAULT 'unit',
+      pack_size INTEGER NOT NULL DEFAULT 1,
+      pack_price_htg REAL,
+      open_unit TEXT,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  await ensureColumn(
+    db,
+    "ingredient_packaging",
+    "open_unit",
+    "ALTER TABLE ingredient_packaging ADD COLUMN open_unit TEXT;",
   );
 }

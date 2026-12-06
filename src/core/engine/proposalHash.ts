@@ -1,4 +1,8 @@
-import { AICustomMealProposal, SavedAIRecipe } from "../interfaces/types";
+import {
+  AICustomMealProposal,
+  RecipeStep,
+  SavedAIRecipe,
+} from "../interfaces/types";
 
 export function normalizeCanonicalText(value: string): string {
   return value
@@ -18,8 +22,19 @@ function normalizeSortedList(items: string[]): string[] {
     .sort();
 }
 
-function normalizeOrderedList(items: string[]): string[] {
-  return items.map(normalizeCanonicalText).filter((line) => line.length > 0);
+function normalizeStep(step: RecipeStep): string {
+  if (typeof step === "string") {
+    return normalizeCanonicalText(step);
+  }
+  const title = normalizeCanonicalText(step.title ?? "");
+  const subs = (step.substeps ?? [])
+    .map(normalizeCanonicalText)
+    .filter((line) => line.length > 0);
+  return [title, ...subs].filter((part) => part.length > 0).join(" | ");
+}
+
+function normalizeOrderedSteps(items: RecipeStep[]): string[] {
+  return items.map(normalizeStep).filter((line) => line.length > 0);
 }
 
 /**
@@ -33,8 +48,8 @@ export function computeProposalHash(proposal: AICustomMealProposal): string {
     th: normalizeCanonicalText(proposal.title.ht),
     if: normalizeSortedList(proposal.ingredients.fr),
     ih: normalizeSortedList(proposal.ingredients.ht),
-    sf: normalizeOrderedList(proposal.steps.fr),
-    sh: normalizeOrderedList(proposal.steps.ht),
+    sf: normalizeOrderedSteps(proposal.steps.fr),
+    sh: normalizeOrderedSteps(proposal.steps.ht),
   });
 }
 
@@ -85,12 +100,12 @@ export function isDuplicateProposal(
   }
 
   const sameStepsFr = arraysEqual(
-    normalizeOrderedList(candidate.steps.fr),
-    normalizeOrderedList(existing.steps.fr),
+    normalizeOrderedSteps(candidate.steps.fr),
+    normalizeOrderedSteps(existing.steps.fr),
   );
   const sameStepsHt = arraysEqual(
-    normalizeOrderedList(candidate.steps.ht),
-    normalizeOrderedList(existing.steps.ht),
+    normalizeOrderedSteps(candidate.steps.ht),
+    normalizeOrderedSteps(existing.steps.ht),
   );
 
   return sameStepsFr || sameStepsHt;

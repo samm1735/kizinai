@@ -31,6 +31,7 @@ interface AppState {
   dailyBudgetHTG: number;
   doumInTiMamit: number;
   favoriteRecipeIds: string[];
+  preferOfflineGemma: boolean;
 
   setLocale: (locale: SupportedLocale) => void;
   toggleLocale: () => void;
@@ -43,6 +44,7 @@ interface AppState {
   setDailyBudgetHTG: (amount: number) => void;
   setDoumInTiMamit: (val: number) => void;
   toggleFavorite: (recipeId: string) => void;
+  setPreferOfflineGemma: (value: boolean) => void;
   t: (
     namespace: Namespace,
     key: string,
@@ -61,6 +63,7 @@ export const useAppStore = create<AppState>()(
       dailyBudgetHTG: APP_CONFIG.defaults.dailyBudgetHTG,
       doumInTiMamit: DEFAULT_DOUM_IN_TI_MAMIT,
       favoriteRecipeIds: [],
+      preferOfflineGemma: false,
 
       setLocale: (locale) => set({ locale }),
       toggleLocale: () =>
@@ -86,6 +89,7 @@ export const useAppStore = create<AppState>()(
             ? state.favoriteRecipeIds.filter((id) => id !== recipeId)
             : [...state.favoriteRecipeIds, recipeId],
         })),
+      setPreferOfflineGemma: (preferOfflineGemma) => set({ preferOfflineGemma }),
       t: (namespace, key, params) =>
         translate(get().locale, namespace, key, params),
     }),
@@ -101,6 +105,7 @@ export const useAppStore = create<AppState>()(
         dailyBudgetHTG: state.dailyBudgetHTG,
         doumInTiMamit: state.doumInTiMamit,
         favoriteRecipeIds: state.favoriteRecipeIds,
+        preferOfflineGemma: state.preferOfflineGemma,
       }),
     },
   ),

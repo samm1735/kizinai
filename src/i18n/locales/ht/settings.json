@@ -68,5 +68,20 @@
     "charcoal": "Chabon",
     "blender": "Blender",
     "oven": "Fou"
+  },
+  "localAI": {
+    "title": "IA sou telefòn (Gemma 3)",
+    "unsupportedBadge": "Disponib nan APK sèlman",
+    "unsupportedHint": "IA sou telefòn lan mande vèsyon APK a. Isit la, Gemini ak motè lokal la travay san pwoblèm.",
+    "readyBadge": "Gemma 3 Pare ✓",
+    "downloadHint": "Telechaje modèl Gemma 3 (~{{sizeMB}} MB) sou Wi-Fi pou kreye resèt ak IA 100% san entènèt.",
+    "downloadBtn": "Telechaje Gemma 3",
+    "downloading": "Ap telechaje... {{pct}}%",
+    "downloadError": "Telechajman an pa mache. Verifye Wi-Fi ak espas sou telefòn nan.",
+    "forceDemoTitle": "Fòse Gemma 3 (Mòd Demo)",
+    "forceDemoSubtitle": "Itilize Gemma 3 dirèkteman sou telefòn nan menm lè Wi-Fi louvri.",
+    "deleteBtn": "Efase modèl la",
+    "deleteConfirmTitle": "Efase modèl Gemma 3 la?",
+    "deleteConfirmBody": "Sa ap libere ~{{sizeMB}} MB sou telefòn ou. Ou ka telechaje l ankò nenpòt lè."
   }
 }

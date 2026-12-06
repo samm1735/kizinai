@@ -1,7 +1,6 @@
 import { APP_CONFIG, SupportedLocale } from "../../config/app.config";
 import {
   AIProvider,
-  AIProviderError,
   ProposeCustomMealParams,
 } from "../../core/interfaces/AIProvider";
 import {
@@ -10,17 +9,14 @@ import {
   Recipe,
   UserNutritionProfile,
 } from "../../core/interfaces/types";
+import { useAppStore } from "../../store/useAppStore";
 import { GeminiAIProvider } from "../cloudAI/GeminiAIProvider";
+import {
+  GemmaLocalProvider,
+  getGemmaModelStatus,
+} from "../localAI/GemmaLocalProvider";
 import { OfflineAIProvider } from "../offlineAI/OfflineAIProvider";
 import { OfflineSmartComposer } from "./OfflineSmartComposer";
-
-const FALLBACK_ERROR_CODES = new Set([
-  "OFFLINE",
-  "TIMEOUT",
-  "RATE_LIMIT",
-  "MISSING_KEY",
-  "FAILED",
-]);
 
 function debugLog(...args: unknown[]) {
   if (APP_CONFIG.features.debugAILogs) {
@@ -32,6 +28,7 @@ export class HybridAIProvider implements AIProvider {
   name = "hybrid-ai";
   private readonly offline = new OfflineAIProvider();
   private readonly gemini = new GeminiAIProvider();
+  private readonly gemma = new GemmaLocalProvider();
   private readonly smartComposer = new OfflineSmartComposer();
 
   async parseUserQuery(
@@ -55,23 +52,47 @@ export class HybridAIProvider implements AIProvider {
   async proposeCustomMeal(
     params: ProposeCustomMealParams,
   ): Promise<AICustomMealProposal> {
+    const preferOfflineGemma = useAppStore.getState().preferOfflineGemma;
+
+    // 1. Investor Demo / Force On-Device Gemma 3 path
+    if (preferOfflineGemma) {
+      const gemmaStatus = await getGemmaModelStatus();
+      if (gemmaStatus === "ready") {
+        try {
+          debugLog("preferOfflineGemma enabled; trying on-device Gemma 3 first.");
+          return await this.gemma.proposeCustomMeal(params);
+        } catch (gemmaError) {
+          debugLog(
+            "Forced Gemma 3 failed; falling back to OfflineSmartComposer.",
+            gemmaError,
+          );
+          return this.smartComposer.proposeCustomMeal(params);
+        }
+      }
+    }
+
+    // 2. Tier 1: Gemini Online
     try {
       return await this.gemini.proposeCustomMeal(params);
-    } catch (error) {
-      if (
-        error instanceof AIProviderError &&
-        FALLBACK_ERROR_CODES.has(error.code)
-      ) {
-        debugLog(
-          `Gemini unavailable (${error.code}); falling back to OfflineSmartComposer.`,
-        );
-        return this.smartComposer.proposeCustomMeal(params);
-      }
-      debugLog(
-        "Unexpected error from Gemini; falling back to OfflineSmartComposer.",
-        error,
-      );
-      return this.smartComposer.proposeCustomMeal(params);
+    } catch (geminiError) {
+      debugLog("Gemini unavailable; checking Tier 2 on-device Gemma 3.", geminiError);
     }
+
+    // 3. Tier 2: On-Device Gemma 3 (when supported & downloaded)
+    try {
+      const gemmaStatus = await getGemmaModelStatus();
+      if (gemmaStatus === "ready") {
+        debugLog("Running Tier 2 on-device Gemma 3.");
+        return await this.gemma.proposeCustomMeal(params);
+      }
+    } catch (gemmaError) {
+      debugLog(
+        "Tier 2 Gemma 3 failed; falling back to Tier 3 OfflineSmartComposer.",
+        gemmaError,
+      );
+    }
+
+    // 4. Tier 3: Guaranteed OfflineSmartComposer fallback (never crashes)
+    return this.smartComposer.proposeCustomMeal(params);
   }
 }

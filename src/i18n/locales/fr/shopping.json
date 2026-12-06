@@ -21,5 +21,28 @@
   "inListBadge": "Dans la liste ({{qty}})",
   "syncToPantryBtn": "Ajouter mes achats au garde-manger",
   "syncSuccess": "{{count}} article(s) ajouté(s) au garde-manger !",
-  "syncSuccessNone": "Les articles cochés ont été retirés de la liste."
+  "syncSuccessNone": "Les articles cochés ont été retirés de la liste.",
+  "packSummaryOne": "1 paquet ({{totalUnits}} unités)",
+  "packSummaryMany": "{{packs}} paquets ({{totalUnits}} unités)",
+  "editModalTitle": "Modifier le prix et le format",
+  "stapleFormatLabel": "Format d'achat au marché",
+  "openUnits": {
+    "asNeeded": "Au besoin",
+    "pack": "Paquet",
+    "pound": "Livre",
+    "bottle": "Bouteille"
+  },
+  "openUnitQuantity": {
+    "pack": "1 paquet",
+    "pound": "1 livre",
+    "bottle": "1 bouteille"
+  },
+  "buyModeLabel": "Mode d'achat",
+  "buyModeUnit": "À l'unité",
+  "buyModePack": "Par paquet",
+  "packSizeLabel": "Combien d'unités par paquet ?",
+  "unitPriceLabel": "Prix par {{unit}} ({{currency}})",
+  "packPriceLabel": "Prix par paquet ({{currency}})",
+  "staplePriceLabel": "Prix estimé ({{currency}})",
+  "estimatedLineTotal": "Total estimé pour cet article"
 }

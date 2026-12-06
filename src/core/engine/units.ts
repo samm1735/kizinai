@@ -123,3 +123,123 @@ export function formatQuantity(qty: number, locale: SupportedLocale): string {
   const text = String(rounded);
   return locale === "fr" ? text.replace(".", ",") : text;
 }
+
+export const FLEXIBLE_STAPLE_IDS = new Set([
+  "salt",
+  "sugar",
+  "oil",
+  "garlic",
+]);
+
+export const WHOLE_PRODUCE_IDS = new Set([
+  "onion",
+  "tomato",
+  "plantain",
+  "fig",
+  "avocado",
+  "lime",
+  "bell_pepper",
+  "eggplant",
+  "chayote",
+  "carrot",
+  "sweet_potato",
+  "eggs",
+  "sausage",
+  "bread",
+]);
+
+export function isFlexibleStaple(ingredientId?: string): boolean {
+  return Boolean(ingredientId && FLEXIBLE_STAPLE_IDS.has(ingredientId));
+}
+
+export function isWholeProduceItem(
+  unit: string,
+  ingredientId?: string,
+): boolean {
+  if (ingredientId && WHOLE_PRODUCE_IDS.has(ingredientId)) {
+    return true;
+  }
+  return normalizeUnitKey(unit) === "inite";
+}
+
+export function isLiquidGlassUnit(unit: string): boolean {
+  const key = normalizeUnitKey(unit);
+  return key === "vè" || key === "ve" || key === "verre";
+}
+
+export function snapToQuarterFraction(qty: number): string {
+  if (!Number.isFinite(qty) || qty <= 0) return "0";
+
+  let whole = Math.floor(qty);
+  const frac = qty - whole;
+  let fracGlyph = "";
+
+  if (frac < 0.01) {
+    fracGlyph = "";
+  } else if (frac <= 0.37) {
+    fracGlyph = "¼";
+  } else if (frac <= 0.62) {
+    fracGlyph = "½";
+  } else if (frac <= 0.87) {
+    fracGlyph = "¾";
+  } else {
+    whole += 1;
+    fracGlyph = "";
+  }
+
+  if (whole === 0 && !fracGlyph) {
+    return "¼";
+  }
+  if (whole > 0 && fracGlyph) {
+    return `${whole} ${fracGlyph}`;
+  }
+  if (whole > 0) {
+    return String(whole);
+  }
+  return fracGlyph;
+}
+
+export function getPracticalShoppingQuantity(
+  qty: number,
+  unit: string,
+  ingredientId?: string,
+): number {
+  if (!Number.isFinite(qty) || qty <= 0) return 1;
+  if (isWholeProduceItem(unit, ingredientId)) {
+    return Math.max(1, Math.ceil(qty));
+  }
+  return Math.max(0.25, Math.ceil(qty * 4) / 4);
+}
+
+/**
+ * Formats an ingredient quantity into clean human-readable Haitian market values:
+ * - Flexible staples in "shopping" context -> "Selon bezwen" / "Au besoin"
+ * - Whole produce & eggs in "shopping" context -> rounded up whole numbers (1, 2, 3...)
+ * - Whole produce, marmite grains, liquid glass units, and recipe/pantry quantities
+ *   -> snapped cleanly to ¼, ½, ¾, or whole numbers (never ugly decimals like 0.17).
+ */
+export function formatDisplayQuantity(
+  qty: number,
+  unit: string,
+  ingredientId?: string,
+  context: "recipe" | "shopping" | "pantry" = "recipe",
+  locale: SupportedLocale = "ht",
+): string {
+  if (context === "shopping" && isFlexibleStaple(ingredientId)) {
+    return locale === "fr" ? "Au besoin" : "Selon bezwen";
+  }
+
+  if (context === "shopping" && isWholeProduceItem(unit, ingredientId)) {
+    return String(Math.max(1, Math.ceil(qty)));
+  }
+
+  if (
+    isWholeProduceItem(unit, ingredientId) ||
+    isMarmiteUnit(unit) ||
+    isLiquidGlassUnit(unit)
+  ) {
+    return snapToQuarterFraction(qty);
+  }
+
+  return snapToQuarterFraction(qty);
+}

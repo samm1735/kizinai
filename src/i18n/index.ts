@@ -1,4 +1,5 @@
 import { APP_CONFIG, SupportedLocale } from "../config/app.config";
+import { normalizeUnitKey } from "../core/engine/units";
 
 import htCommon from "./locales/ht/common.json";
 import htHome from "./locales/ht/home.json";
@@ -80,18 +81,24 @@ export function translate(
 
 const UNIT_LABELS: Record<string, Record<SupportedLocale, string>> = {
   ti_mamit: { ht: "ti mamit", fr: "petite marmite" },
-  tas: { ht: "ti mamit", fr: "petite marmite" },
   doum: { ht: "doum", fr: "« doum »" },
   gwo_mamit: { ht: "gwo mamit", fr: "grande marmite" },
+  "vè": { ht: "vè", fr: "verre" },
+  ve: { ht: "vè", fr: "verre" },
+  verre: { ht: "vè", fr: "verre" },
   "kuyè": { ht: "kuyè", fr: "c. à s." },
   pense: { ht: "pense", fr: "pincée" },
   dan: { ht: "dan", fr: "gousse" },
   inite: { ht: "inite", fr: "unité" },
   "pòsyon": { ht: "pòsyon", fr: "portion" },
-  liv: { ht: "liv", fr: "lb" },
+  liv: { ht: "liv", fr: "livre" },
+  "pakè": { ht: "pakè", fr: "paquet" },
+  pake: { ht: "pakè", fr: "paquet" },
+  "boutèy": { ht: "boutèy", fr: "bouteille" },
+  boutey: { ht: "boutèy", fr: "bouteille" },
 };
 
 export function formatUnit(unit: string, locale: SupportedLocale): string {
-  const normalized = unit.trim().toLowerCase();
+  const normalized = normalizeUnitKey(unit);
   return UNIT_LABELS[normalized]?.[locale] ?? unit;
 }

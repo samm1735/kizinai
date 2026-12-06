@@ -68,5 +68,20 @@
     "charcoal": "Charbon",
     "blender": "Blender",
     "oven": "Four"
+  },
+  "localAI": {
+    "title": "IA locale (Gemma 3)",
+    "unsupportedBadge": "APK autonome requis",
+    "unsupportedHint": "L'IA embarquée nécessite l'application autonome (APK). Ici, Gemini en ligne et le moteur local fonctionnent normalement.",
+    "readyBadge": "Gemma 3 Prêt ✓",
+    "downloadHint": "Téléchargez le modèle Gemma 3 (~{{sizeMB}} Mo) en Wi-Fi pour générer des recettes par IA 100 % hors ligne.",
+    "downloadBtn": "Télécharger Gemma 3",
+    "downloading": "Téléchargement... {{pct}} %",
+    "downloadError": "Le téléchargement a échoué. Vérifiez le Wi-Fi et l'espace disponible.",
+    "forceDemoTitle": "Forcer Gemma 3 (Mode Démo)",
+    "forceDemoSubtitle": "Utilise Gemma 3 localement sur l'appareil, y compris avec le Wi-Fi activé.",
+    "deleteBtn": "Supprimer le modèle",
+    "deleteConfirmTitle": "Supprimer le modèle Gemma 3 ?",
+    "deleteConfirmBody": "Cela libérera ~{{sizeMB}} Mo d'espace. Vous pourrez le retélécharger à tout moment."
   }
 }

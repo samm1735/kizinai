@@ -7,6 +7,7 @@ import {
     SUBSTITUTIONS,
 } from "../../data";
 import {
+    IngredientPackaging,
     MealPlanEntry,
     MealType,
     PantryItem,
@@ -20,6 +21,8 @@ import {
   DEFAULT_DOUM_IN_TI_MAMIT,
   fromBaseMarmite,
   getMarmiteFactor,
+  isFlexibleStaple,
+  isWholeProduceItem,
   normalizeUnitKey,
   toBaseMarmite,
 } from "./units";
@@ -113,16 +116,91 @@ export function generateMealPlan(params: {
   return entries;
 }
 
+export function calculateShoppingItemPricing(params: {
+  ingredientId: string;
+  neededQuantity: number;
+  unit: string;
+  baseUnitPriceHTG: number;
+  defaultUnit: string;
+  packaging?: IngredientPackaging;
+  doumInTiMamit?: number;
+}): {
+  estimatedCostHTG: number;
+  packsNeeded: number;
+  isPackMode: boolean;
+} {
+  const {
+    ingredientId,
+    neededQuantity,
+    unit,
+    baseUnitPriceHTG,
+    defaultUnit,
+    packaging,
+    doumInTiMamit = DEFAULT_DOUM_IN_TI_MAMIT,
+  } = params;
+
+  const isPackMode = Boolean(
+    packaging && packaging.buyMode === "pack" && packaging.packSize > 1,
+  );
+
+  if (isPackMode && packaging) {
+    const packSize = Math.max(2, Math.round(packaging.packSize));
+    const packsNeeded = Math.max(1, Math.ceil(neededQuantity / packSize));
+    const packPrice =
+      typeof packaging.packPriceHTG === "number" &&
+      Number.isFinite(packaging.packPriceHTG) &&
+      packaging.packPriceHTG >= 0
+        ? packaging.packPriceHTG
+        : Math.round(baseUnitPriceHTG * packSize);
+    return {
+      estimatedCostHTG: Math.round(packsNeeded * packPrice),
+      packsNeeded,
+      isPackMode: true,
+    };
+  }
+
+  if (isFlexibleStaple(ingredientId)) {
+    const staplePrice =
+      typeof packaging?.packPriceHTG === "number" &&
+      Number.isFinite(packaging.packPriceHTG) &&
+      packaging.packPriceHTG >= 0
+        ? packaging.packPriceHTG
+        : baseUnitPriceHTG;
+    return {
+      estimatedCostHTG: Math.round(staplePrice),
+      packsNeeded: 0,
+      isPackMode: false,
+    };
+  }
+
+  const priceFactor = areMarmiteUnits(unit, defaultUnit)
+    ? getMarmiteFactor(unit, doumInTiMamit) /
+      getMarmiteFactor(defaultUnit, doumInTiMamit)
+    : 1;
+
+  const billableQty = isWholeProduceItem(unit, ingredientId)
+    ? Math.max(1, Math.ceil(neededQuantity))
+    : neededQuantity;
+
+  return {
+    estimatedCostHTG: Math.round(billableQty * baseUnitPriceHTG * priceFactor),
+    packsNeeded: 0,
+    isPackMode: false,
+  };
+}
+
 export function buildSmartShoppingList(params: {
   mealPlan: MealPlanEntry[];
   pantry: PantryItem[];
   localPriceMap: Record<string, number>;
+  packagingMap?: Record<string, IngredientPackaging>;
   doumInTiMamit?: number;
 }): ShoppingListItem[] {
   const {
     mealPlan,
     pantry,
     localPriceMap,
+    packagingMap,
     doumInTiMamit = DEFAULT_DOUM_IN_TI_MAMIT,
   } = params;
 
@@ -193,15 +271,20 @@ export function buildSmartShoppingList(params: {
     if (missing > 0) {
       const baseUnitPrice = getIngredientPriceHTG(ingredientId, localPriceMap);
       const defaultUnit = INGREDIENT_BY_ID[ingredientId]?.defaultUnit ?? "inite";
-      const priceFactor = areMarmiteUnits(resolvedUnit, defaultUnit)
-        ? getMarmiteFactor(resolvedUnit, doumInTiMamit) /
-          getMarmiteFactor(defaultUnit, doumInTiMamit)
-        : 1;
+      const { estimatedCostHTG } = calculateShoppingItemPricing({
+        ingredientId,
+        neededQuantity: missing,
+        unit: resolvedUnit,
+        baseUnitPriceHTG: baseUnitPrice,
+        defaultUnit,
+        packaging: packagingMap?.[ingredientId],
+        doumInTiMamit,
+      });
       items.push({
         ingredientId,
         neededQuantity: missing,
         unit: resolvedUnit,
-        estimatedCostHTG: Math.round(missing * baseUnitPrice * priceFactor),
+        estimatedCostHTG,
         checked: false,
         substitutedWithId: null,
       });

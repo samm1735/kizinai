@@ -2,12 +2,12 @@ import { create } from "zustand";
 import { SupportedLocale } from "../config/app.config";
 import {
   buildSmartShoppingList,
+  calculateShoppingItemPricing,
   generateMealPlan,
 } from "../core/engine/planner";
 import {
   areMarmiteUnits,
   convertMarmiteQuantity,
-  getMarmiteFactor,
 } from "../core/engine/units";
 import {
   AddCookingHistoryInput,
@@ -19,6 +19,7 @@ import {
   CookingHistoryEntry,
   CustomIngredient,
   Ingredient,
+  IngredientPackaging,
   MealPlanEntry,
   PantryItem,
   SavedAIRecipe,
@@ -91,6 +92,7 @@ interface KitchenState {
   initialized: boolean;
   pantry: PantryItem[];
   localPriceMap: Record<string, number>;
+  ingredientPackaging: Record<string, IngredientPackaging>;
   customIngredients: CustomIngredient[];
   ingredientMediaMap: Record<string, string>;
   savedAIRecipes: SavedAIRecipe[];
@@ -111,6 +113,7 @@ interface KitchenState {
   ) => Promise<void>;
   removePantryItem: (ingredientId: string) => Promise<void>;
   setLocalPrice: (ingredientId: string, priceHTG: number) => Promise<void>;
+  setIngredientPackaging: (packaging: IngredientPackaging) => Promise<void>;
   addCustomIngredient: (
     input: CreateCustomIngredientInput,
   ) => Promise<Ingredient>;
@@ -175,10 +178,48 @@ function makeCustomIngredientId(name: string): string {
   return `custom_${slug || "item"}_${rand}`;
 }
 
+function repriceShoppingItems(params: {
+  items: ShoppingListItem[];
+  localPriceMap: Record<string, number>;
+  ingredientPackaging: Record<string, IngredientPackaging>;
+  customIngredients: CustomIngredient[];
+  doumInTiMamit: number;
+}): ShoppingListItem[] {
+  const {
+    items,
+    localPriceMap,
+    ingredientPackaging,
+    customIngredients,
+    doumInTiMamit,
+  } = params;
+  return items
+    .map((item) => {
+      const ing = getIngredientById(item.ingredientId, customIngredients);
+      const defaultUnit = ing?.defaultUnit ?? item.unit ?? "inite";
+      const baseUnitPriceHTG = getResolvedIngredientPriceHTG(
+        item.ingredientId,
+        localPriceMap,
+        customIngredients,
+      );
+      const { estimatedCostHTG } = calculateShoppingItemPricing({
+        ingredientId: item.ingredientId,
+        neededQuantity: item.neededQuantity,
+        unit: item.unit,
+        baseUnitPriceHTG,
+        defaultUnit,
+        packaging: ingredientPackaging[item.ingredientId],
+        doumInTiMamit,
+      });
+      return { ...item, estimatedCostHTG };
+    })
+    .sort((a, b) => b.estimatedCostHTG - a.estimatedCostHTG);
+}
+
 export const useKitchenStore = create<KitchenState>((set, get) => ({
   initialized: false,
   pantry: [],
   localPriceMap: {},
+  ingredientPackaging: {},
   customIngredients: [],
   ingredientMediaMap: {},
   savedAIRecipes: [],
@@ -192,6 +233,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     const [
       pantry,
       prices,
+      packagingRows,
       customIngredients,
       mediaRows,
       savedAIRecipes,
@@ -201,6 +243,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     ] = await Promise.all([
       repo.getPantry(),
       repo.getLocalPrices(),
+      repo.getIngredientPackaging(),
       repo.getCustomIngredients(),
       repo.getIngredientMedia(),
       repo.getSavedAIRecipes(),
@@ -211,6 +254,9 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
 
     const localPriceMap = Object.fromEntries(
       prices.map((p) => [p.ingredientId, p.priceHTG]),
+    );
+    const ingredientPackaging = Object.fromEntries(
+      packagingRows.map((p) => [p.ingredientId, p]),
     );
 
     const ingredientMediaMap: Record<string, string> = {};
@@ -227,6 +273,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       initialized: true,
       pantry,
       localPriceMap,
+      ingredientPackaging,
       customIngredients,
       ingredientMediaMap,
       savedAIRecipes,
@@ -253,6 +300,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       mealPlan: get().mealPlan,
       pantry,
       localPriceMap: get().localPriceMap,
+      packagingMap: get().ingredientPackaging,
       doumInTiMamit: useAppStore.getState().doumInTiMamit,
     });
     await repo.saveShoppingList(shoppingList);
@@ -281,6 +329,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       mealPlan: get().mealPlan,
       pantry,
       localPriceMap: get().localPriceMap,
+      packagingMap: get().ingredientPackaging,
       doumInTiMamit: useAppStore.getState().doumInTiMamit,
     });
     await repo.saveShoppingList(shoppingList);
@@ -291,14 +340,33 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     const repo = getDataRepository();
     await repo.setLocalPrice(ingredientId, priceHTG);
     const localPriceMap = { ...get().localPriceMap, [ingredientId]: priceHTG };
-    const shoppingList = buildSmartShoppingList({
-      mealPlan: get().mealPlan,
-      pantry: get().pantry,
+    const shoppingList = repriceShoppingItems({
+      items: get().shoppingList,
       localPriceMap,
+      ingredientPackaging: get().ingredientPackaging,
+      customIngredients: get().customIngredients,
       doumInTiMamit: useAppStore.getState().doumInTiMamit,
     });
     await repo.saveShoppingList(shoppingList);
     set({ localPriceMap, shoppingList });
+  },
+
+  setIngredientPackaging: async (packaging) => {
+    const repo = getDataRepository();
+    await repo.setIngredientPackaging(packaging);
+    const ingredientPackaging = {
+      ...get().ingredientPackaging,
+      [packaging.ingredientId]: packaging,
+    };
+    const shoppingList = repriceShoppingItems({
+      items: get().shoppingList,
+      localPriceMap: get().localPriceMap,
+      ingredientPackaging,
+      customIngredients: get().customIngredients,
+      doumInTiMamit: useAppStore.getState().doumInTiMamit,
+    });
+    await repo.saveShoppingList(shoppingList);
+    set({ ingredientPackaging, shoppingList });
   },
 
   addCustomIngredient: async (input) => {
@@ -417,6 +485,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       mealPlan,
       pantry: get().pantry,
       localPriceMap: get().localPriceMap,
+      packagingMap: get().ingredientPackaging,
       doumInTiMamit: useAppStore.getState().doumInTiMamit,
     });
     await repo.saveMealPlan(mealPlan);
@@ -433,6 +502,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       mealPlan,
       pantry: get().pantry,
       localPriceMap: get().localPriceMap,
+      packagingMap: get().ingredientPackaging,
       doumInTiMamit: useAppStore.getState().doumInTiMamit,
     });
     await repo.saveMealPlan(mealPlan);
@@ -477,11 +547,15 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       localPriceMap,
       customIngredients,
     );
-    const priceFactor = areMarmiteUnits(resolvedUnit, defaultUnit)
-      ? getMarmiteFactor(resolvedUnit, doumInTiMamit) /
-        getMarmiteFactor(defaultUnit, doumInTiMamit)
-      : 1;
-    const estimatedCostHTG = Math.round(safeQty * baseUnitPrice * priceFactor);
+    const { estimatedCostHTG } = calculateShoppingItemPricing({
+      ingredientId,
+      neededQuantity: safeQty,
+      unit: resolvedUnit,
+      baseUnitPriceHTG: baseUnitPrice,
+      defaultUnit,
+      packaging: get().ingredientPackaging[ingredientId],
+      doumInTiMamit,
+    });
 
     await repo.addManualShoppingItem(
       ingredientId,
@@ -489,7 +563,15 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       resolvedUnit,
       estimatedCostHTG,
     );
-    const shoppingList = await repo.getShoppingList();
+    const rawList = await repo.getShoppingList();
+    const shoppingList = repriceShoppingItems({
+      items: rawList,
+      localPriceMap,
+      ingredientPackaging: get().ingredientPackaging,
+      customIngredients,
+      doumInTiMamit,
+    });
+    await repo.saveShoppingList(shoppingList);
     set({ shoppingList });
   },
 
@@ -529,6 +611,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       mealPlan,
       pantry,
       localPriceMap: get().localPriceMap,
+      packagingMap: get().ingredientPackaging,
       doumInTiMamit: useAppStore.getState().doumInTiMamit,
     });
     await repo.saveMealPlan(mealPlan);
@@ -573,6 +656,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       mealPlan: get().mealPlan,
       pantry,
       localPriceMap: get().localPriceMap,
+      packagingMap: get().ingredientPackaging,
       doumInTiMamit,
     });
     await repo.saveShoppingList(shoppingList);
@@ -620,9 +704,13 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       }
     }
 
-    const shoppingList = Array.from(existingMap.values()).sort(
-      (a, b) => b.estimatedCostHTG - a.estimatedCostHTG,
-    );
+    const shoppingList = repriceShoppingItems({
+      items: Array.from(existingMap.values()),
+      localPriceMap,
+      ingredientPackaging: get().ingredientPackaging,
+      customIngredients,
+      doumInTiMamit: useAppStore.getState().doumInTiMamit,
+    });
     await repo.saveShoppingList(shoppingList);
     set({ shoppingList });
   },

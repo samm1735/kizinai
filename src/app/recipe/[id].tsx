@@ -25,23 +25,44 @@ import {
   TimerExternalStart,
 } from "../../components/ui";
 import { APP_CONFIG } from "../../config/app.config";
+import { matchIngredientFromText } from "../../core/engine/ingredientMatcher";
 import { getAvailableSubstitutions } from "../../core/engine/planner";
 import { estimateRecipeCostHTG } from "../../core/engine/recommender";
 import {
   areMarmiteUnits,
   convertMarmiteQuantity,
-  formatQuantity,
+  formatDisplayQuantity,
   isItalicUnit,
 } from "../../core/engine/units";
+import { RecipeStep } from "../../core/interfaces/types";
 import { INGREDIENT_BY_ID, RECIPE_BY_ID } from "../../data";
 import { formatUnit, translate } from "../../i18n";
 import { savedAIRecipeToCoverRecipe } from "../../providers/media/mediaResolver";
 import { useAppStore } from "../../store/useAppStore";
 import { useAuthStore } from "../../store/useAuthStore";
-import { useKitchenStore } from "../../store/useKitchenStore";
+import {
+  getAllIngredients,
+  useKitchenStore,
+} from "../../store/useKitchenStore";
 import { useThemeColors } from "../../theme/useThemeColors";
 
 const STEP_DURATION_REGEX = /(\d+)\s*(min|minit|minutes)/i;
+
+function getStepTitle(step: RecipeStep): string {
+  return typeof step === "string" ? step : step.title;
+}
+
+function getStepSubsteps(step: RecipeStep): string[] {
+  return typeof step === "string" ? [] : (step.substeps ?? []);
+}
+
+function extractStepDurationMinutes(step: RecipeStep): number | null {
+  const combined = [getStepTitle(step), ...getStepSubsteps(step)].join(" ");
+  const match = combined.match(STEP_DURATION_REGEX);
+  if (!match) return null;
+  const mins = Number(match[1]);
+  return Number.isFinite(mins) && mins > 0 ? mins : null;
+}
 
 export default function RecipeDetailScreen() {
   const router = useRouter();
@@ -53,6 +74,7 @@ export default function RecipeDetailScreen() {
 
   const pantry = useKitchenStore((s) => s.pantry);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
+  const customIngredients = useKitchenStore((s) => s.customIngredients);
   const savedAIRecipes = useKitchenStore((s) => s.savedAIRecipes);
   const deleteSavedAIRecipe = useKitchenStore((s) => s.deleteSavedAIRecipe);
   const addCookingHistory = useKitchenStore((s) => s.addCookingHistory);
@@ -105,6 +127,11 @@ export default function RecipeDetailScreen() {
   const pantryById = useMemo(
     () => new Map(pantry.map((p) => [p.ingredientId, p])),
     [pantry],
+  );
+
+  const allIngredients = useMemo(
+    () => getAllIngredients(customIngredients),
+    [customIngredients],
   );
 
   if (!builtinRecipe && !savedAIRecipe) {
@@ -213,13 +240,21 @@ export default function RecipeDetailScreen() {
           .map((item) => {
             const ing = INGREDIENT_BY_ID[item.ingredientId];
             const qty = Number((item.quantity * scale).toFixed(2));
-            return `• ${ing ? ing.name[locale] : item.ingredientId} (${qty} ${formatUnit(item.unit, locale)})`;
+            return `• ${ing ? ing.name[locale] : item.ingredientId} (${formatDisplayQuantity(qty, item.unit, item.ingredientId, "recipe", locale)} ${formatUnit(item.unit, locale)})`;
           })
           .join("\n")
       : savedAIIngredients.map((line) => `• ${line}`).join("\n");
 
     const stepsLines = steps
-      .map((stepText, idx) => `${idx + 1}. ${stepText}`)
+      .map((step, idx) => {
+        const title = getStepTitle(step);
+        const substeps = getStepSubsteps(step);
+        if (substeps.length === 0) {
+          return `${idx + 1}. ${title}`;
+        }
+        const subLines = substeps.map((sub) => `   • ${sub}`).join("\n");
+        return `${idx + 1}. ${title}\n${subLines}`;
+      })
       .join("\n");
 
     const message = [
@@ -583,8 +618,20 @@ export default function RecipeDetailScreen() {
                                     "common",
                                     "recipe.partialStock",
                                     {
-                                      have: formatQuantity(inStockQty, locale),
-                                      need: formatQuantity(neededQty, locale),
+                                      have: formatDisplayQuantity(
+                                        inStockQty,
+                                        item.unit,
+                                        item.ingredientId,
+                                        "recipe",
+                                        locale,
+                                      ),
+                                      need: formatDisplayQuantity(
+                                        neededQty,
+                                        item.unit,
+                                        item.ingredientId,
+                                        "recipe",
+                                        locale,
+                                      ),
                                     },
                                   )}
                                   variant="warning"
@@ -594,7 +641,13 @@ export default function RecipeDetailScreen() {
                           </View>
                         </View>
                         <Text className="text-sm font-bold text-muted shrink-0">
-                          {formatQuantity(neededQty, locale)}{" "}
+                          {formatDisplayQuantity(
+                            neededQty,
+                            item.unit,
+                            item.ingredientId,
+                            "recipe",
+                            locale,
+                          )}{" "}
                           <Text
                             className={
                               isItalicUnit(item.unit, locale)
@@ -619,19 +672,29 @@ export default function RecipeDetailScreen() {
                 })
               : savedAIIngredients.map((line, idx) => {
                   const isLast = idx === savedAIIngredients.length - 1;
+                  const matched = matchIngredientFromText(line, allIngredients);
                   return (
                     <View
                       key={idx}
-                      className={`flex-row items-start gap-2.5 ${
+                      className={`flex-row items-center gap-2.5 ${
                         isLast ? "" : "pb-2.5 border-b border-border"
                       }`}
                     >
-                      <Ionicons
-                        name="ellipse"
-                        size={7}
-                        color={colors.primary}
-                        style={{ marginTop: 7 }}
-                      />
+                      {matched ? (
+                        <IngredientThumbnail
+                          ingredient={matched}
+                          ingredientId={matched.id}
+                          size="sm"
+                        />
+                      ) : (
+                        <View className="w-8 h-8 rounded-lg bg-surface border border-border/60 items-center justify-center shrink-0">
+                          <Ionicons
+                            name="restaurant-outline"
+                            size={14}
+                            color={colors.muted}
+                          />
+                        </View>
+                      )}
                       <Text className="flex-1 text-sm font-medium text-ink leading-5">
                         {line}
                       </Text>
@@ -684,12 +747,11 @@ export default function RecipeDetailScreen() {
               />
             </View>
 
-            {steps.map((stepText, idx) => {
+            {steps.map((step, idx) => {
               const done = completedSteps.includes(idx);
-              const durationMatch = stepText.match(STEP_DURATION_REGEX);
-              const stepMinutes = durationMatch
-                ? Number(durationMatch[1])
-                : null;
+              const stepTitle = getStepTitle(step);
+              const substeps = getStepSubsteps(step);
+              const stepMinutes = extractStepDurationMinutes(step);
 
               return (
                 <View
@@ -700,37 +762,38 @@ export default function RecipeDetailScreen() {
                       : "bg-surface border-border"
                   }`}
                 >
-                  <AnimatedPressable
-                    onPress={() => toggleStep(idx)}
-                    className="flex-row items-start gap-3"
-                  >
-                    <View
-                      className={`w-6 h-6 rounded-full items-center justify-center mt-0.5 ${
-                        done ? "bg-primary" : "bg-border"
-                      }`}
+                  {/* Main step row: numbered circle badge, bold title, and optional timer chip */}
+                  <View className="flex-row items-start justify-between gap-2">
+                    <AnimatedPressable
+                      onPress={() => toggleStep(idx)}
+                      className="flex-1 flex-row items-start gap-3"
                     >
-                      <Text
-                        className={`text-xs font-bold ${
-                          done ? "text-on-primary" : "text-ink"
+                      <View
+                        className={`w-6 h-6 rounded-full items-center justify-center mt-0.5 shrink-0 ${
+                          done ? "bg-primary" : "bg-border"
                         }`}
                       >
-                        {idx + 1}
+                        <Text
+                          className={`text-xs font-bold ${
+                            done ? "text-on-primary" : "text-ink"
+                          }`}
+                        >
+                          {idx + 1}
+                        </Text>
+                      </View>
+                      <Text
+                        className={`flex-1 text-sm leading-5 ${
+                          substeps.length > 0 ? "font-bold" : "font-medium"
+                        } ${done ? "line-through text-muted" : "text-ink"}`}
+                      >
+                        {stepTitle}
                       </Text>
-                    </View>
-                    <Text
-                      className={`flex-1 text-sm leading-5 ${
-                        done ? "line-through text-muted" : "text-ink"
-                      }`}
-                    >
-                      {stepText}
-                    </Text>
-                  </AnimatedPressable>
+                    </AnimatedPressable>
 
-                  {stepMinutes !== null && stepMinutes > 0 && (
-                    <View className="pl-9">
+                    {stepMinutes !== null && (
                       <AnimatedPressable
                         onPress={() => handleStartStepTimer(stepMinutes)}
-                        className="self-start flex-row items-center gap-1 px-2.5 py-1 rounded-full bg-card border border-primary/30"
+                        className="shrink-0 flex-row items-center gap-1 px-2.5 py-1 rounded-full bg-card border border-primary/30"
                       >
                         <Ionicons
                           name="timer-outline"
@@ -744,6 +807,31 @@ export default function RecipeDetailScreen() {
                           })}
                         </Text>
                       </AnimatedPressable>
+                    )}
+                  </View>
+
+                  {/* Calm, indented sub-steps */}
+                  {substeps.length > 0 && (
+                    <View className="pl-9 gap-1.5">
+                      {substeps.map((sub, subIdx) => (
+                        <View
+                          key={subIdx}
+                          className="flex-row items-start gap-2"
+                        >
+                          <View
+                            className={`w-1.5 h-1.5 rounded-full mt-2 shrink-0 ${
+                              done ? "bg-muted/50" : "bg-primary/60"
+                            }`}
+                          />
+                          <Text
+                            className={`flex-1 text-xs leading-5 ${
+                              done ? "text-muted" : "text-ink"
+                            }`}
+                          >
+                            {sub}
+                          </Text>
+                        </View>
+                      ))}
                     </View>
                   )}
                 </View>

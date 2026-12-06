@@ -28,7 +28,7 @@ import {
 } from "../../core/engine/recommender";
 import {
   convertMarmiteQuantity,
-  formatQuantity,
+  formatDisplayQuantity,
   isItalicUnit,
   isMarmiteUnit,
   MARMITE_UNIT_OPTIONS,
@@ -559,7 +559,13 @@ export default function PantryScreen() {
                           className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border border-border"
                         >
                           <Text className="text-sm font-semibold text-muted">
-                            {formatQuantity(item.quantity, locale)}{" "}
+                            {formatDisplayQuantity(
+                              item.quantity,
+                              item.unit,
+                              item.ingredientId,
+                              "pantry",
+                              locale,
+                            )}{" "}
                             <Text
                               className={
                                 isItalicUnit(item.unit, locale)
@@ -578,7 +584,13 @@ export default function PantryScreen() {
                         </AnimatedPressable>
                       ) : (
                         <Text className="text-sm font-semibold text-muted">
-                          {formatQuantity(item.quantity, locale)}{" "}
+                          {formatDisplayQuantity(
+                            item.quantity,
+                            item.unit,
+                            item.ingredientId,
+                            "pantry",
+                            locale,
+                          )}{" "}
                           {formatUnit(item.unit, locale)}
                         </Text>
                       )}
@@ -1017,7 +1029,13 @@ export default function PantryScreen() {
                   {formatUnit(unitKey, locale)}
                 </Text>
                 <Text className="text-xs font-extrabold text-muted">
-                  {formatQuantity(previewQty, locale)}{" "}
+                  {formatDisplayQuantity(
+                    previewQty,
+                    unitKey,
+                    editingUnitItem?.ingredientId,
+                    "pantry",
+                    locale,
+                  )}{" "}
                   <Text
                     className={
                       isItalicUnit(unitKey, locale) ? "italic" : undefined

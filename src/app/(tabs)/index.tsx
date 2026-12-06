@@ -17,9 +17,14 @@ import {
   Badge,
   BottomSheetModal,
   EmptyStateCard,
+  IngredientThumbnail,
   RecipeCover,
 } from "../../components/ui";
 import { APP_CONFIG } from "../../config/app.config";
+import {
+  matchIngredientFromText,
+  normalizeIngredientMatchText,
+} from "../../core/engine/ingredientMatcher";
 import {
   computeProposalHash,
   isDuplicateProposal,
@@ -43,11 +48,13 @@ import { DEMO_SEED, RECIPES } from "../../data";
 import { translate } from "../../i18n";
 import { getAIProvider } from "../../providers";
 import { OFFLINE_SMART_COMPOSER_NAME } from "../../providers/hybridAI/OfflineSmartComposer";
+import { GEMMA_LOCAL_PROVIDER_NAME } from "../../providers/localAI/GemmaLocalProvider";
 import { savedAIRecipeToCoverRecipe } from "../../providers/media/mediaResolver";
 import { useAppStore } from "../../store/useAppStore";
 import { useAuthStore } from "../../store/useAuthStore";
 import {
-  getIngredientById,
+  customToIngredient,
+  getAllIngredients,
   useKitchenStore,
 } from "../../store/useKitchenStore";
 import { useThemeColors } from "../../theme/useThemeColors";
@@ -109,6 +116,36 @@ export default function HomeScreen() {
   const isSavingRef = useRef(false);
 
   const trimmedQuery = query.trim();
+
+  const allIngredients = useMemo(
+    () => getAllIngredients(customIngredients),
+    [customIngredients],
+  );
+
+  const matchedCustomQueryIngredient = useMemo(() => {
+    if (!trimmedQuery || customIngredients.length === 0) return undefined;
+    const normQ = normalizeIngredientMatchText(trimmedQuery);
+    if (!normQ) return undefined;
+    const customAsIngredients = customIngredients.map(customToIngredient);
+    const direct = customAsIngredients.find((ing) => {
+      const normName = normalizeIngredientMatchText(ing.name.ht);
+      return (
+        normName.includes(normQ) ||
+        (normName.length >= 3 && normQ.includes(normName))
+      );
+    });
+    return direct ?? matchIngredientFromText(trimmedQuery, customAsIngredients);
+  }, [trimmedQuery, customIngredients]);
+
+  const isMatchedCustomInPantry = useMemo(
+    () =>
+      matchedCustomQueryIngredient
+        ? pantry.some(
+            (item) => item.ingredientId === matchedCustomQueryIngredient.id,
+          )
+        : false,
+    [matchedCustomQueryIngredient, pantry],
+  );
 
   const currentProposalHash = useMemo(
     () => (aiProposal ? computeProposalHash(aiProposal) : null),
@@ -309,11 +346,23 @@ export default function HomeScreen() {
       setAiFollowUpDraft("");
     }
 
-    const pantryNames = pantry.map(
-      (item) =>
-        getIngredientById(item.ingredientId, customIngredients)?.name[locale] ??
-        item.ingredientId,
-    );
+    const allById = new Map(allIngredients.map((ing) => [ing.id, ing]));
+    const customIdSet = new Set(customIngredients.map((c) => c.id));
+    const customPantryNames: string[] = [];
+    const regularPantryNames: string[] = [];
+
+    for (const item of pantry) {
+      const resolved = allById.get(item.ingredientId);
+      const name = resolved ? resolved.name[locale] : item.ingredientId;
+      if (!name) continue;
+      if (customIdSet.has(item.ingredientId)) {
+        if (!customPantryNames.includes(name)) customPantryNames.push(name);
+      } else {
+        if (!regularPantryNames.includes(name)) regularPantryNames.push(name);
+      }
+    }
+
+    const pantryNames = [...customPantryNames, ...regularPantryNames];
 
     try {
       const ai = getAIProvider();
@@ -321,6 +370,8 @@ export default function HomeScreen() {
         prompt: cleanedPrompt,
         locale,
         pantryNames,
+        customPantryNames:
+          customPantryNames.length > 0 ? customPantryNames : undefined,
         profile: { weightGoal, restrictions, dailyBudgetHTG },
         userName: firstName || undefined,
         householdSize: user?.householdSize ?? 1,
@@ -352,10 +403,15 @@ export default function HomeScreen() {
     }
   };
 
-  const openGuidedAISheet = (initialPrompt?: string, autoGenerate = false) => {
+  const openGuidedAISheet = (
+    initialPrompt?: string,
+    autoGenerate = false,
+    options?: { usePantryOnly?: boolean },
+  ) => {
     const resolvedPrompt = initialPrompt ?? trimmedQuery;
+    const initialScope = options?.usePantryOnly ?? true;
     setAiPromptDraft(resolvedPrompt);
-    setAiUsePantryOnly(true);
+    setAiUsePantryOnly(initialScope);
     setAiFollowUpDraft("");
     setAiConversationHistory([]);
     setAiErrorCode(null);
@@ -364,7 +420,7 @@ export default function HomeScreen() {
     setAiModalVisible(true);
 
     if (autoGenerate) {
-      triggerAIGeneration(resolvedPrompt, { usePantryOnly: true });
+      triggerAIGeneration(resolvedPrompt, { usePantryOnly: initialScope });
     }
   };
 
@@ -882,10 +938,56 @@ export default function HomeScreen() {
                       </View>
                     )}
 
+                    {matchedCustomQueryIngredient && (
+                      <View className="flex-row items-center gap-2.5 p-2.5 rounded-xl bg-primary-soft border border-primary/20">
+                        <IngredientThumbnail
+                          ingredient={matchedCustomQueryIngredient}
+                          ingredientId={matchedCustomQueryIngredient.id}
+                          size="sm"
+                        />
+                        <View className="flex-1 gap-0.5">
+                          <Text
+                            numberOfLines={1}
+                            className="text-sm font-bold text-ink"
+                          >
+                            {matchedCustomQueryIngredient.name[locale]}
+                          </Text>
+                          <Text className="text-xs font-semibold text-primary">
+                            {translate(locale, "home", "ai.customPantryFound")}
+                          </Text>
+                        </View>
+                      </View>
+                    )}
+
                     {APP_CONFIG.features.enableOnlineAIBoost && (
                       <AppButton
-                        label={translate(locale, "home", "ai.proposeBtn")}
-                        onPress={() => openGuidedAISheet(trimmedQuery, true)}
+                        label={
+                          results.length === 0 || matchedCustomQueryIngredient
+                            ? translate(
+                                locale,
+                                "home",
+                                "ai.createWithQueryBtn",
+                                {
+                                  query:
+                                    matchedCustomQueryIngredient?.name[
+                                      locale
+                                    ] ?? trimmedQuery,
+                                },
+                              )
+                            : translate(locale, "home", "ai.proposeBtn")
+                        }
+                        onPress={() =>
+                          openGuidedAISheet(
+                            matchedCustomQueryIngredient?.name[locale] ??
+                              trimmedQuery,
+                            true,
+                            {
+                              usePantryOnly: matchedCustomQueryIngredient
+                                ? isMatchedCustomInPantry
+                                : pantry.length > 0,
+                            },
+                          )
+                        }
                         icon="sparkles"
                         variant="primary"
                         size="sm"
@@ -1003,7 +1105,13 @@ export default function HomeScreen() {
             contentContainerClassName="gap-3.5 pb-4"
             showsVerticalScrollIndicator={false}
           >
-            {aiProposal.providerName === OFFLINE_SMART_COMPOSER_NAME ? (
+            {aiProposal.providerName === GEMMA_LOCAL_PROVIDER_NAME ? (
+              <Badge
+                label={translate(locale, "home", "ai.gemmaLocalBadge")}
+                variant="primary"
+                size="md"
+              />
+            ) : aiProposal.providerName === OFFLINE_SMART_COMPOSER_NAME ? (
               <View className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-border self-start">
                 <Ionicons
                   name="cloud-offline-outline"
@@ -1076,20 +1184,35 @@ export default function HomeScreen() {
             ) : null}
 
             {/* Ingredients */}
-            <View className="p-3.5 rounded-xl bg-surface border border-border gap-2">
+            <View className="p-3.5 rounded-xl bg-surface border border-border gap-2.5">
               <Text className="text-sm font-extrabold text-ink">
                 {translate(locale, "common", "recipe.ingredients")}
               </Text>
-              {aiProposal.ingredients[locale].map((line, idx) => (
-                <View key={idx} className="flex-row items-start gap-2">
-                  <Text className="text-xs font-bold text-primary mt-0.5">
-                    •
-                  </Text>
-                  <Text className="flex-1 text-xs text-ink leading-5">
-                    {line}
-                  </Text>
-                </View>
-              ))}
+              {aiProposal.ingredients[locale].map((line, idx) => {
+                const matched = matchIngredientFromText(line, allIngredients);
+                return (
+                  <View key={idx} className="flex-row items-center gap-2.5">
+                    {matched ? (
+                      <IngredientThumbnail
+                        ingredient={matched}
+                        ingredientId={matched.id}
+                        size="sm"
+                      />
+                    ) : (
+                      <View className="w-8 h-8 rounded-lg bg-card border border-border/60 items-center justify-center shrink-0">
+                        <Ionicons
+                          name="restaurant-outline"
+                          size={14}
+                          color={colors.muted}
+                        />
+                      </View>
+                    )}
+                    <Text className="flex-1 text-xs font-medium text-ink leading-5">
+                      {line}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
 
             {/* Numbered Steps */}
@@ -1097,21 +1220,48 @@ export default function HomeScreen() {
               <Text className="text-sm font-extrabold text-ink">
                 {translate(locale, "common", "recipe.stepsTitle")}
               </Text>
-              {aiProposal.steps[locale].map((stepText, idx) => (
-                <View
-                  key={idx}
-                  className="flex-row items-start gap-2.5 p-3 rounded-xl bg-surface border border-border"
-                >
-                  <View className="w-6 h-6 rounded-full bg-primary items-center justify-center mt-0.5">
-                    <Text className="text-xs font-bold text-on-primary">
-                      {idx + 1}
-                    </Text>
+              {aiProposal.steps[locale].map((step, idx) => {
+                const stepTitle =
+                  typeof step === "string" ? step : step.title;
+                const substeps =
+                  typeof step === "string" ? [] : (step.substeps ?? []);
+                return (
+                  <View
+                    key={idx}
+                    className="p-3 rounded-xl bg-surface border border-border gap-2"
+                  >
+                    <View className="flex-row items-start gap-2.5">
+                      <View className="w-6 h-6 rounded-full bg-primary items-center justify-center mt-0.5 shrink-0">
+                        <Text className="text-xs font-bold text-on-primary">
+                          {idx + 1}
+                        </Text>
+                      </View>
+                      <Text
+                        className={`flex-1 text-xs text-ink leading-5 ${
+                          substeps.length > 0 ? "font-bold" : ""
+                        }`}
+                      >
+                        {stepTitle}
+                      </Text>
+                    </View>
+                    {substeps.length > 0 && (
+                      <View className="pl-8 gap-1">
+                        {substeps.map((sub, subIdx) => (
+                          <View
+                            key={subIdx}
+                            className="flex-row items-start gap-2"
+                          >
+                            <View className="w-1.5 h-1.5 rounded-full bg-primary/60 mt-1.5 shrink-0" />
+                            <Text className="flex-1 text-xs text-muted leading-4">
+                              {sub}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    )}
                   </View>
-                  <Text className="flex-1 text-xs text-ink leading-5">
-                    {stepText}
-                  </Text>
-                </View>
-              ))}
+                );
+              })}
             </View>
 
             {/* Conversational Follow-Up Refinement Bar */}

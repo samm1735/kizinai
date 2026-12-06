@@ -23,20 +23,68 @@
     ],
     "steps": {
       "ht": [
-        "Lave diri a epi kwit li nan 2 tas dlo ak yon ti sèl pandan 18 minit.",
-        "Koupe tomat, zonyon ak lay an ti moso.",
-        "Chofe 1 kuyè lwil nan yon chodyè, fè zonyon ak lay la tounen pandan 2 minit.",
-        "Ajoute tomat yo epi kite yo mijote 5 minit pou fè yon bèl sòs.",
-        "Kase ze yo anlè sòs la (oswa bat yo), kouvri chodyè a 4 minit jiskaske yo kwit.",
-        "Sèvi cho sou diri blan an."
+        {
+          "title": "Kwit diri blan an (18 minit)",
+          "substeps": [
+            "Lave diri a 2 fwa nan dlo pwòp jiskaske dlo a vin pi klè.",
+            "Mete 2 vè dlo ak yon pense sèl bouyi sou dife mwayen, apresa vide diri a.",
+            "Bese dife a tou piti, kouvri chodyè a epi kite l kwit 18 minit san leve kouvèti a."
+          ]
+        },
+        {
+          "title": "Prepare legim yo pou sòs la",
+          "substeps": [
+            "Lave tomat yo epi koupe yo an ti kib pou yo fonn vit.",
+            "Koupe zonyon an fen epi kraze dan lay la ak yon ti sèl."
+          ]
+        },
+        {
+          "title": "Fè sòs tomat la mijote (7 minit)",
+          "substeps": [
+            "Chofe 1 kuyè lwil sou dife mwayen epi fè zonyon ak lay la tounen 2 minit jiskaske yo santi bon.",
+            "Ajoute tomat yo, kraze yo leje ak kiyè epi kite yo mijote 5 minit jiskaske sòs la epè."
+          ]
+        },
+        {
+          "title": "Kwit ze yo nan sòs la epi sèvi (4 minit)",
+          "substeps": [
+            "Kase ze yo dirèkteman sou sòs la (oswa bat yo anvan) epi mete yon ti sèl.",
+            "Kouvri chodyè a sou dife dous pandan 4 minit jiskaske blan ze a byen pran.",
+            "Sèvi sòs ze a byen cho sou diri blan grenn nan."
+          ]
+        }
       ],
       "fr": [
-        "Rincez le riz et faites-le cuire dans 2 tasses d'eau légèrement salée pendant 18 minutes.",
-        "Coupez les tomates, l'oignon et l'ail en petits dés.",
-        "Faites chauffer 1 c. à s. d'huile et faites revenir l'oignon et l'ail 2 minutes.",
-        "Ajoutez les tomates et laissez mijoter 5 minutes pour obtenir une sauce.",
-        "Cassez ou battez les œufs dans la sauce, couvrez 4 minutes jusqu'à cuisson.",
-        "Servez chaud sur le riz blanc."
+        {
+          "title": "Cuire le riz blanc (18 min)",
+          "substeps": [
+            "Rincez le riz deux fois à l'eau claire jusqu'à ce que l'eau soit presque limpide.",
+            "Portez 2 verres d'eau avec une pincée de sel à ébullition à feu moyen, puis versez le riz.",
+            "Baissez à feu très doux, couvrez et laissez cuire 18 minutes sans soulever le couvercle."
+          ]
+        },
+        {
+          "title": "Préparer les aromates et tomates",
+          "substeps": [
+            "Lavez et coupez les tomates en petits dés pour qu'elles fondent vite.",
+            "Émincez finement l'oignon et écrasez la gousse d'ail."
+          ]
+        },
+        {
+          "title": "Faire mijoter la sauce tomate (7 min)",
+          "substeps": [
+            "Chauffez 1 c. à s. d'huile à feu moyen et faites revenir l'oignon et l'ail 2 minutes jusqu'à ce qu'ils parfument.",
+            "Ajoutez les tomates, écrasez-les légèrement et laissez mijoter 5 minutes jusqu'à obtenir une sauce liée."
+          ]
+        },
+        {
+          "title": "Cuire les œufs dans la sauce et servir (4 min)",
+          "substeps": [
+            "Cassez les œufs sur la sauce (ou battez-les au préalable) et salez légèrement.",
+            "Couvrez à feu doux 4 minutes jusqu'à ce que les blancs soient bien pris.",
+            "Servez bien chaud sur le riz blanc."
+          ]
+        }
       ]
     }
   },
@@ -63,18 +111,54 @@
     ],
     "steps": {
       "ht": [
-        "Kale bannann nan, koupe l an 3 moso epi bouyi l nan dlo pandan 15 minit.",
-        "Pandan tan sa a, koupe tomat ak zonyon an ti moso.",
-        "Bat ze yo ak yon ti sèl, melanje tomat ak zonyon ladan yo.",
-        "Kwit omlèt la nan yon ti degout lwil sou dife mwayen 3 minit chak bò.",
-        "Sèvi omlèt la bò kote bannann bouyi a."
+        {
+          "title": "Bouyi bannann nan (15 minit)",
+          "substeps": [
+            "Kale bannann nan epi koupe l an 3 moso menm gwosè.",
+            "Mete l nan yon chodyè ak dlo ki kouvri l ak yon ti sèl sou dife mwayen-fò.",
+            "Bouyi l 15 minit jiskaske pwent yon kouto rantre fasil ladan l, apresa koule dlo a."
+          ]
+        },
+        {
+          "title": "Prepare melanj omlèt la",
+          "substeps": [
+            "Koupe tomat ak zonyon an ti moso byen fen pou yo kwit vit.",
+            "Bat ze yo nan yon bòl ak yon pense sèl jiskaske yo fè yon ti kim, epi ajoute legim yo."
+          ]
+        },
+        {
+          "title": "Kwit omlèt la epi sèvi (6 minit)",
+          "substeps": [
+            "Chofe mwatye kuyè lwil nan yon pwel sou dife mwayen-dous epi vide ze yo.",
+            "Kwit 3 minit jiskaske bor yo pran epi vire l dousman pou kwit 2–3 minit lòt bò a.",
+            "Sèvi omlèt la cho bò kote bannann bouyi a."
+          ]
+        }
       ],
       "fr": [
-        "Épluchez la banane plantain, coupez-la en tronçons et faites-la bouillir 15 minutes.",
-        "Pendant ce temps, coupez la tomate et l'oignon en petits dés.",
-        "Battez les œufs avec une pincée de sel, puis incorporez les légumes.",
-        "Faites cuire l'omelette dans un filet d'huile à feu moyen 3 minutes par face.",
-        "Servez l'omelette accompagnée de la banane bouillie."
+        {
+          "title": "Faire bouillir la banane (15 min)",
+          "substeps": [
+            "Épluchez la banane plantain et coupez-la en 3 tronçons égaux.",
+            "Couvrez d'eau légèrement salée dans une casserole à feu moyen-vif.",
+            "Faites bouillir 15 minutes jusqu'à ce qu'un couteau s'enfonce facilement, puis égouttez."
+          ]
+        },
+        {
+          "title": "Préparer l'appareil à omelette",
+          "substeps": [
+            "Coupez la tomate et l'oignon en petits dés fins pour une cuisson rapide.",
+            "Battez les œufs avec une pincée de sel jusqu'à ce qu'ils moussent légèrement, puis incorporez les légumes."
+          ]
+        },
+        {
+          "title": "Cuire l'omelette et servir (6 min)",
+          "substeps": [
+            "Chauffez 1/2 c. à s. d'huile dans une poêle à feu moyen-doux et versez les œufs.",
+            "Cuisez 3 minutes jusqu'à ce que les bords prennent, puis retournez 2 à 3 minutes.",
+            "Servez l'omelette chaude à côté de la banane bouillie."
+          ]
+        }
       ]
     }
   },
@@ -102,16 +186,50 @@
     ],
     "steps": {
       "ht": [
-        "Sèvi ak diri ki deja kwit (oswa kwit diri a anvan).",
-        "Fè zonyon, lay ak tomat tounen nan 1 kuyè lwil pandan 3 minit.",
-        "Pouse legim yo sou kote, kase ze yo epi brase yo jiskaske yo fè ti moso.",
-        "Ajoute diri a, mete yon ti sèl epi sote tout ansanm pandan 4 minit."
+        {
+          "title": "Prepare diri a ak legim yo",
+          "substeps": [
+            "Detache grenn diri ki deja kwit la ak yon fouchèt (oswa kwit li anvan epi kite l refwadi 5 minit).",
+            "Koupe zonyon, tomat ak lay an ti moso pou yo melanje byen."
+          ]
+        },
+        {
+          "title": "Sote epis yo epi kwit ze yo (5 minit)",
+          "substeps": [
+            "Chofe 1 kuyè lwil sou dife mwayen epi fè zonyon, lay ak tomat tounen 3 minit.",
+            "Pouse legim yo sou yon kote pwel la, kase ze yo nan espas vid la epi brase yo 2 minit jiskaske yo fè ti moso."
+          ]
+        },
+        {
+          "title": "Sote diri a byen cho (4 minit)",
+          "substeps": [
+            "Vide diri a nan pwel la, mete yon pense sèl epi ogmante dife a yon ti kras.",
+            "Brase san rete pandan 4 minit jiskaske diri a byen cho, sek epi pran gou ze ak zonyon an."
+          ]
+        }
       ],
       "fr": [
-        "Utilisez du riz déjà cuit (ou faites-le cuire au préalable).",
-        "Faites revenir l'oignon, l'ail et la tomate dans 1 c. à s. d'huile 3 minutes.",
-        "Poussez sur le côté, brouillez les œufs directement dans la poêle.",
-        "Ajoutez le riz, salez légèrement et faites sauter 4 minutes à feu vif."
+        {
+          "title": "Préparer le riz et la garniture",
+          "substeps": [
+            "Égrenez du riz déjà cuit à la fourchette (ou cuisez-le d'abord et laissez tiédir 5 minutes).",
+            "Hachez l'oignon, la tomate et l'ail en petits dés."
+          ]
+        },
+        {
+          "title": "Faire revenir les aromates et brouiller les œufs (5 min)",
+          "substeps": [
+            "Chauffez 1 c. à s. d'huile à feu moyen et faites revenir oignon, ail et tomate 3 minutes.",
+            "Poussez les légumes sur le côté, cassez les œufs dans l'espace libre et brouillez 2 minutes."
+          ]
+        },
+        {
+          "title": "Faire sauter le riz (4 min)",
+          "substeps": [
+            "Ajoutez le riz et une pincée de sel, puis montez légèrement le feu.",
+            "Remuez vivement pendant 4 minutes jusqu'à ce que le riz soit bien chaud et parfumé."
+          ]
+        }
       ]
     }
   },
@@ -138,16 +256,50 @@
     ],
     "steps": {
       "ht": [
-        "Bouyi bannann nan pandan 15 minit epi bouyi ze yo 10 minit.",
-        "Koupe zonyon an wonn fen ak tomat an ti moso.",
-        "Fè zonyon ak tomat yo amoli nan mwatye kuyè lwil ak 2 kuyè dlo.",
-        "Kale ze yo epi sèvi ak bannann bouyi a ak ti sòs la anlè."
+        {
+          "title": "Bouyi bannann nan ak ze yo (15 minit)",
+          "substeps": [
+            "Kale bannann nan, koupe l an 3 moso epi bouyi l nan dlo sèl pandan 15 minit.",
+            "Nan yon lòt ti chodyè, bouyi ze yo pandan 10 minit pou yo vin di, apresa pase yo anba dlo frèt."
+          ]
+        },
+        {
+          "title": "Prepare ti sòs zonyon leje a (5 minit)",
+          "substeps": [
+            "Koupe zonyon an wonn fen epi tomat la an ti kib.",
+            "Fè yo amoli sou dife dous nan mwatye kuyè lwil ak 2 kuyè dlo ak yon pense sèl pandan 5 minit."
+          ]
+        },
+        {
+          "title": "Kale ze yo epi drese asyèt la",
+          "substeps": [
+            "Kale ze yo epi koupe yo an de.",
+            "Plase bannann bouyi a ak ze yo nan asyèt la epi vide sòs zonyon cho a anlè."
+          ]
+        }
       ],
       "fr": [
-        "Faites bouillir la banane 15 minutes et les œufs 10 minutes.",
-        "Émincez l'oignon et coupez la tomate en dés.",
-        "Faites fondre l'oignon et la tomate dans 1/2 c. à s. d'huile et un peu d'eau.",
-        "Écalez les œufs et servez avec la banane et la sauce légère."
+        {
+          "title": "Cuire la banane et les œufs durs (15 min)",
+          "substeps": [
+            "Épluchez et coupez la banane en 3 morceaux, puis faites-la bouillir 15 minutes dans de l'eau salée.",
+            "Faites cuire les œufs 10 minutes dans une autre casserole, puis passez-les sous l'eau froide."
+          ]
+        },
+        {
+          "title": "Préparer la sauce légère aux oignons (5 min)",
+          "substeps": [
+            "Émincez l'oignon en fines rondelles et coupez la tomate en dés.",
+            "Faites fondre le tout 5 minutes à feu doux dans 1/2 c. à s. d'huile, 2 c. à s. d'eau et une pincée de sel."
+          ]
+        },
+        {
+          "title": "Écaler et servir",
+          "substeps": [
+            "Écalez les œufs refroidis et coupez-les en deux.",
+            "Disposez la banane et les œufs dans l'assiette, puis nappez de sauce chaude."
+          ]
+        }
       ]
     }
   },
@@ -166,22 +318,56 @@
     "lowSugar": false,
     "ingredients": [
       { "ingredientId": "plantain", "quantity": 1, "unit": "inite" },
-      { "ingredientId": "milk", "quantity": 1, "unit": "ti_mamit" },
+      { "ingredientId": "milk", "quantity": 1, "unit": "vè" },
       { "ingredientId": "sugar", "quantity": 1.5, "unit": "kuyè" },
       { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
     ],
     "steps": {
       "ht": [
-        "Kale yon bannann vèt, rape l oswa blennde l ak 2 tas dlo.",
-        "Mete melanj la nan yon chodyè sou dife mwayen epi brase san rete.",
-        "Lè l kòmanse epè (10 minit), ajoute lèt la, yon ti sèl ak sik.",
-        "Kite l mijote 5 minit ankò epi sèvi tyèd."
+        {
+          "title": "Prepare bannann vèt la",
+          "substeps": [
+            "Kale yon bannann vèt epi koupe l an ti moso.",
+            "Rape l byen fin oswa melanje l ak 2 vè dlo frèt jiskaske melanj la lis san boul."
+          ]
+        },
+        {
+          "title": "Kwit labouyi a jiskaske l epè (10 minit)",
+          "substeps": [
+            "Vide melanj la nan yon chodyè sou dife mwayen.",
+            "Brase san rete ak yon kiyè an bwa pandan 10 minit pou labouyi a pa kole anba chodyè a."
+          ]
+        },
+        {
+          "title": "Ajoute lèt la ak gou yo (5 minit)",
+          "substeps": [
+            "Bese dife a tou piti, vide 1 vè lèt la, mete yon pense sèl ak sik selon gou ou.",
+            "Kite l mijote 5 minit ankò jiskaske l krèm epi sèvi tyèd."
+          ]
+        }
       ],
       "fr": [
-        "Épluchez une banane verte et râpez-la ou mixez-la avec 2 tasses d'eau.",
-        "Faites cuire à feu moyen en remuant constamment pour éviter les grumeaux.",
-        "Quand la bouillie épaissit (10 min), ajoutez le lait, une pincée de sel et le sucre.",
-        "Laissez mijoter 5 minutes et servez tiède."
+        {
+          "title": "Préparer la banane verte",
+          "substeps": [
+            "Épluchez une banane verte et coupez-la en morceaux.",
+            "Râpez-la finement ou délayez-la avec 2 verres d'eau froide jusqu'à obtenir une base bien lisse."
+          ]
+        },
+        {
+          "title": "Cuire jusqu'à épaississement (10 min)",
+          "substeps": [
+            "Versez le mélange dans une casserole à feu moyen.",
+            "Remuez sans arrêt pendant 10 minutes à la cuillère en bois pour éviter les grumeaux et que le fond attache."
+          ]
+        },
+        {
+          "title": "Ajouter le lait et parfumer (5 min)",
+          "substeps": [
+            "Baissez à feu doux, ajoutez 1 verre de lait, une pincée de sel et le sucre.",
+            "Laissez mijoter 5 minutes jusqu'à obtenir une texture onctueuse, puis servez tiède."
+          ]
+        }
       ]
     }
   },
@@ -208,16 +394,64 @@
     ],
     "steps": {
       "ht": [
-        "Bouyi pwa wouj yo jiskaske yo mou epi konsève dlo pwa a.",
-        "Fè zonyon ak lay tounen nan 1 kuyè lwil, ajoute pwa yo pou 2 minit.",
-        "Vide 3 tas dlo pwa a, mete sèl epi lè l bouyi ajoute diri lave a.",
-        "Kouvri sou dife tou piti pandan 20 minit jiskaske diri a grenn."
+        {
+          "title": "Bouyi pwa wouj yo (25 minit)",
+          "substeps": [
+            "Triye epi lave pwa wouj yo nan dlo pwòp.",
+            "Bouyi yo nan anpil dlo pandan 25 minit (oswa jiskaske yo kraze fasil ant dwèt ou), epi kenbe 3 vè dlo pwa a."
+          ]
+        },
+        {
+          "title": "Rousi epis yo ak pwa a (3 minit)",
+          "substeps": [
+            "Chofe 1 kuyè lwil nan yon gwo chodyè sou dife mwayen.",
+            "Fè zonyon koupe ak lay kraze tounen 1 minit, apresa ajoute pwa bouyi yo epi brase 2 minit pou yo pran gou."
+          ]
+        },
+        {
+          "title": "Vide dlo pwa a ak diri a",
+          "substeps": [
+            "Vide 3 vè dlo pwa a nan chodyè a, mete sèl epi goute bouyon an pou wè si l gen bon gou.",
+            "Lè dlo a kòmanse bouyi fò, vide diri byen lave a epi brase yon sèl fwa."
+          ]
+        },
+        {
+          "title": "Touche diri a sou dife tou piti (20 minit)",
+          "substeps": [
+            "Lè dlo a bese nivo diri a, bese dife a tou piti epi kouvri chodyè a byen sere.",
+            "Kite l kwit 20 minit san brase, apresa aere diri a dousman ak yon fouchèt anvan w sèvi."
+          ]
+        }
       ],
       "fr": [
-        "Faites cuire les haricots rouges jusqu'à ce qu'ils soient tendres et gardez l'eau de cuisson.",
-        "Faites revenir l'oignon et l'ail dans 1 c. à s. d'huile, ajoutez les haricots 2 minutes.",
-        "Versez 3 tasses d'eau des haricots, salez et ajoutez le riz rincé à ébullition.",
-        "Couvrez à feu doux 20 minutes jusqu'à absorption complète."
+        {
+          "title": "Cuire les haricots rouges (25 min)",
+          "substeps": [
+            "Triez et rincez soigneusement les haricots rouges.",
+            "Faites-les bouillir 25 minutes jusqu'à ce qu'ils s'écrasent facilement sous les doigts, puis réservez 3 verres d'eau de cuisson."
+          ]
+        },
+        {
+          "title": "Faire revenir les aromates et les haricots (3 min)",
+          "substeps": [
+            "Chauffez 1 c. à s. d'huile dans une marmite à feu moyen.",
+            "Faites revenir l'oignon émincé et l'ail écrasé 1 minute, puis ajoutez les haricots égouttés 2 minutes."
+          ]
+        },
+        {
+          "title": "Mouiller et ajouter le riz",
+          "substeps": [
+            "Versez les 3 verres d'eau de haricots, salez et goûtez le bouillon pour ajuster l'assaisonnement.",
+            "Dès la franche ébullition, ajoutez le riz rincé et mélangez une fois."
+          ]
+        },
+        {
+          "title": "Cuire à l'étouffée (20 min)",
+          "substeps": [
+            "Quand l'eau affleure le riz, réduisez à feu très doux et couvrez hermétiquement.",
+            "Laissez cuire 20 minutes sans remuer, puis égrenez délicatement à la fourchette avant de servir."
+          ]
+        }
       ]
     }
   },
@@ -244,16 +478,50 @@
     ],
     "steps": {
       "ht": [
-        "Bouyi pwa nwa yo ak lay jiskaske yo byen mou, kraze oswa pase yo nan paswa.",
-        "Fè zonyon tounen nan 1 kuyè lwil epi vide pwa kraze a ak dlo l.",
-        "Kite sòs pwa a mijote 12 minit sou dife dous.",
-        "Kwit diri blan an separeman epi sèvi cho ak sòs pwa nwa a."
+        {
+          "title": "Bouyi epi pase pwa nwa yo (25 minit)",
+          "substeps": [
+            "Bouyi pwa nwa yo ak 1 dan lay kraze pandan 25 minit jiskaske yo byen mou.",
+            "Kraze pwa yo byen fin epi pase yo nan yon paswa ak dlo pwa a pou jwenn yon likid lis."
+          ]
+        },
+        {
+          "title": "Fè sòs pwa nwa a mijote (12 minit)",
+          "substeps": [
+            "Fè zonyon koupe ak rès lay la tounen nan 1 kuyè lwil sou dife mwayen pandan 2 minit.",
+            "Vide pwa pase a nan chodyè a, ajoute yon pense sèl epi kite l mijote 12 minit sou dife dous jiskaske l vin krèm."
+          ]
+        },
+        {
+          "title": "Kwit diri blan an epi sèvi (18 minit)",
+          "substeps": [
+            "Pandan sòs la ap mijote, kwit diri blan an nan 3 vè dlo sèl sou dife tou piti pandan 18 minit.",
+            "Sèvi diri blan cho a ak yon bèl louch sòs pwa nwa anlè l."
+          ]
+        }
       ],
       "fr": [
-        "Faites bouillir les haricots noirs avec l'ail jusqu'à tendreté, puis écrasez ou mixez.",
-        "Faites revenir l'oignon dans l'huile puis versez la purée de haricots et son bouillon.",
-        "Laissez mijoter la sauce 12 minutes à feu doux.",
-        "Servez sur un riz blanc bien chaud."
+        {
+          "title": "Cuire et passer les haricots noirs (25 min)",
+          "substeps": [
+            "Faites bouillir les haricots noirs avec 1 gousse d'ail pendant 25 minutes jusqu'à ce qu'ils soient très tendres.",
+            "Écrasez-les finement puis passez-les au tamis avec leur eau de cuisson pour obtenir une purée fluide."
+          ]
+        },
+        {
+          "title": "Faire mijoter la sauce pois (12 min)",
+          "substeps": [
+            "Faites revenir l'oignon émincé et le reste d'ail 2 minutes dans 1 c. à s. d'huile à feu moyen.",
+            "Versez la purée de haricots, salez légèrement et laissez épaissir 12 minutes à feu doux en remuant."
+          ]
+        },
+        {
+          "title": "Cuire le riz blanc et servir (18 min)",
+          "substeps": [
+            "En parallèle, faites cuire le riz blanc dans 3 verres d'eau salée à feu très doux pendant 18 minutes.",
+            "Servez le riz bien chaud nappé de sauce aux haricots noirs."
+          ]
+        }
       ]
     }
   },
@@ -280,16 +548,52 @@
     ],
     "steps": {
       "ht": [
-        "Prepare sòs pwa nwa a ak lay, zonyon ak yon ti sèl.",
-        "Mete 3.5 tas dlo bouyi ak yon ti lwil ak sèl.",
-        "Vide mayi moulen an dousman pandan w ap brase pou pa fè boul.",
-        "Kouvri sou dife tou piti 18 minit epi sèvi ak sòs pwa nwa a."
+        {
+          "title": "Prepare sòs pwa nwa a (20 minit)",
+          "substeps": [
+            "Bouyi pwa nwa yo jiskaske yo mou, kraze yo epi pase yo nan paswa.",
+            "Rousi zonyon ak lay nan mwatye kuyè lwil, ajoute pwa a ak sèl epi kite l mijote 10 minit sou dife dous."
+          ]
+        },
+        {
+          "title": "Chofe dlo mayi a",
+          "substeps": [
+            "Mete 3,5 vè dlo nan yon chodyè ak rès lwil la ak yon pense sèl sou dife mwayen-fò.",
+            "Lave mayi moulen an rapidman epi koule dlo a."
+          ]
+        },
+        {
+          "title": "Kwit mayi moulen an san boul (18 minit)",
+          "substeps": [
+            "Lè dlo a bouyi, vide mayi a dousman pandan w ap brase san rete pou l pa fè boul.",
+            "Bese dife a tou piti, kouvri chodyè a epi kite l kwit 18 minit jiskaske grenn yo mou.",
+            "Sèvi mayi cho a ak sòs pwa nwa a."
+          ]
+        }
       ],
       "fr": [
-        "Préparez la sauce aux haricots noirs avec ail, oignon et sel.",
-        "Portez 3,5 tasses d'eau à ébullition avec un filet d'huile et du sel.",
-        "Versez la semoule de maïs en pluie tout en remuant.",
-        "Couvrez à feu très doux 18 minutes et servez avec la sauce."
+        {
+          "title": "Préparer la sauce aux haricots noirs (20 min)",
+          "substeps": [
+            "Faites cuire les haricots noirs jusqu'à tendreté, écrasez-les puis passez-les au tamis.",
+            "Faites revenir oignon et ail dans 1/2 c. à s. d'huile, versez les haricots salés et laissez mijoter 10 minutes à feu doux."
+          ]
+        },
+        {
+          "title": "Porter l'eau à ébullition",
+          "substeps": [
+            "Mettez 3,5 verres d'eau à chauffer avec le reste d'huile et une pincée de sel à feu moyen-vif.",
+            "Rincez rapidement la semoule de maïs et égouttez-la."
+          ]
+        },
+        {
+          "title": "Cuire la semoule de maïs sans grumeaux (18 min)",
+          "substeps": [
+            "À ébullition, versez la semoule en pluie tout en remuant énergiquement.",
+            "Baissez à feu très doux, couvrez et laissez cuire 18 minutes jusqu'à ce que les grains soient tendres.",
+            "Servez chaud accompagné de la sauce pois."
+          ]
+        }
       ]
     }
   },
@@ -316,16 +620,52 @@
     ],
     "steps": {
       "ht": [
-        "Tranpe aran sò a nan dlo tyèd 10 minit pou retire sèl anplis, apresa file l.",
-        "Fè aran sò, zonyon, tomat ak piman dous tounen nan lwil 4 minit.",
-        "Ajoute 2.5 tas dlo; lè l bouyi, vide mayi moulen an epi brase.",
-        "Kouvri sou dife dous 18 minit jiskaske li byen kwit."
+        {
+          "title": "Retire sèl nan aran sò a (10 minit)",
+          "substeps": [
+            "Tranpe aran sò a nan dlo tyèd pandan 10 minit pou diminye sèl anplis la.",
+            "Rense l, retire gwo zo yo ak po a epi file chè a an ti moso."
+          ]
+        },
+        {
+          "title": "Rousi aran sò a ak legim yo (4 minit)",
+          "substeps": [
+            "Koupe zonyon, tomat ak piman dous an ti moso.",
+            "Chofe 1 kuyè lwil sou dife mwayen epi fè aran sò a ak legim yo tounen 4 minit jiskaske yo bay bon sant."
+          ]
+        },
+        {
+          "title": "Kwit mayi moulen an (18 minit)",
+          "substeps": [
+            "Vide 2,5 vè dlo nan chodyè a (pa mete sèl anvan w goute paske aran an deja sale).",
+            "Lè dlo a bouyi, vide mayi moulen an pandan w ap brase, apresa kouvri sou dife tou piti 18 minit.",
+            "Brase dousman ak yon fouchèt epi sèvi byen cho."
+          ]
+        }
       ],
       "fr": [
-        "Dessalez le hareng saur 10 minutes dans l'eau tiède puis émiettez-le.",
-        "Faites revenir le hareng, l'oignon, la tomate et le poivron 4 minutes dans l'huile.",
-        "Ajoutez 2,5 tasses d'eau ; à ébullition, versez la semoule en remuant.",
-        "Laissez cuire à couvert et feu doux 18 minutes."
+        {
+          "title": "Dessaler et effilocher le hareng saur (10 min)",
+          "substeps": [
+            "Faites tremper le hareng saur 10 minutes dans de l'eau tiède pour réduire l'excès de sel.",
+            "Rincez-le, retirez la peau et les arêtes puis émiettez la chair."
+          ]
+        },
+        {
+          "title": "Faire revenir le hareng et les légumes (4 min)",
+          "substeps": [
+            "Coupez l'oignon, la tomate et le poivron en petits dés.",
+            "Faites chauffer 1 c. à s. d'huile à feu moyen et faites revenir le hareng avec les légumes 4 minutes."
+          ]
+        },
+        {
+          "title": "Cuire la semoule de maïs (18 min)",
+          "substeps": [
+            "Ajoutez 2,5 verres d'eau sans saler d'avance (le hareng est déjà salé).",
+            "À ébullition, versez la semoule en remuant, couvrez et laissez cuire 18 minutes à feu très doux.",
+            "Égrenez délicatement et servez bien chaud."
+          ]
+        }
       ]
     }
   },
@@ -352,16 +692,52 @@
     ],
     "steps": {
       "ht": [
-        "Bouyi espageti yo pandan 9 minit epi koule yo (kenbe yon ti dlo pat).",
-        "Koupe sosis, zonyon ak piman dous an tranch.",
-        "Fè sosis yo dore nan lwil, ajoute zonyon, piman ak pat tomat.",
-        "Ajoute 3 kuyè dlo pat la, melanje espageti yo epi sote 3 minit."
+        {
+          "title": "Bouyi espageti yo (9 minit)",
+          "substeps": [
+            "Mete yon chodyè dlo bouyi sou dife fò epi kwit espageti yo 9 minit jiskaske yo mou men toujou fèm.",
+            "Anvan w koule yo, kenbe mwatye vè dlo pat la pou delye sòs la."
+          ]
+        },
+        {
+          "title": "Dore sosis yo ak legim yo (5 minit)",
+          "substeps": [
+            "Koupe sosis yo an rondèl, koupe zonyon ak piman dous an tranch fen.",
+            "Chofe 1 kuyè lwil sou dife mwayen epi fè sosis yo dore 3 minit.",
+            "Ajoute zonyon, piman dous ak 1 kuyè pat tomat epi brase 2 minit pou pat la kwit."
+          ]
+        },
+        {
+          "title": "Melanje espageti yo nan sòs la (3 minit)",
+          "substeps": [
+            "Vide 3–4 kuyè dlo pat la pou sòs la vin swa epi wouj bèl.",
+            "Ajoute espageti koule yo epi sote tout ansanm 3 minit sou dife mwayen jiskaske yo byen kouvri ak sòs."
+          ]
+        }
       ],
       "fr": [
-        "Faites cuire les spaghetti 9 minutes puis égouttez en gardant un peu d'eau de cuisson.",
-        "Coupez les saucisses, l'oignon et le poivron en rondelles.",
-        "Faites dorer les saucisses, ajoutez légumes et pâte de tomate.",
-        "Délayez avec un peu d'eau de cuisson, ajoutez les pâtes et mélangez 3 minutes."
+        {
+          "title": "Cuire les spaghetti (9 min)",
+          "substeps": [
+            "Plongez les spaghetti dans une grande casserole d'eau bouillante pendant 9 minutes jusqu'à cuisson al dente.",
+            "Avant d'égoutter, réservez 1/2 verre d'eau de cuisson pour lier la sauce."
+          ]
+        },
+        {
+          "title": "Faire dorer les saucisses et la garniture (5 min)",
+          "substeps": [
+            "Coupez les saucisses en rondelles, émincez l'oignon et le poivron.",
+            "Faites dorer les saucisses 3 minutes dans 1 c. à s. d'huile à feu moyen.",
+            "Ajoutez l'oignon, le poivron et 1 c. à s. de pâte de tomate, puis remuez 2 minutes."
+          ]
+        },
+        {
+          "title": "Enrober les pâtes de sauce (3 min)",
+          "substeps": [
+            "Délayez la sauce avec 3 à 4 c. à s. d'eau de cuisson réservée pour qu'elle soit brillante.",
+            "Ajoutez les spaghetti égouttés et faites sauter 3 minutes à feu moyen pour bien les enrober."
+          ]
+        }
       ]
     }
   },
@@ -388,14 +764,52 @@
     ],
     "steps": {
       "ht": [
-        "Bouyi espageti yo epi koule yo.",
-        "Fè tomat ak zonyon mijote nan lwil pandan 5 minit.",
-        "Ajoute espageti yo nan sòs la epi sèvi ak ze bouyi oswa ze bouye anlè."
+        {
+          "title": "Kwit espageti yo (9 minit)",
+          "substeps": [
+            "Bouyi espageti yo nan dlo sale pandan 9 minit.",
+            "Kenbe 3 kuyè dlo pat anvan w koule yo."
+          ]
+        },
+        {
+          "title": "Prepare sòs tomat fre a (6 minit)",
+          "substeps": [
+            "Koupe tomat yo ak zonyon an ti moso.",
+            "Chofe 1 kuyè lwil sou dife mwayen, fè zonyon an tounen 1 minit epi ajoute tomat ak yon pense sèl.",
+            "Kite l mijote 5 minit jiskaske tomat yo fonn fè yon sòs dous."
+          ]
+        },
+        {
+          "title": "Ajoute espageti yo ak ze yo (3 minit)",
+          "substeps": [
+            "Melanje espageti yo ak dlo pat la nan sòs tomat la pandan 2 minit.",
+            "Sèvi cho ak ze bouyi koupe an rondèl oswa ze bouye sou kote."
+          ]
+        }
       ],
       "fr": [
-        "Faites cuire puis égouttez les spaghetti.",
-        "Faites mijoter tomates et oignons dans l'huile pendant 5 minutes.",
-        "Mélangez les pâtes à la sauce et servez avec les œufs durs ou brouillés."
+        {
+          "title": "Cuire les spaghetti (9 min)",
+          "substeps": [
+            "Faites bouillir les spaghetti 9 minutes dans de l'eau légèrement salée.",
+            "Prélevez 3 c. à s. d'eau de cuisson avant d'égoutter les pâtes."
+          ]
+        },
+        {
+          "title": "Préparer la sauce aux tomates fraîches (6 min)",
+          "substeps": [
+            "Coupez les tomates et l'oignon en petits dés.",
+            "Faites revenir l'oignon 1 minute dans 1 c. à s. d'huile à feu moyen, puis ajoutez tomates et sel.",
+            "Laissez mijoter 5 minutes jusqu'à ce que les tomates fondent en sauce."
+          ]
+        },
+        {
+          "title": "Mélanger et garnir d'œufs (3 min)",
+          "substeps": [
+            "Ajoutez les pâtes et l'eau réservée dans la sauce et remuez 2 minutes à feu moyen.",
+            "Servez chaud garni d'œufs durs en rondelles ou d'œufs brouillés."
+          ]
+        }
       ]
     }
   },
@@ -414,20 +828,58 @@
     "lowSugar": false,
     "ingredients": [
       { "ingredientId": "cornmeal", "quantity": 0.75, "unit": "ti_mamit" },
-      { "ingredientId": "milk", "quantity": 1, "unit": "ti_mamit" },
+      { "ingredientId": "milk", "quantity": 1, "unit": "vè" },
       { "ingredientId": "sugar", "quantity": 1.5, "unit": "kuyè" },
       { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
     ],
     "steps": {
       "ht": [
-        "Delye mayi moulen an nan 1 tas dlo frèt.",
-        "Vide l nan 2 tas dlo bouyi pandan w ap brase.",
-        "Kwit 12 minit sou dife dous, ajoute lèt, sik ak yon ti sèl."
+        {
+          "title": "Delye mayi a nan dlo frèt",
+          "substeps": [
+            "Mete mayi moulen an nan yon bòl ak 1 vè dlo frèt.",
+            "Brase byen ak yon kiyè pou pa gen okenn boul anvan w mete l sou dife."
+          ]
+        },
+        {
+          "title": "Kwit baz labouyi a (12 minit)",
+          "substeps": [
+            "Chofe 2 vè dlo nan yon chodyè jiskaske yo bouyi.",
+            "Vide mayi delye a dousman pandan w ap brase san rete, apresa bese dife a tou piti.",
+            "Kite l kwit 12 minit pandan w ap brase souvan jiskaske labouyi a vin epè e lis."
+          ]
+        },
+        {
+          "title": "Ajoute lèt la ak sik la (3 minit)",
+          "substeps": [
+            "Vide 1 vè lèt la, mete yon pense sèl ak sik selon gou ou.",
+            "Brase 3 minit ankò sou dife dous epi sèvi cho nan bòl."
+          ]
+        }
       ],
       "fr": [
-        "Délayez la semoule de maïs dans 1 tasse d'eau froide.",
-        "Versez dans 2 tasses d'eau bouillante en remuant.",
-        "Cuisez 12 minutes à feu doux puis incorporez lait, sucre et sel."
+        {
+          "title": "Délayer la semoule à froid",
+          "substeps": [
+            "Versez la semoule de maïs dans un bol avec 1 verre d'eau froide.",
+            "Mélangez soigneusement pour dissoudre tout grumeau avant la cuisson."
+          ]
+        },
+        {
+          "title": "Cuire la base de la bouillie (12 min)",
+          "substeps": [
+            "Portez 2 verres d'eau à ébullition dans une casserole.",
+            "Versez la semoule délayée en filet tout en remuant, puis baissez à feu doux.",
+            "Laissez cuire 12 minutes en remuant souvent jusqu'à ce que la bouillie épaississe."
+          ]
+        },
+        {
+          "title": "Incorporer le lait et sucrer (3 min)",
+          "substeps": [
+            "Ajoutez 1 verre de lait, une pincée de sel et le sucre selon votre goût.",
+            "Poursuivez 3 minutes à feu doux en remuant et servez chaud."
+          ]
+        }
       ]
     }
   },
@@ -446,20 +898,56 @@
     "lowSugar": true,
     "ingredients": [
       { "ingredientId": "oats", "quantity": 0.75, "unit": "ti_mamit" },
-      { "ingredientId": "milk", "quantity": 1, "unit": "ti_mamit" },
+      { "ingredientId": "milk", "quantity": 1, "unit": "vè" },
       { "ingredientId": "sugar", "quantity": 0.5, "unit": "kuyè" },
       { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
     ],
     "steps": {
       "ht": [
-        "Mete avwàn, lèt ak mwatye tas dlo nan yon ti chodyè.",
-        "Kwit sou dife dous 7 minit pandan w ap brase.",
-        "Ajoute yon ti sèl ak mwatye kuyè sik epi sèvi cho."
+        {
+          "title": "Melanje avwàn nan ak likid yo",
+          "substeps": [
+            "Mete avwàn nan, 1 vè lèt ak mwatye vè dlo nan yon ti chodyè.",
+            "Ajoute yon pense sèl epi brase anvan w limen dife a."
+          ]
+        },
+        {
+          "title": "Kwit sou dife dous (7 minit)",
+          "substeps": [
+            "Chofe sou dife mwayen jiskaske l kòmanse fè ti boul, apresa bese dife a tou piti.",
+            "Brase souvan pandan 7 minit jiskaske flokon yo mou e labouyi a vin krèm."
+          ]
+        },
+        {
+          "title": "Dousi epi sèvi cho",
+          "substeps": [
+            "Ajoute mwatye kuyè sik (si w vle) epi melanje byen.",
+            "Kite l repoze 1 minit nan bòl la pou l pran konsistans epi manje cho."
+          ]
+        }
       ],
       "fr": [
-        "Versez l'avoine, le lait et 1/2 tasse d'eau dans une casserole.",
-        "Laissez cuire 7 minutes à feu doux en remuant.",
-        "Ajoutez une pincée de sel et un peu de sucre puis servez chaud."
+        {
+          "title": "Réunir l'avoine et les liquides",
+          "substeps": [
+            "Versez les flocons d'avoine, 1 verre de lait et 1/2 verre d'eau dans une casserole.",
+            "Ajoutez une pincée de sel et mélangez avant de chauffer."
+          ]
+        },
+        {
+          "title": "Cuire à feu doux (7 min)",
+          "substeps": [
+            "Portez au frémissement à feu moyen puis baissez aussitôt à feu très doux.",
+            "Remuez régulièrement pendant 7 minutes jusqu'à ce que l'avoine soit fondante et crémeuse."
+          ]
+        },
+        {
+          "title": "Sucrer légèrement et servir",
+          "substeps": [
+            "Incorporez 1/2 c. à s. de sucre selon votre goût.",
+            "Laissez reposer 1 minute hors du feu puis servez bien chaud."
+          ]
+        }
       ]
     }
   },
@@ -483,12 +971,50 @@
     ],
     "steps": {
       "ht": [
-        "Koupe pen an an de epi pase manba anlè l.",
-        "Ajoute tranch bannann mi (oswa bannann bouyi) epi manje touswit."
+        {
+          "title": "Prepare pen an ak manba a",
+          "substeps": [
+            "Koupe pen an an de moso (ou ka griye l 1 minit si w renmen l kroustiyan).",
+            "Pase 2 kuyè manba yon fason egal sou tout sifas pen an."
+          ]
+        },
+        {
+          "title": "Prepare bannann mi an",
+          "substeps": [
+            "Kale mwatye bannann mi an (oswa sèvi ak yon moso bannann bouyi ki rete).",
+            "Koupe l an rondèl fen pou yo kenbe byen sou pen an."
+          ]
+        },
+        {
+          "title": "Monte sandwich la epi degiste",
+          "substeps": [
+            "Ranje rondèl bannann yo sou manba a.",
+            "Fèmen pen an (oswa manje l louvri) touswit pou kenbe bon teksti a."
+          ]
+        }
       ],
       "fr": [
-        "Coupez le pain en deux et tartinez généreusement de manba.",
-        "Ajoutez des rondelles de banane mûre (ou bouillie) et dégustez."
+        {
+          "title": "Préparer le pain au manba",
+          "substeps": [
+            "Coupez le pain en deux (faites-le griller 1 minute si vous aimez le croustillant).",
+            "Tartinez généreusement les 2 c. à s. de manba de façon uniforme."
+          ]
+        },
+        {
+          "title": "Couper la banane",
+          "substeps": [
+            "Épluchez la demi-banane mûre (ou utilisez un reste de banane bouillie).",
+            "Tranchez-la en fines rondelles pour qu'elles tiennent bien sur le pain."
+          ]
+        },
+        {
+          "title": "Assembler et déguster",
+          "substeps": [
+            "Disposez les rondelles de banane sur le manba.",
+            "Refermez en sandwich ou dégustez aussitôt en tartine."
+          ]
+        }
       ]
     }
   },
@@ -514,14 +1040,50 @@
     ],
     "steps": {
       "ht": [
-        "Bouyi ze a pandan 10 minit epi koupe l an tranch.",
-        "Kraze zaboka a ak kèk gout ji sitwon ak yon ti sèl.",
-        "Pase zaboka a sou pen an epi depoze tranch ze yo anlè."
+        {
+          "title": "Bouyi ze a (10 minit)",
+          "substeps": [
+            "Mete ze a nan yon ti chodyè dlo bouyi epi kwit li 10 minit sou dife mwayen.",
+            "Pase l anba dlo frèt 1 minit pou l kale fasil, apresa koupe l an rondèl."
+          ]
+        },
+        {
+          "title": "Kraze zaboka a ak sitwon",
+          "substeps": [
+            "Retire chè zaboka a ak yon kiyè epi mete l nan yon bòl.",
+            "Kraze l ak yon fouchèt ansanm ak kèk gout ji sitwon ak yon pense sèl pou l pa nwasi."
+          ]
+        },
+        {
+          "title": "Drese tartin nan",
+          "substeps": [
+            "Koupe pen an epi pase krèm zaboka a epè anlè l.",
+            "Depoze rondèl ze bouyi yo anlè zaboka a epi sèvi touswit."
+          ]
+        }
       ],
       "fr": [
-        "Faites cuire l'œuf dur 10 minutes puis coupez-le en rondelles.",
-        "Écrasez l'avocat avec du jus de citron vert et une pincée de sel.",
-        "Tartinez le pain et disposez l'œuf par-dessus."
+        {
+          "title": "Cuire l'œuf dur (10 min)",
+          "substeps": [
+            "Plongez l'œuf dans de l'eau frémissante et faites-le cuire 10 minutes à feu moyen.",
+            "Passez-le 1 minute sous l'eau froide pour l'écaler facilement, puis coupez-le en rondelles."
+          ]
+        },
+        {
+          "title": "Écraser l'avocat au citron vert",
+          "substeps": [
+            "Prélevez la chair du demi-avocat à la cuillère dans un bol.",
+            "Écrasez à la fourchette avec quelques gouttes de citron vert et une pincée de sel pour éviter qu'il noircisse."
+          ]
+        },
+        {
+          "title": "Monter la tartine",
+          "substeps": [
+            "Tartinez généreusement le pain de purée d'avocat.",
+            "Disposez les rondelles d'œuf dur par-dessus et dégustez frais."
+          ]
+        }
       ]
     }
   },
@@ -551,16 +1113,64 @@
     ],
     "steps": {
       "ht": [
-        "Lave epi koupe chou, berejèn, militon ak kawòt an moso.",
-        "Fè zonyon, lay ak pat tomat tounen nan 1 kuyè lwil.",
-        "Ajoute tout legim yo ak mwatye tas dlo, kouvri sou dife dous 25 minit.",
-        "Kraze legim yo leje ak yon pilon oswa kiyè epi sèvi cho."
+        {
+          "title": "Lave epi koupe tout legim yo",
+          "substeps": [
+            "Kale berejèn, militon ak kawòt la epi koupe yo an kib mwayen.",
+            "Koupe chou a an laniyè fen, koupe zonyon epi kraze lay la."
+          ]
+        },
+        {
+          "title": "Fè baz epis la (3 minit)",
+          "substeps": [
+            "Chofe 1 kuyè lwil nan yon gwo chodyè sou dife mwayen.",
+            "Fè zonyon, lay ak 1 kuyè pat tomat tounen 3 minit jiskaske pat la vin wouj fonse e santi bon."
+          ]
+        },
+        {
+          "title": "Mijote legim yo dousman (25 minit)",
+          "substeps": [
+            "Mete tout legim yo nan chodyè a ak mwatye vè dlo ak yon pense sèl.",
+            "Kouvri chodyè a sou dife dous pandan 25 minit (brase 2 fwa pou pa kole) jiskaske kawòt ak militon an byen mou."
+          ]
+        },
+        {
+          "title": "Kraze legim yo leje epi sèvi",
+          "substeps": [
+            "Ak yon pilon oswa do yon gwo kiyè, kraze legim yo leje pou yo melanje fè yon bèl ragou epè.",
+            "Goute sèl la epi sèvi cho (ak diri oswa mayi moulen)."
+          ]
+        }
       ],
       "fr": [
-        "Lavez et coupez chou, aubergine, mirliton et carotte en morceaux.",
-        "Faites revenir oignon, ail et pâte de tomate dans 1 c. à s. d'huile.",
-        "Ajoutez les légumes et 1/2 tasse d'eau, couvrez 25 minutes à feu doux.",
-        "Écrasez grossièrement les légumes et servez chaud."
+        {
+          "title": "Laver et découper les légumes",
+          "substeps": [
+            "Épluchez aubergine, mirliton et carotte puis coupez-les en cubes moyens.",
+            "Émincez finement le chou et l'oignon, puis écrasez l'ail."
+          ]
+        },
+        {
+          "title": "Préparer la base aromatique (3 min)",
+          "substeps": [
+            "Chauffez 1 c. à s. d'huile dans une grande marmite à feu moyen.",
+            "Faites revenir oignon, ail et 1 c. à s. de pâte de tomate 3 minutes jusqu'à ce que la pâte fonce légèrement."
+          ]
+        },
+        {
+          "title": "Mijoter les légumes à couvert (25 min)",
+          "substeps": [
+            "Ajoutez tous les légumes, 1/2 verre d'eau et une pincée de sel.",
+            "Couvrez et laissez mijoter 25 minutes à feu doux en remuant deux fois jusqu'à ce que la carotte soit bien tendre."
+          ]
+        },
+        {
+          "title": "Écraser légèrement et servir",
+          "substeps": [
+            "À l'aide d'un pilon ou d'une cuillère en bois, écrasez grossièrement les légumes pour lier le plat.",
+            "Rectifiez le sel et servez bien chaud."
+          ]
+        }
       ]
     }
   },
@@ -587,14 +1197,50 @@
     ],
     "steps": {
       "ht": [
-        "Kwit diri blan an pandan 18 minit.",
-        "Fè lay ak zonyon tounen nan lwil, ajoute zepina lave a pou 4 minit.",
-        "Kase ze yo anlè zepina a, brase 2 minit epi sèvi ak diri a."
+        {
+          "title": "Kwit diri blan an (18 minit)",
+          "substeps": [
+            "Lave diri a epi kwit li nan 2 vè dlo ak yon ti sèl sou dife tou piti pandan 18 minit.",
+            "Pandan tan sa a, lave fèy zepina yo 2 fwa nan dlo pou retire tout sab."
+          ]
+        },
+        {
+          "title": "Sote zepina a ak lay (4 minit)",
+          "substeps": [
+            "Chofe 1 kuyè lwil nan yon pwel sou dife mwayen epi fè lay ak zonyon tounen 1 minit.",
+            "Ajoute zepina a epi brase 4 minit jiskaske fèy yo fonn epi dlo a evapore."
+          ]
+        },
+        {
+          "title": "Melanje ze yo epi sèvi (2 minit)",
+          "substeps": [
+            "Kase ze yo dirèkteman sou zepina a epi brase vit pandan 2 minit jiskaske yo kwit.",
+            "Sèvi cho ak diri blan an."
+          ]
+        }
       ],
       "fr": [
-        "Faites cuire le riz blanc pendant 18 minutes.",
-        "Faites revenir ail et oignon, ajoutez les épinards rincés 4 minutes.",
-        "Incorporez les œufs, remuez 2 minutes et servez avec le riz."
+        {
+          "title": "Cuire le riz et laver les épinards (18 min)",
+          "substeps": [
+            "Rincez le riz et faites-le cuire 18 minutes dans 2 verres d'eau salée à feu très doux.",
+            "Pendant ce temps, rincez les épinards deux fois pour retirer toute trace de terre."
+          ]
+        },
+        {
+          "title": "Faire tomber les épinards (4 min)",
+          "substeps": [
+            "Faites revenir l'ail et l'oignon 1 minute dans 1 c. à s. d'huile à feu moyen.",
+            "Ajoutez les épinards et faites sauter 4 minutes jusqu'à ce qu'ils fondent et rendent leur eau."
+          ]
+        },
+        {
+          "title": "Incorporer les œufs et servir (2 min)",
+          "substeps": [
+            "Cassez les œufs directement sur les épinards et remuez 2 minutes jusqu'à cuisson.",
+            "Servez immédiatement avec le riz blanc."
+          ]
+        }
       ]
     }
   },
@@ -622,16 +1268,65 @@
     ],
     "steps": {
       "ht": [
-        "Netwaye poul la ak sitwon, epis li ak lay ak yon ti sèl.",
-        "Dore poul la nan 1 kuyè lwil, ajoute zonyon ak pat tomat.",
-        "Mete 1 tas dlo, kouvri epi kite mijote 25 minit.",
-        "Sèvi cho ak diri blan."
+        {
+          "title": "Netwaye epi epis poul la (5 minit)",
+          "substeps": [
+            "Fwote moso poul yo ak ji sitwon, rense yo epi siye yo.",
+            "Mase poul la ak lay kraze ak yon ti sèl epi kite l pran gou 5 minit."
+          ]
+        },
+        {
+          "title": "Dore poul la pou bèl koulè (6 minit)",
+          "substeps": [
+            "Chofe 1 kuyè lwil sou dife mwayen-fò epi depoze moso poul yo.",
+            "Dore yo 3 minit chak bò jiskaske po a pran yon bèl koulè mawon dore.",
+            "Ajoute zonyon koupe ak 1 kuyè pat tomat epi brase 1 minit."
+          ]
+        },
+        {
+          "title": "Mijote sòs poul la (25 minit)",
+          "substeps": [
+            "Vide 1 vè dlo, grate fon chodyè a pou pran tout gou a epi kouvri.",
+            "Bese dife a dous epi kite poul la mijote 25 minit jiskaske vyann nan byen kwit e sòs la epè."
+          ]
+        },
+        {
+          "title": "Kwit diri blan an epi sèvi (18 minit)",
+          "substeps": [
+            "Pandan poul la ap mijote, kwit diri blan an nan 2 vè dlo pandan 18 minit.",
+            "Sèvi poul la ak sòs dore l la sou diri blan cho a."
+          ]
+        }
       ],
       "fr": [
-        "Nettoyez le poulet au citron vert, assaisonnez d'ail et de sel.",
-        "Faites dorer dans 1 c. à s. d'huile, ajoutez oignon et pâte de tomate.",
-        "Ajoutez 1 tasse d'eau, couvrez et laissez mijoter 25 minutes.",
-        "Servez chaud avec du riz blanc."
+        {
+          "title": "Nettoyer et assaisonner le poulet (5 min)",
+          "substeps": [
+            "Frottez les morceaux de poulet au citron vert, rincez puis épongez.",
+            "Massez avec l'ail écrasé et un peu de sel, puis laissez reposer 5 minutes."
+          ]
+        },
+        {
+          "title": "Faire dorer le poulet (6 min)",
+          "substeps": [
+            "Chauffez 1 c. à s. d'huile à feu moyen-vif et saisissez le poulet 3 minutes par face jusqu'à belle coloration.",
+            "Ajoutez l'oignon émincé et 1 c. à s. de pâte de tomate, puis remuez 1 minute."
+          ]
+        },
+        {
+          "title": "Laisser mijoter en sauce (25 min)",
+          "substeps": [
+            "Versez 1 verre d'eau en grattant les sucs au fond de la marmite.",
+            "Couvrez et laissez mijoter 25 minutes à feu doux jusqu'à ce que la viande soit tendre et la sauce nappante."
+          ]
+        },
+        {
+          "title": "Cuire le riz blanc et servir (18 min)",
+          "substeps": [
+            "En parallèle, faites cuire le riz blanc 18 minutes dans 2 verres d'eau.",
+            "Servez le poulet et sa sauce bien chauds sur le riz."
+          ]
+        }
       ]
     }
   },
@@ -658,16 +1353,52 @@
     ],
     "steps": {
       "ht": [
-        "Netwaye pwason an ak ji sitwon, mete lay ak yon ti sèl.",
-        "Mete pwason an nan yon chodyè ak zonyon, tomat ak 1 tas dlo.",
-        "Kouvri epi kwit 15 minit sou dife mwayen.",
-        "Sèvi ak bannann bouyi."
+        {
+          "title": "Prepare pwason an ak epis yo (5 minit)",
+          "substeps": [
+            "Netwaye pwason an ak mwatye sitwon, rense l epi fè 2 ti kou sou kote yo.",
+            "Fwote l ak lay kraze ak yon ti sèl epi kite l pran gou 5 minit."
+          ]
+        },
+        {
+          "title": "Bouyi bannann yo (15 minit)",
+          "substeps": [
+            "Kale bannann yo, koupe yo an moso epi bouyi yo nan dlo sale pandan 15 minit.",
+            "Koule dlo a epi kenbe yo cho."
+          ]
+        },
+        {
+          "title": "Kwit pwason an nan bouyon leje (15 minit)",
+          "substeps": [
+            "Depoze pwason an nan yon chodyè ak zonyon koupe, tomat ak 1 vè dlo.",
+            "Kouvri epi kwit 15 minit sou dife mwayen san vire l twòp pou chè a pa kraze.",
+            "Wouze l ak rès ji sitwon an epi sèvi cho ak bannann bouyi a."
+          ]
+        }
       ],
       "fr": [
-        "Nettoyez le poisson au citron vert, assaisonnez avec l'ail et un peu de sel.",
-        "Placez dans une casserole avec oignon, tomate et 1 tasse d'eau.",
-        "Couvrez et laissez pocher 15 minutes à feu moyen.",
-        "Servez accompagné de banane plantain bouillie."
+        {
+          "title": "Préparer et assaisonner le poisson (5 min)",
+          "substeps": [
+            "Nettoyez le poisson avec la moitié du citron vert, rincez puis incisez légèrement les flancs.",
+            "Frottez avec l'ail écrasé et un peu de sel, puis laissez reposer 5 minutes."
+          ]
+        },
+        {
+          "title": "Faire bouillir les bananes (15 min)",
+          "substeps": [
+            "Épluchez et coupez les bananes en tronçons, puis faites-les bouillir 15 minutes dans de l'eau salée.",
+            "Égouttez et gardez au chaud."
+          ]
+        },
+        {
+          "title": "Pocher le poisson en court-bouillon (15 min)",
+          "substeps": [
+            "Placez le poisson dans une casserole avec l'oignon émincé, la tomate en dés et 1 verre d'eau.",
+            "Couvrez et laissez pocher 15 minutes à feu moyen sans trop le manipuler pour garder la chair intacte.",
+            "Arrosez du reste de jus de citron vert et servez avec la banane bouillie."
+          ]
+        }
       ]
     }
   },
@@ -695,16 +1426,52 @@
     ],
     "steps": {
       "ht": [
-        "Bouyi joumou a jiskaske li mou epi kraze l byen fin.",
-        "Mete joumou kraze a nan 4 tas dlo ak kawòt, chou, zonyon ak lay.",
-        "Apre 15 minit, kase espageti yo an ti moso epi mete yo ladan.",
-        "Kwit 10 minit ankò, ajoute kèk gout sitwon epi sèvi cho."
+        {
+          "title": "Bouyi epi kraze joumou a (18 minit)",
+          "substeps": [
+            "Kale joumou a, retire grenn yo epi koupe l an gwo kib.",
+            "Bouyi l 18 minit jiskaske l kraze fasil ak yon fouchèt, apresa redui l an pire byen lis."
+          ]
+        },
+        {
+          "title": "Kwit legim yo nan baz joumou a (15 minit)",
+          "substeps": [
+            "Delye pire joumou a nan 4 vè dlo nan yon gwo chodyè sou dife mwayen.",
+            "Ajoute kawòt an rondèl, chou koupe, zonyon, lay kraze ak yon ti sèl epi kite bouyi 15 minit."
+          ]
+        },
+        {
+          "title": "Ajoute espageti yo epi fini soup la (10 minit)",
+          "substeps": [
+            "Kase espageti yo an ti moso 3 cm epi vide yo nan soup la.",
+            "Kwit 10 minit sou dife mwayen-dous pandan w ap brase pou pat la pa kole anba.",
+            "Etenn dife a, ajoute kèk gout ji sitwon epi sèvi byen cho."
+          ]
+        }
       ],
       "fr": [
-        "Faites bouillir le giraumon jusqu'à tendreté puis réduisez-le en purée.",
-        "Diluez dans 4 tasses d'eau avec carottes, chou, oignon et ail.",
-        "Après 15 minutes, ajoutez les spaghetti cassés en petits morceaux.",
-        "Poursuivez 10 minutes, ajoutez un filet de citron vert et servez chaud."
+        {
+          "title": "Cuire et réduire le giraumon en purée (18 min)",
+          "substeps": [
+            "Épluchez le giraumon, retirez les graines et coupez-le en gros cubes.",
+            "Faites bouillir 18 minutes jusqu'à ce qu'il soit fondant, puis écrasez-le en purée fine."
+          ]
+        },
+        {
+          "title": "Mijoter les légumes dans le bouillon (15 min)",
+          "substeps": [
+            "Délayez la purée dans 4 verres d'eau dans une grande marmite à feu moyen.",
+            "Ajoutez carottes en rondelles, chou émincé, oignon, ail écrasé et sel, puis laissez mijoter 15 minutes."
+          ]
+        },
+        {
+          "title": "Ajouter les spaghetti et parfumer (10 min)",
+          "substeps": [
+            "Cassez les spaghetti en petits tronçons et versez-les dans la soupe.",
+            "Cuisez 10 minutes à feu moyen-doux en remuant pour éviter que les pâtes n'attachent.",
+            "Hors du feu, ajoutez un filet de citron vert et servez bien chaud."
+          ]
+        }
       ]
     }
   },
@@ -732,14 +1499,50 @@
     ],
     "steps": {
       "ht": [
-        "Koupe bannann, patat ak kawòt an moso, mete bouyi nan 4 tas dlo ak lay ak zonyon.",
-        "Apre 20 minit, ajoute zepina a ak kèk gout sitwon.",
-        "Kite mijote 8 minit epi sèvi byen cho."
+        {
+          "title": "Prepare viv yo ak legim yo",
+          "substeps": [
+            "Kale bannann, patat ak kawòt la epi koupe yo an moso menm gwosè pou yo kwit ansanm.",
+            "Lave zepina a byen epi koupe zonyon ak lay la."
+          ]
+        },
+        {
+          "title": "Bouyi viv yo nan bouyon an (20 minit)",
+          "substeps": [
+            "Mete bannann, patat, kawòt, zonyon ak lay nan 4 vè dlo ak yon ti sèl.",
+            "Kouvri sou dife mwayen epi kite l bouyi 20 minit jiskaske patat la kòmanse mou."
+          ]
+        },
+        {
+          "title": "Ajoute zepina a ak sitwon an (8 minit)",
+          "substeps": [
+            "Mete fèy zepina yo nan bouyon cho a epi kite l mijote 8 minit sou dife dous.",
+            "Ajoute kèk gout ji sitwon anvan w etenn dife a epi sèvi cho nan bòl."
+          ]
+        }
       ],
       "fr": [
-        "Coupez banane, patate douce et carotte, faites bouillir dans 4 tasses d'eau avec ail et oignon.",
-        "Au bout de 20 minutes, ajoutez les épinards et un filet de citron.",
-        "Laissez mijoter 8 minutes et servez bien chaud."
+        {
+          "title": "Préparer les vivres et légumes",
+          "substeps": [
+            "Épluchez la banane, la patate douce et la carotte, puis coupez-les en morceaux de taille égale.",
+            "Rincez bien les épinards et émincez oignon et ail."
+          ]
+        },
+        {
+          "title": "Cuire le bouillon de vivres (20 min)",
+          "substeps": [
+            "Placez banane, patate douce, carotte, oignon et ail dans 4 verres d'eau légèrement salée.",
+            "Couvrez et faites bouillir 20 minutes à feu moyen jusqu'à ce que la patate douce soit tendre."
+          ]
+        },
+        {
+          "title": "Ajouter les épinards et le citron (8 min)",
+          "substeps": [
+            "Incorporez les épinards et laissez mijoter 8 minutes à feu doux.",
+            "Ajoutez un filet de citron vert hors du feu et servez bien chaud."
+          ]
+        }
       ]
     }
   },
@@ -765,14 +1568,52 @@
     ],
     "steps": {
       "ht": [
-        "Kale epi bouyi patat yo pandan 20 minit.",
-        "Tranpe aran sò a 10 minit pou retire sèl, file l epi sote l ak zonyon ak tomat.",
-        "Sèvi sòs aran sò a sou patat bouyi a."
+        {
+          "title": "Bouyi patat yo (20 minit)",
+          "substeps": [
+            "Kale patat yo epi koupe yo an gwo moso.",
+            "Mete yo bouyi nan dlo ki kouvri yo pandan 20 minit jiskaske yo mou, apresa koule dlo a."
+          ]
+        },
+        {
+          "title": "Retire sèl nan aran sò a (10 minit)",
+          "substeps": [
+            "Pandan patat la ap bouyi, tranpe aran sò a 10 minit nan dlo tyèd.",
+            "Rense l, retire zo ak po epi file chè a an ti moso."
+          ]
+        },
+        {
+          "title": "Prepare sòs aran sò a epi sèvi (5 minit)",
+          "substeps": [
+            "Chofe 1 kuyè lwil sou dife mwayen, fè zonyon ak tomat tounen 2 minit.",
+            "Ajoute aran sò a ak 2 kuyè dlo epi kite l mijote 3 minit (pa bezwen mete sèl).",
+            "Sèvi sòs cho a sou patat bouyi yo."
+          ]
+        }
       ],
       "fr": [
-        "Épluchez et faites bouillir les patates douces 20 minutes.",
-        "Dessalez le hareng 10 minutes, émiettez-le et faites-le revenir avec oignon et tomate.",
-        "Servez la sauce sur les patates douces chaudes."
+        {
+          "title": "Cuire les patates douces (20 min)",
+          "substeps": [
+            "Épluchez les patates douces et coupez-les en gros morceaux.",
+            "Faites-les bouillir 20 minutes dans de l'eau à hauteur jusqu'à tendreté, puis égouttez."
+          ]
+        },
+        {
+          "title": "Dessaler le hareng saur (10 min)",
+          "substeps": [
+            "Pendant la cuisson des patates, faites tremper le hareng 10 minutes dans de l'eau tiède.",
+            "Rincez-le, retirez peau et arêtes puis émiettez la chair."
+          ]
+        },
+        {
+          "title": "Préparer la sauce et servir (5 min)",
+          "substeps": [
+            "Faites revenir l'oignon et la tomate 2 minutes dans 1 c. à s. d'huile à feu moyen.",
+            "Ajoutez le hareng et 2 c. à s. d'eau, puis laissez mijoter 3 minutes sans saler.",
+            "Nappez les patates douces chaudes de cette sauce."
+          ]
+        }
       ]
     }
   },
@@ -798,12 +1639,50 @@
     ],
     "steps": {
       "ht": [
-        "Koupe zaboka ak tomat an kib, koupe zonyon an fen.",
-        "Melanje tout ansanm ak ji sitwon ak yon ti sèl epi sèvi fre."
+        {
+          "title": "Koupe legim ak fwi yo",
+          "substeps": [
+            "Koupe zaboka a an de, retire grenn nan epi koupe chè a an bèl kib.",
+            "Koupe tomat la an kib menm gwosè epi koupe zonyon an an laniyè byen fen."
+          ]
+        },
+        {
+          "title": "Adousi zonyon an ak sitwon (2 minit)",
+          "substeps": [
+            "Mete zonyon an nan yon bòl ak ji mwatye sitwon an ak yon pense sèl.",
+            "Kite l repoze 2 minit pou zonyon an vin mwens pike."
+          ]
+        },
+        {
+          "title": "Melanje dousman epi sèvi fre",
+          "substeps": [
+            "Ajoute tomat ak zaboka a nan bòl la.",
+            "Vire tout ansanm dousman ak yon kiyè pou pa kraze zaboka a epi sèvi touswit."
+          ]
+        }
       ],
       "fr": [
-        "Coupez l'avocat et la tomate en dés, émincez l'oignon.",
-        "Assaisonnez avec le jus de citron vert et une pincée de sel puis servez frais."
+        {
+          "title": "Couper les ingrédients",
+          "substeps": [
+            "Ouvrez l'avocat, retirez le noyau et taillez la chair en cubes réguliers.",
+            "Coupez la tomate en dés et émincez l'oignon très finement."
+          ]
+        },
+        {
+          "title": "Adoucir l'oignon au citron vert (2 min)",
+          "substeps": [
+            "Placez l'oignon dans un bol avec le jus du demi-citron vert et une pincée de sel.",
+            "Laissez reposer 2 minutes pour adoucir son piquant."
+          ]
+        },
+        {
+          "title": "Mélanger délicatement et servir frais",
+          "substeps": [
+            "Ajoutez les dés de tomate et d'avocat dans le bol.",
+            "Mélangez délicatement à la cuillère sans écraser l'avocat et servez aussitôt."
+          ]
+        }
       ]
     }
   },
@@ -830,14 +1709,50 @@
     ],
     "steps": {
       "ht": [
-        "Kwit diri blan an pandan 18 minit.",
-        "Sote kribich yo ak lay, piman dous ak 1 kuyè lwil pandan 5 minit.",
-        "Ajoute ji sitwon epi sèvi sou diri a."
+        {
+          "title": "Kwit diri blan an (18 minit)",
+          "substeps": [
+            "Lave diri a epi kwit li nan 2 vè dlo ak yon ti sèl sou dife tou piti pandan 18 minit.",
+            "Pandan tan sa a, netwaye kribich yo epi siye yo pou yo dore byen."
+          ]
+        },
+        {
+          "title": "Sote piman dous ak kribich yo (5 minit)",
+          "substeps": [
+            "Chofe 1 kuyè lwil sou dife mwayen-fò, fè piman dous koupe ak lay tounen 1 minit.",
+            "Ajoute kribich yo epi sote yo 4 minit jiskaske yo vin woz klè (pa kwit yo twò lontan pou yo rete tandi)."
+          ]
+        },
+        {
+          "title": "Wouze ak sitwon epi sèvi",
+          "substeps": [
+            "Etenn dife a epi peze ji mwatye sitwon an sou kribich cho yo.",
+            "Sèvi touswit sou diri blan an ak tout ti ji lay la."
+          ]
+        }
       ],
       "fr": [
-        "Faites cuire le riz blanc 18 minutes.",
-        "Faites sauter les crevettes avec ail et poivron dans 1 c. à s. d'huile pendant 5 minutes.",
-        "Arrosez de jus de citron vert et servez sur le riz."
+        {
+          "title": "Cuire le riz et préparer les crevettes (18 min)",
+          "substeps": [
+            "Faites cuire le riz blanc 18 minutes dans 2 verres d'eau salée à feu très doux.",
+            "Pendant ce temps, nettoyez et épongez bien les crevettes pour qu'elles saisissent vite."
+          ]
+        },
+        {
+          "title": "Sauter les crevettes à l'ail (5 min)",
+          "substeps": [
+            "Chauffez 1 c. à s. d'huile à feu moyen-vif et faites revenir le poivron émincé et l'ail 1 minute.",
+            "Ajoutez les crevettes et faites sauter 4 minutes jusqu'à ce qu'elles deviennent bien roses (sans surcuire)."
+          ]
+        },
+        {
+          "title": "Parfumer au citron vert et servir",
+          "substeps": [
+            "Hors du feu, arrosez les crevettes du jus de citron vert.",
+            "Servez aussitôt sur le riz blanc avec le jus parfumé."
+          ]
+        }
       ]
     }
   },
@@ -864,14 +1779,64 @@
     ],
     "steps": {
       "ht": [
-        "Koupe bannann vèt an tranch epè, fri yo 4 minit, peze yo plat epi refri yo 2 minit.",
-        "Rape kawòt ak chou, melanje ak ji sitwon pou yon pikliz rapid.",
-        "Sèvi bannann peze yo ak ze bouyi oswa fri epi salad chou a."
+        {
+          "title": "Prepare salad chou pikliz rapid la",
+          "substeps": [
+            "Koupe chou a byen fen epi rape kawòt la nan yon bòl.",
+            "Peze ji mwatye sitwon an ak yon pense sèl anlè yo, melanje byen epi kite l tranpe pandan w ap kwit bannann nan."
+          ]
+        },
+        {
+          "title": "Premye fri bannann vèt yo (4 minit)",
+          "substeps": [
+            "Kale bannann vèt yo epi koupe yo an tranch epè (3 cm).",
+            "Chofe lwil la sou dife mwayen epi fri moso bannann yo 4 minit jiskaske yo vin jòn klè epi mou anndan."
+          ]
+        },
+        {
+          "title": "Peze epi refri pou yo vin kroustiyan (2 minit)",
+          "substeps": [
+            "Retire bannann yo, peze chak moso plat ak anba yon vè oswa yon ti planch.",
+            "Tranpe yo rapidman nan yon ti dlo sèl si w vle, apresa refri yo 2 minit sou dife mwayen-fò jiskaske bor yo dore e kroustiyan."
+          ]
+        },
+        {
+          "title": "Kwit ze yo epi sèvi",
+          "substeps": [
+            "Kwit ze yo bouyi (10 minit) oswa fri rapidman selon preferans ou.",
+            "Sèvi bannann peze cho yo ak ze yo epi salad chou kroustiyan an."
+          ]
+        }
       ],
       "fr": [
-        "Coupez les bananes vertes en tronçons, faites frire 4 min, écrasez puis dorez 2 min.",
-        "Râpez chou et carotte, assaisonnez au citron vert pour un pikliz express.",
-        "Servez les bananes pesées avec les œufs et la salade croquante."
+        {
+          "title": "Préparer la salade de chou express",
+          "substeps": [
+            "Émincez finement le chou et râpez la carotte dans un bol.",
+            "Ajoutez le jus de citron vert et une pincée de sel, mélangez et laissez mariner pendant la cuisson."
+          ]
+        },
+        {
+          "title": "Première cuisson des bananes vertes (4 min)",
+          "substeps": [
+            "Épluchez les bananes vertes et coupez-les en tronçons épais d'environ 3 cm.",
+            "Faites-les frire 4 minutes à feu moyen jusqu'à ce qu'elles deviennent tendres à cœur et légèrement dorées."
+          ]
+        },
+        {
+          "title": "Écraser et dorer les bananes pesées (2 min)",
+          "substeps": [
+            "Retirez les tronçons et aplatissez-les fermement avec le fond d'un verre ou une petite planche.",
+            "Faites-les revenir 2 minutes à feu moyen-vif jusqu'à ce qu'elles soient bien dorées et croustillantes."
+          ]
+        },
+        {
+          "title": "Cuire les œufs et dresser",
+          "substeps": [
+            "Faites cuire les œufs durs (10 minutes) ou au plat selon votre préférence.",
+            "Servez les bananes pesées chaudes avec les œufs et la salade de chou croquante."
+          ]
+        }
       ]
     }
   }

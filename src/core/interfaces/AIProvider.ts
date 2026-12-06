@@ -33,6 +33,7 @@ export interface ProposeCustomMealParams {
   prompt: string;
   locale: SupportedLocale;
   pantryNames: string[];
+  customPantryNames?: string[];
   profile: UserNutritionProfile;
   userName?: string;
   householdSize: number;

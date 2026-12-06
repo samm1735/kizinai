@@ -21,5 +21,28 @@
   "inListBadge": "Nan lis la ({{qty}})",
   "syncToPantryBtn": "Mete sa m achte yo nan gadmanje",
   "syncSuccess": "{{count}} atik ajoute nan gadmanje ou!",
-  "syncSuccessNone": "Atik koche yo retire nan lis kous la."
+  "syncSuccessNone": "Atik koche yo retire nan lis kous la.",
+  "packSummaryOne": "1 pakè ({{totalUnits}} inite)",
+  "packSummaryMany": "{{packs}} pakè ({{totalUnits}} inite)",
+  "editModalTitle": "Modifye pri ak fòma achte",
+  "stapleFormatLabel": "Fòma nan mache a",
+  "openUnits": {
+    "asNeeded": "Selon bezwen",
+    "pack": "Pakè",
+    "pound": "Liv",
+    "bottle": "Boutèy"
+  },
+  "openUnitQuantity": {
+    "pack": "1 pakè",
+    "pound": "1 liv",
+    "bottle": "1 boutèy"
+  },
+  "buyModeLabel": "Mòd achte",
+  "buyModeUnit": "Inite",
+  "buyModePack": "Pakè",
+  "packSizeLabel": "Konbyen inite nan yon pakè?",
+  "unitPriceLabel": "Pri pa {{unit}} ({{currency}})",
+  "packPriceLabel": "Pri pou 1 pakè ({{currency}})",
+  "staplePriceLabel": "Pri estime ({{currency}})",
+  "estimatedLineTotal": "Total estime pou atik sa a"
 }

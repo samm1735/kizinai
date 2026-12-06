@@ -4,6 +4,7 @@ import {
   CookingHistoryEntry,
   CustomIngredient,
   IngredientMediaOverride,
+  IngredientPackaging,
   LocalPriceOverride,
   MealPlanEntry,
   PantryItem,
@@ -35,6 +36,10 @@ export interface DataRepository {
   // Custom Local Prices (HTG)
   getLocalPrices(): Promise<LocalPriceOverride[]>;
   setLocalPrice(ingredientId: string, priceHTG: number): Promise<void>;
+
+  // Ingredient Packaging (Unit vs. Pack & Open Staple Units)
+  getIngredientPackaging(): Promise<IngredientPackaging[]>;
+  setIngredientPackaging(packaging: IngredientPackaging): Promise<void>;
 
   // Custom Unlisted Ingredients
   getCustomIngredients(): Promise<CustomIngredient[]>;

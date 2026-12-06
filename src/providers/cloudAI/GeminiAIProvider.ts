@@ -7,10 +7,12 @@ import {
 import {
   AICustomMealProposal,
   BilingualList,
+  BilingualSteps,
   BilingualText,
   KitchenEquipment,
   ParsedQueryIntent,
   Recipe,
+  RecipeStep,
   UserNutritionProfile,
 } from "../../core/interfaces/types";
 import { OfflineAIProvider } from "../offlineAI/OfflineAIProvider";
@@ -113,6 +115,49 @@ function toBilingualList(value: unknown): BilingualList {
   return { ht: [], fr: [] };
 }
 
+function toRecipeStepArray(value: unknown, isCreole: boolean): RecipeStep[] {
+  if (!Array.isArray(value)) return [];
+  const clean = (text: string) =>
+    isCreole ? sanitizeHaitianCreole(text) : text.trim();
+  const steps: RecipeStep[] = [];
+
+  for (const item of value) {
+    if (typeof item === "string") {
+      const text = clean(item);
+      if (text.length > 0) steps.push(text);
+      continue;
+    }
+    if (item && typeof item === "object") {
+      const record = item as Record<string, unknown>;
+      const rawTitle = record.title ?? record.text ?? record.step;
+      const title = typeof rawTitle === "string" ? clean(rawTitle) : "";
+      const substeps = toStringArray(record.substeps).map(clean).filter(Boolean);
+      if (title.length > 0) {
+        steps.push(substeps.length > 0 ? { title, substeps } : { title });
+      }
+    }
+  }
+  return steps;
+}
+
+function toBilingualSteps(value: unknown): BilingualSteps {
+  if (Array.isArray(value)) {
+    const ht = toRecipeStepArray(value, true);
+    const fr = toRecipeStepArray(value, false);
+    return { ht, fr };
+  }
+  if (value && typeof value === "object") {
+    const obj = value as Record<string, unknown>;
+    const rawHt = toRecipeStepArray(obj.ht, true);
+    const rawFr = toRecipeStepArray(obj.fr, false);
+    return {
+      ht: rawHt.length > 0 ? rawHt : toRecipeStepArray(obj.fr, true),
+      fr: rawFr.length > 0 ? rawFr : rawHt,
+    };
+  }
+  return { ht: [], fr: [] };
+}
+
 function toPositiveNumber(value: unknown, fallback: number): number {
   const num = typeof value === "number" ? value : Number(value);
   return Number.isFinite(num) && num > 0 ? Math.round(num) : fallback;
@@ -130,6 +175,7 @@ function buildGeminiPrompt(params: ProposeCustomMealParams): string {
     prompt,
     locale,
     pantryNames,
+    customPantryNames,
     profile,
     userName,
     householdSize,
@@ -163,8 +209,15 @@ function buildGeminiPrompt(params: ProposeCustomMealParams): string {
           : "Pwopoze yon bon resèt ayisyen ekilibre e gou an mòd lib.";
 
   const pantryRuleLine = usePantryOnly
-    ? `- Pantry on hand (prioritize these ingredients): ${pantrySummary}`
+    ? `- Pantry on hand (ACTIVELY incorporate available pantry ingredients using their exact names whenever they fit the dish): ${pantrySummary}`
     : `- Pantry scope (OPEN / PANTRY-FREE MODE): Do NOT restrict the recipe to the user's pantry—propose the best authentic/creative recipe matching their request even if they own none of the ingredients yet (still strictly respect allergies, budget, household size, and Haitian context). (User's current pantry for reference only: ${pantrySummary})`;
+
+  const customPantryLine =
+    customPantryNames && customPantryNames.length > 0
+      ? usePantryOnly
+        ? `- User's custom/specialty pantry items (HIGH PRIORITY — actively feature these by their exact names when fitting the request): ${customPantryNames.join(", ")}`
+        : `- User's custom/specialty pantry items (if requested, preserve their exact names in the ingredients list): ${customPantryNames.join(", ")}`
+      : null;
 
   const conversationBlock =
     recentTurns.length > 0
@@ -194,13 +247,17 @@ function buildGeminiPrompt(params: ProposeCustomMealParams): string {
     `- ALWAYS use "Fig" for sweet yellow banana.`,
     `- ALWAYS use "Anrejistre" for save (NEVER "sove").`,
     `- ALWAYS use "San entènèt" for offline (NEVER "òflayn").`,
-    `- For dry grains, rice, beans, cornmeal, oats, and flour: ALWAYS use authentic Haitian market measurements — in "ht" use "ti mamit", "doum", or "gwo mamit" (NEVER "tas"); in "fr" use "petite marmite", "« doum »", or "grande marmite" (NEVER "tasse").`,
+    `- STRICT MEASUREMENT UNITS (FORBID "tas", "tasse", and "tasses" everywhere in ingredients AND steps):`,
+    `  * For dry grains, rice, beans, cornmeal, oats, and flour: ALWAYS use "ti mamit", "doum", or "gwo mamit" in "ht", and "petite marmite", "« doum »", or "grande marmite" in "fr".`,
+    `  * For water, milk, and other liquids: ALWAYS use "vè" in "ht" (e.g., "2 vè dlo") and "verre" / "verres" in "fr" (e.g., "2 verres d'eau").`,
+    `  * NEVER write "tas", "tasse", or "tasses".`,
     ``,
     `User context:`,
     `- Name: ${userName || "Guest"}`,
     `- Active language: ${locale}`,
     `- Latest request: "${userRequest}"`,
     pantryRuleLine,
+    ...(customPantryLine ? [customPantryLine] : []),
     `- Household servings: ${householdSize}`,
     `- Daily budget: ${profile.dailyBudgetHTG} ${APP_CONFIG.currency.code}`,
     `- Weight goal: ${profile.weightGoal}`,
@@ -222,8 +279,14 @@ function buildGeminiPrompt(params: ProposeCustomMealParams): string {
     `    "fr": ["quantité + unité + ingrédient en français naturel"]`,
     `  },`,
     `  "steps": {`,
-    `    "ht": ["Clear short cooking step 1 in natural Kreyòl", "Step 2"],`,
-    `    "fr": ["Étape claire 1 en français naturel", "Étape 2"]`,
+    `    "ht": [`,
+    `      { "title": "Main step 1 with timing in natural Kreyòl (e.g. 'Kwit diri a (18 minit)')", "substeps": ["Short beginner-friendly sub-step with heat level/visual cue", "Short actionable sub-step 2"] },`,
+    `      { "title": "Main step 2 in natural Kreyòl", "substeps": ["Sub-step 1", "Sub-step 2"] }`,
+    `    ],`,
+    `    "fr": [`,
+    `      { "title": "Étape principale 1 avec durée en français naturel (ex. 'Cuire le riz (18 min)')", "substeps": ["Sous-étape claire avec feu et repère visuel", "Sous-étape pratique 2"] },`,
+    `      { "title": "Étape principale 2 en français naturel", "substeps": ["Sous-étape 1", "Sous-étape 2"] }`,
+    `    ]`,
     `  }`,
     `}`,
   ].join("\n");
@@ -385,7 +448,7 @@ export class GeminiAIProvider implements AIProvider {
 
       const title = toBilingualText(parsed.title);
       const ingredients = toBilingualList(parsed.ingredients);
-      const steps = toBilingualList(parsed.steps);
+      const steps = toBilingualSteps(parsed.steps);
 
       if (
         (!title.ht && !title.fr) ||

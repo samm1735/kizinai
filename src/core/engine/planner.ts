@@ -27,15 +27,41 @@ import {
   toBaseMarmite,
 } from "./units";
 
+function estimateRecipeOutOfPocketHTG(
+  recipe: Recipe,
+  pantryIds: Set<string>,
+  localPriceMap: Record<string, number>,
+  servings: number,
+): number {
+  const scale = servings / Math.max(1, recipe.servings);
+  let missingCost = 0;
+  for (const ing of recipe.ingredients) {
+    if (pantryIds.has(ing.ingredientId)) continue;
+    const unitPrice = getIngredientPriceHTG(ing.ingredientId, localPriceMap);
+    missingCost += unitPrice * ing.quantity * scale;
+  }
+  return Math.round(missingCost);
+}
+
 export function generateMealPlan(params: {
   days: number;
   pantry: PantryItem[];
   profile: UserNutritionProfile;
   localPriceMap: Record<string, number>;
   servings?: number;
+  totalBudgetHTG?: number;
 }): MealPlanEntry[] {
-  const { days, pantry, profile, localPriceMap, servings } = params;
+  const { days, pantry, profile, localPriceMap, servings, totalBudgetHTG } =
+    params;
   const resolvedServings = Math.max(1, Math.round(servings ?? 1));
+  const targetTotalBudget =
+    typeof totalBudgetHTG === "number" &&
+    Number.isFinite(totalBudgetHTG) &&
+    totalBudgetHTG > 0
+      ? totalBudgetHTG
+      : profile.dailyBudgetHTG * days;
+  const perMealBudgetTarget = targetTotalBudget / Math.max(1, days * 3);
+
   const pantryIds = new Set(pantry.map((p) => p.ingredientId));
   const safeRecipes = RECIPES.filter((r) =>
     isRecipeSafeForProfile(r, profile.restrictions),
@@ -58,33 +84,66 @@ export function generateMealPlan(params: {
       const aSameDayPenalty = usedToday.has(a.id) ? -100 : 0;
       const bSameDayPenalty = usedToday.has(b.id) ? -100 : 0;
 
-      const aHits = a.ingredients.filter((i) =>
-        pantryIds.has(i.ingredientId),
-      ).length;
-      const bHits = b.ingredients.filter((i) =>
-        pantryIds.has(i.ingredientId),
-      ).length;
+      const aHitsRatio =
+        a.ingredients.length > 0
+          ? a.ingredients.filter((i) => pantryIds.has(i.ingredientId)).length /
+            a.ingredients.length
+          : 0;
+      const bHitsRatio =
+        b.ingredients.length > 0
+          ? b.ingredients.filter((i) => pantryIds.has(i.ingredientId)).length /
+            b.ingredients.length
+          : 0;
 
       const aGoal =
         profile.weightGoal === "lose"
-          ? -a.caloriesPerServing / 50
+          ? -a.caloriesPerServing / 55
           : profile.weightGoal === "gain"
-            ? a.caloriesPerServing / 50
-            : a.proteinGrams / 5;
+            ? a.caloriesPerServing / 55
+            : a.proteinGrams / 6;
       const bGoal =
         profile.weightGoal === "lose"
-          ? -b.caloriesPerServing / 50
+          ? -b.caloriesPerServing / 55
           : profile.weightGoal === "gain"
-            ? b.caloriesPerServing / 50
-            : b.proteinGrams / 5;
+            ? b.caloriesPerServing / 55
+            : b.proteinGrams / 6;
 
-      const aCost = estimateRecipeCostHTG(a, localPriceMap) / a.servings;
-      const bCost = estimateRecipeCostHTG(b, localPriceMap) / b.servings;
+      const aOutOfPocket = estimateRecipeOutOfPocketHTG(
+        a,
+        pantryIds,
+        localPriceMap,
+        resolvedServings,
+      );
+      const bOutOfPocket = estimateRecipeOutOfPocketHTG(
+        b,
+        pantryIds,
+        localPriceMap,
+        resolvedServings,
+      );
+
+      const aBudgetFit =
+        aOutOfPocket <= perMealBudgetTarget
+          ? 12
+          : -Math.min(45, ((aOutOfPocket - perMealBudgetTarget) / Math.max(50, perMealBudgetTarget)) * 28);
+      const bBudgetFit =
+        bOutOfPocket <= perMealBudgetTarget
+          ? 12
+          : -Math.min(45, ((bOutOfPocket - perMealBudgetTarget) / Math.max(50, perMealBudgetTarget)) * 28);
 
       const aScore =
-        aRepeatPenalty + aSameDayPenalty + aHits * 5 + aGoal - aCost / 60;
+        aRepeatPenalty +
+        aSameDayPenalty +
+        aHitsRatio * 28 +
+        aBudgetFit +
+        aGoal -
+        aOutOfPocket / 45;
       const bScore =
-        bRepeatPenalty + bSameDayPenalty + bHits * 5 + bGoal - bCost / 60;
+        bRepeatPenalty +
+        bSameDayPenalty +
+        bHitsRatio * 28 +
+        bBudgetFit +
+        bGoal -
+        bOutOfPocket / 45;
       return bScore - aScore;
     });
 
@@ -114,6 +173,155 @@ export function generateMealPlan(params: {
   }
 
   return entries;
+}
+
+export function optimizeMealPlanForBudget(params: {
+  mealPlan: MealPlanEntry[];
+  days: number;
+  totalBudgetHTG: number;
+  pantry: PantryItem[];
+  profile: UserNutritionProfile;
+  localPriceMap: Record<string, number>;
+  packagingMap?: Record<string, IngredientPackaging>;
+  doumInTiMamit?: number;
+}): {
+  mealPlan: MealPlanEntry[];
+  outOfPocketHTG: number;
+  fitsBudget: boolean;
+} {
+  const {
+    mealPlan,
+    totalBudgetHTG,
+    pantry,
+    profile,
+    localPriceMap,
+    packagingMap,
+    doumInTiMamit = DEFAULT_DOUM_IN_TI_MAMIT,
+  } = params;
+
+  const computeOutOfPocket = (plan: MealPlanEntry[]): number => {
+    const list = buildSmartShoppingList({
+      mealPlan: plan,
+      pantry,
+      localPriceMap,
+      packagingMap,
+      doumInTiMamit,
+    });
+    return list.reduce((sum, item) => sum + item.estimatedCostHTG, 0);
+  };
+
+  let currentPlan = mealPlan.map((entry) => ({ ...entry }));
+  let currentOutOfPocket = computeOutOfPocket(currentPlan);
+
+  if (currentPlan.length === 0 || currentOutOfPocket <= totalBudgetHTG) {
+    return {
+      mealPlan: currentPlan,
+      outOfPocketHTG: currentOutOfPocket,
+      fitsBudget: currentOutOfPocket <= totalBudgetHTG,
+    };
+  }
+
+  const pantryIds = new Set(pantry.map((p) => p.ingredientId));
+  const safeRecipes = RECIPES.filter((r) =>
+    isRecipeSafeForProfile(r, profile.restrictions),
+  );
+
+  for (let iteration = 0; iteration < 15; iteration++) {
+    if (currentOutOfPocket <= totalBudgetHTG) break;
+
+    // Rank current meal entries from highest estimated cost to lowest
+    const rankedIndices = currentPlan
+      .map((entry, idx) => {
+        const recipe = RECIPE_BY_ID[entry.recipeId];
+        const cost = recipe
+          ? estimateRecipeCostHTG(recipe, localPriceMap, entry.servings)
+          : 0;
+        return { idx, cost };
+      })
+      .sort((a, b) => b.cost - a.cost);
+
+    let improvedInPass = false;
+
+    for (const { idx } of rankedIndices) {
+      const entry = currentPlan[idx];
+      const sameDayRecipeIds = new Set(
+        currentPlan
+          .filter((other, otherIdx) => otherIdx !== idx && other.dayIndex === entry.dayIndex)
+          .map((other) => other.recipeId),
+      );
+
+      const slotSafe = safeRecipes.filter(
+        (r) =>
+          r.id !== entry.recipeId &&
+          !sameDayRecipeIds.has(r.id) &&
+          r.mealTypes.includes(entry.mealType),
+      );
+      const fallbackSafe =
+        slotSafe.length > 0
+          ? slotSafe
+          : safeRecipes.filter(
+              (r) => r.id !== entry.recipeId && !sameDayRecipeIds.has(r.id),
+            );
+
+      if (fallbackSafe.length === 0) continue;
+
+      // Sort alternatives by lowest out-of-pocket missing cost, then lowest full cost
+      const cheapestAlternatives = [...fallbackSafe]
+        .sort((a, b) => {
+          const aMiss = estimateRecipeOutOfPocketHTG(
+            a,
+            pantryIds,
+            localPriceMap,
+            entry.servings,
+          );
+          const bMiss = estimateRecipeOutOfPocketHTG(
+            b,
+            pantryIds,
+            localPriceMap,
+            entry.servings,
+          );
+          if (aMiss !== bMiss) return aMiss - bMiss;
+          return (
+            estimateRecipeCostHTG(a, localPriceMap, entry.servings) -
+            estimateRecipeCostHTG(b, localPriceMap, entry.servings)
+          );
+        })
+        .slice(0, 6);
+
+      let bestCandidateId: string | null = null;
+      let bestCost = currentOutOfPocket;
+
+      for (const candidate of cheapestAlternatives) {
+        const trialPlan = currentPlan.map((item, i) =>
+          i === idx ? { ...item, recipeId: candidate.id } : item,
+        );
+        const trialCost = computeOutOfPocket(trialPlan);
+        if (trialCost < bestCost) {
+          bestCost = trialCost;
+          bestCandidateId = candidate.id;
+        }
+      }
+
+      if (bestCandidateId) {
+        currentPlan = currentPlan.map((item, i) =>
+          i === idx ? { ...item, recipeId: bestCandidateId! } : item,
+        );
+        currentOutOfPocket = bestCost;
+        improvedInPass = true;
+        break;
+      }
+    }
+
+    if (!improvedInPass) {
+      break;
+    }
+  }
+
+  return {
+    mealPlan: currentPlan,
+    outOfPocketHTG: currentOutOfPocket,
+    fitsBudget: currentOutOfPocket <= totalBudgetHTG,
+  };
 }
 
 export function calculateShoppingItemPricing(params: {

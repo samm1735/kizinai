@@ -1,7 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, ScrollView, Text, View } from "react-native";
+import {
+  FlatList,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { AnimatedPressable } from "../../components/AnimatedPressable";
 import { FadeInView } from "../../components/FadeInView";
 import {
@@ -34,26 +40,40 @@ const SLOT_ORDER: Record<MealType, number> = {
   snack: 3,
 };
 
+type BudgetInputMode = "total" | "daily";
+
+function formatNumber(val: number, locale: "ht" | "fr"): string {
+  const rounded = Math.round(val);
+  try {
+    return rounded.toLocaleString(locale === "fr" ? "fr-FR" : "en-US");
+  } catch {
+    return String(rounded);
+  }
+}
+
 export default function PlannerScreen() {
   const router = useRouter();
   const locale = useAppStore((s) => s.locale);
   const weightGoal = useAppStore((s) => s.weightGoal);
   const restrictions = useAppStore((s) => s.restrictions);
   const dailyBudgetHTG = useAppStore((s) => s.dailyBudgetHTG);
+  const setDailyBudgetHTG = useAppStore((s) => s.setDailyBudgetHTG);
 
   const mealPlan = useKitchenStore((s) => s.mealPlan);
+  const shoppingList = useKitchenStore((s) => s.shoppingList);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
   const generateAndSavePlan = useKitchenStore((s) => s.generateAndSavePlan);
   const swapMealInPlan = useKitchenStore((s) => s.swapMealInPlan);
+  const optimizePlanForBudget = useKitchenStore(
+    (s) => s.optimizePlanForBudget,
+  );
   const user = useAuthStore((s) => s.user);
+  const updateProfile = useAuthStore((s) => s.updateProfile);
   const colors = useThemeColors();
 
   const householdSize = user?.householdSize ?? 1;
   const calorieTarget = useMemo(
-    () =>
-      estimateDailyCalories(
-        user ? { ...user, weightGoal } : null,
-      ),
+    () => estimateDailyCalories(user ? { ...user, weightGoal } : null),
     [user, weightGoal],
   );
 
@@ -65,7 +85,15 @@ export default function PlannerScreen() {
 
   const [selectedDays, setSelectedDays] = useState<number>(initialDays);
   const [generating, setGenerating] = useState(false);
+  const [optimizing, setOptimizing] = useState(false);
+  const [alreadyCheapestNotice, setAlreadyCheapestNotice] = useState(false);
   const [swapTarget, setSwapTarget] = useState<MealPlanEntry | null>(null);
+
+  // Editable Budget Modal state
+  const [budgetModalVisible, setBudgetModalVisible] = useState(false);
+  const [budgetMode, setBudgetMode] = useState<BudgetInputMode>("total");
+  const [budgetDraft, setBudgetDraft] = useState("");
+  const [savingBudget, setSavingBudget] = useState(false);
 
   const groupedDays = useMemo(() => {
     const map = new Map<number, MealPlanEntry[]>();
@@ -86,26 +114,58 @@ export default function PlannerScreen() {
       }));
   }, [mealPlan]);
 
-  const { plannedCostHTG, periodBudgetHTG, planDaysCount } = useMemo(() => {
-    const daysCount = groupedDays.length > 0 ? groupedDays.length : selectedDays;
-    let total = 0;
+  const {
+    fullMealValueHTG,
+    outOfPocketHTG,
+    pantrySavedHTG,
+    periodBudgetHTG,
+    activeBudgetDays,
+  } = useMemo(() => {
+    const daysCount =
+      groupedDays.length > 0 ? groupedDays.length : selectedDays;
+    let mealValueTotal = 0;
     for (const entry of mealPlan) {
       const recipe = RECIPE_BY_ID[entry.recipeId];
       if (!recipe) continue;
-      total += estimateRecipeCostHTG(recipe, localPriceMap, entry.servings);
+      mealValueTotal += estimateRecipeCostHTG(
+        recipe,
+        localPriceMap,
+        entry.servings,
+      );
     }
+    const shoppingOutOfPocket =
+      mealPlan.length > 0
+        ? shoppingList.reduce((sum, item) => sum + item.estimatedCostHTG, 0)
+        : 0;
+    const roundedFullValue = Math.round(mealValueTotal);
+    const roundedOutOfPocket = Math.round(shoppingOutOfPocket);
     return {
-      plannedCostHTG: Math.round(total),
+      fullMealValueHTG: roundedFullValue,
+      outOfPocketHTG: roundedOutOfPocket,
+      pantrySavedHTG: Math.max(0, roundedFullValue - roundedOutOfPocket),
       periodBudgetHTG: Math.round(dailyBudgetHTG * daysCount),
-      planDaysCount: daysCount,
+      activeBudgetDays: daysCount,
     };
-  }, [groupedDays.length, selectedDays, mealPlan, localPriceMap, dailyBudgetHTG]);
+  }, [
+    groupedDays.length,
+    selectedDays,
+    mealPlan,
+    shoppingList,
+    localPriceMap,
+    dailyBudgetHTG,
+  ]);
 
-  const isOverBudget = plannedCostHTG > periodBudgetHTG;
-  const budgetRatio =
-    periodBudgetHTG > 0
-      ? Math.min(1, plannedCostHTG / periodBudgetHTG)
-      : 0;
+  const rawBudgetRatio =
+    periodBudgetHTG > 0 ? outOfPocketHTG / periodBudgetHTG : 0;
+  const clampedProgressPct = Math.round(Math.min(1, rawBudgetRatio) * 100);
+  const isOverBudget = mealPlan.length > 0 && outOfPocketHTG > periodBudgetHTG;
+  const overrunHTG = Math.max(0, outOfPocketHTG - periodBudgetHTG);
+  const progressBarColorClass =
+    rawBudgetRatio > 1.0
+      ? "bg-danger"
+      : rawBudgetRatio > 0.8
+        ? "bg-warning"
+        : "bg-primary";
 
   const safeAlternatives = useMemo<Recipe[]>(() => {
     if (!swapTarget) return [];
@@ -117,14 +177,80 @@ export default function PlannerScreen() {
     return safe.sort((a, b) => {
       const aMatchesSlot = a.mealTypes.includes(swapTarget.mealType) ? 1 : 0;
       const bMatchesSlot = b.mealTypes.includes(swapTarget.mealType) ? 1 : 0;
-      return bMatchesSlot - aMatchesSlot;
+      if (bMatchesSlot !== aMatchesSlot) return bMatchesSlot - aMatchesSlot;
+      return (
+        estimateRecipeCostHTG(a, localPriceMap, swapTarget.servings) -
+        estimateRecipeCostHTG(b, localPriceMap, swapTarget.servings)
+      );
     });
-  }, [swapTarget, restrictions]);
+  }, [swapTarget, restrictions, localPriceMap]);
+
+  const openBudgetModal = () => {
+    setBudgetMode("total");
+    setBudgetDraft(String(Math.round(dailyBudgetHTG * activeBudgetDays)));
+    setBudgetModalVisible(true);
+  };
+
+  const handleSwitchBudgetMode = (nextMode: BudgetInputMode) => {
+    if (nextMode === budgetMode) return;
+    const parsed = Number(budgetDraft.replace(",", ".").trim());
+    if (Number.isFinite(parsed) && parsed > 0) {
+      if (nextMode === "daily") {
+        setBudgetDraft(
+          String(Math.max(50, Math.round(parsed / activeBudgetDays))),
+        );
+      } else {
+        setBudgetDraft(String(Math.round(parsed * activeBudgetDays)));
+      }
+    } else {
+      setBudgetDraft(
+        nextMode === "daily"
+          ? String(dailyBudgetHTG)
+          : String(Math.round(dailyBudgetHTG * activeBudgetDays)),
+      );
+    }
+    setBudgetMode(nextMode);
+  };
+
+  const parsedBudgetDraft = Number(budgetDraft.replace(",", ".").trim());
+  const hasValidBudgetDraft =
+    Number.isFinite(parsedBudgetDraft) && parsedBudgetDraft >= 50;
+  const previewDailyHTG = hasValidBudgetDraft
+    ? budgetMode === "total"
+      ? Math.max(50, Math.round(parsedBudgetDraft / activeBudgetDays))
+      : Math.round(parsedBudgetDraft)
+    : dailyBudgetHTG;
+  const previewTotalHTG = hasValidBudgetDraft
+    ? budgetMode === "total"
+      ? Math.round(parsedBudgetDraft)
+      : Math.round(parsedBudgetDraft * activeBudgetDays)
+    : periodBudgetHTG;
+
+  const handleSaveBudget = async () => {
+    if (!hasValidBudgetDraft || savingBudget) return;
+    setSavingBudget(true);
+    try {
+      const nextDaily =
+        budgetMode === "total"
+          ? Math.max(50, Math.round(parsedBudgetDraft / activeBudgetDays))
+          : Math.max(50, Math.round(parsedBudgetDraft));
+      setDailyBudgetHTG(nextDaily);
+      setAlreadyCheapestNotice(false);
+      if (user) {
+        await updateProfile({ dailyBudgetHTG: nextDaily });
+      }
+      setBudgetModalVisible(false);
+    } finally {
+      setSavingBudget(false);
+    }
+  };
 
   const handleGenerate = async () => {
     if (generating) return;
     setGenerating(true);
+    setAlreadyCheapestNotice(false);
     try {
+      const targetTotal = Math.round(dailyBudgetHTG * selectedDays);
       await generateAndSavePlan(
         selectedDays,
         {
@@ -133,14 +259,35 @@ export default function PlannerScreen() {
           dailyBudgetHTG,
         },
         householdSize,
+        targetTotal,
       );
     } finally {
       setGenerating(false);
     }
   };
 
+  const handleOptimizeForBudget = async () => {
+    if (optimizing || mealPlan.length === 0) return;
+    setOptimizing(true);
+    try {
+      const result = await optimizePlanForBudget(
+        activeBudgetDays,
+        periodBudgetHTG,
+        {
+          weightGoal,
+          restrictions,
+          dailyBudgetHTG,
+        },
+      );
+      setAlreadyCheapestNotice(!result.fitsBudget);
+    } finally {
+      setOptimizing(false);
+    }
+  };
+
   const handleSelectSwap = async (newRecipeId: string) => {
     if (!swapTarget) return;
+    setAlreadyCheapestNotice(false);
     await swapMealInPlan(swapTarget.id, newRecipeId);
     setSwapTarget(null);
   };
@@ -194,7 +341,10 @@ export default function PlannerScreen() {
                 return (
                   <AnimatedPressable
                     key={days}
-                    onPress={() => setSelectedDays(days)}
+                    onPress={() => {
+                      setSelectedDays(days);
+                      setAlreadyCheapestNotice(false);
+                    }}
                     className={`flex-1 py-2 rounded-lg items-center ${
                       active ? "bg-card border border-border" : ""
                     }`}
@@ -211,50 +361,150 @@ export default function PlannerScreen() {
               })}
             </View>
 
-            {/* Weekly HTG Planned vs Budget Summary Strip */}
+            {/* Tappable Editable Budget Row */}
+            <AnimatedPressable
+              onPress={openBudgetModal}
+              accessibilityRole="button"
+              className="flex-row items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-primary-soft border border-primary/20"
+            >
+              <View className="flex-row items-center gap-2.5 flex-1">
+                <View className="w-8 h-8 rounded-full bg-primary items-center justify-center shrink-0">
+                  <Ionicons
+                    name="wallet-outline"
+                    size={15}
+                    color={colors.onPrimary}
+                  />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                    {translate(locale, "planner", "myBudgetLabel")}
+                  </Text>
+                  <Text className="text-sm font-extrabold text-primary">
+                    {formatNumber(periodBudgetHTG, locale)}{" "}
+                    {APP_CONFIG.currency.code} /{" "}
+                    {translate(locale, "planner", "daysOption", {
+                      days: activeBudgetDays,
+                    })}
+                  </Text>
+                </View>
+              </View>
+
+              <View className="flex-row items-center gap-1.5">
+                <Text className="text-xs font-semibold text-muted">
+                  ~{formatNumber(dailyBudgetHTG, locale)}{" "}
+                  {translate(locale, "planner", "perDayShort", {
+                    currency: APP_CONFIG.currency.code,
+                  })}
+                </Text>
+                <View className="w-7 h-7 rounded-full bg-card border border-primary/25 items-center justify-center">
+                  <Ionicons
+                    name="pencil-outline"
+                    size={13}
+                    color={colors.primary}
+                  />
+                </View>
+              </View>
+            </AnimatedPressable>
+
+            {/* Out-of-Pocket Shopping Cost vs Budget Progress Bar */}
             {mealPlan.length > 0 && (
-              <View className="p-3 rounded-xl bg-surface border border-border gap-2">
-                <View className="flex-row items-center justify-between gap-2">
-                  <View>
+              <View className="p-3.5 rounded-xl bg-surface border border-border gap-2.5">
+                <View className="flex-row items-start justify-between gap-2">
+                  <View className="flex-1">
                     <Text className="text-[11px] font-bold uppercase tracking-wider text-muted">
-                      {translate(locale, "planner", "plannedCostLabel")}
+                      {translate(locale, "planner", "outOfPocketLabel")}
                     </Text>
-                    <Text className="text-base font-extrabold text-ink">
-                      ~{plannedCostHTG} {APP_CONFIG.currency.code}
+                    <Text
+                      className={`text-lg font-extrabold mt-0.5 ${
+                        isOverBudget ? "text-danger" : "text-ink"
+                      }`}
+                    >
+                      ~{formatNumber(outOfPocketHTG, locale)}{" "}
+                      {APP_CONFIG.currency.code}
                     </Text>
                   </View>
 
                   <View className="items-end">
                     <Text className="text-[11px] font-bold uppercase tracking-wider text-muted">
-                      {translate(locale, "planner", "periodBudgetLabel", {
-                        days: planDaysCount,
-                      })}
+                      {translate(locale, "planner", "fullMealValueLabel")}
                     </Text>
-                    <Text className="text-sm font-extrabold text-primary">
-                      {periodBudgetHTG} {APP_CONFIG.currency.code}
+                    <Text className="text-sm font-bold text-muted mt-0.5">
+                      ~{formatNumber(fullMealValueHTG, locale)}{" "}
+                      {APP_CONFIG.currency.code}
                     </Text>
                   </View>
                 </View>
 
-                <View className="h-1.5 rounded-full bg-border overflow-hidden">
+                {/* 3-State Budget Progress Bar (Navy <= 80%, Amber 80-100%, Red > 100%) */}
+                <View className="h-2.5 rounded-full bg-card border border-border/60 overflow-hidden">
                   <View
-                    className={`h-full rounded-full ${
-                      isOverBudget ? "bg-accent" : "bg-primary"
-                    }`}
-                    style={{ width: `${Math.round(budgetRatio * 100)}%` }}
+                    className={`h-full rounded-full ${progressBarColorClass}`}
+                    style={{ width: `${clampedProgressPct}%` }}
                   />
                 </View>
 
-                <View className="flex-row items-center justify-end">
+                <View className="flex-row flex-wrap items-center justify-between gap-2">
+                  {pantrySavedHTG > 0 ? (
+                    <Badge
+                      label={translate(locale, "planner", "pantrySavedBadge", {
+                        saved: formatNumber(pantrySavedHTG, locale),
+                        currency: APP_CONFIG.currency.code,
+                      })}
+                      icon="basket-outline"
+                      variant="success"
+                    />
+                  ) : (
+                    <View />
+                  )}
+
                   <Badge
                     label={translate(
                       locale,
                       "planner",
-                      isOverBudget ? "overBudget" : "withinBudget",
+                      isOverBudget
+                        ? "overBudget"
+                        : rawBudgetRatio > 0.8
+                          ? "closeToBudget"
+                          : "withinBudget",
                     )}
-                    variant={isOverBudget ? "warning" : "success"}
+                    variant={
+                      isOverBudget
+                        ? "warning"
+                        : rawBudgetRatio > 0.8
+                          ? "accent"
+                          : "success"
+                    }
                   />
                 </View>
+
+                {/* Live Over-Budget Alert Banner + 1-Tap Optimizer */}
+                {isOverBudget && (
+                  <View className="bg-danger/10 border border-danger/30 rounded-xl p-3 gap-2.5 mt-0.5">
+                    <View className="gap-0.5">
+                      <Text className="text-xs font-extrabold text-danger">
+                        {translate(locale, "planner", "overBudgetAlert", {
+                          overrun: formatNumber(overrunHTG, locale),
+                          currency: APP_CONFIG.currency.code,
+                        })}
+                      </Text>
+                      {alreadyCheapestNotice && (
+                        <Text className="text-xs text-muted leading-4">
+                          {translate(locale, "planner", "alreadyCheapestNote")}
+                        </Text>
+                      )}
+                    </View>
+
+                    <AppButton
+                      label={translate(locale, "planner", "optimizeBudgetBtn")}
+                      onPress={handleOptimizeForBudget}
+                      loading={optimizing}
+                      icon="sparkles-outline"
+                      variant="primary"
+                      size="sm"
+                      fullWidth
+                    />
+                  </View>
+                )}
               </View>
             )}
 
@@ -311,6 +561,11 @@ export default function PlannerScreen() {
                   {entries.map((entry) => {
                     const recipe = RECIPE_BY_ID[entry.recipeId];
                     if (!recipe) return null;
+                    const entryCost = estimateRecipeCostHTG(
+                      recipe,
+                      localPriceMap,
+                      entry.servings,
+                    );
 
                     return (
                       <AppCard
@@ -339,16 +594,26 @@ export default function PlannerScreen() {
                             >
                               {recipe.title[locale]}
                             </Text>
-                            <View className="flex-row items-center gap-1 pt-0.5">
-                              <Ionicons
-                                name="time-outline"
-                                size={12}
-                                color={colors.muted}
-                              />
-                              <Text className="text-xs text-muted">
-                                {translate(locale, "common", "status.minutes", {
-                                  count: recipe.prepMinutes,
-                                })}
+                            <View className="flex-row items-center gap-2 pt-0.5">
+                              <View className="flex-row items-center gap-1">
+                                <Ionicons
+                                  name="time-outline"
+                                  size={12}
+                                  color={colors.muted}
+                                />
+                                <Text className="text-xs text-muted">
+                                  {translate(
+                                    locale,
+                                    "common",
+                                    "status.minutes",
+                                    {
+                                      count: recipe.prepMinutes,
+                                    },
+                                  )}
+                                </Text>
+                              </View>
+                              <Text className="text-xs font-semibold text-muted">
+                                • ~{entryCost} {APP_CONFIG.currency.code}
                               </Text>
                             </View>
                           </View>
@@ -373,6 +638,112 @@ export default function PlannerScreen() {
         )}
       </ScrollView>
 
+      {/* Modal: Edit Planner Budget (Total for 3/7 Days OR Per Day) */}
+      <BottomSheetModal
+        visible={budgetModalVisible}
+        onClose={() => setBudgetModalVisible(false)}
+        title={translate(locale, "planner", "editBudgetTitle")}
+        subtitle={translate(locale, "planner", "editBudgetSubtitle", {
+          days: activeBudgetDays,
+        })}
+      >
+        <View className="gap-4 pb-2">
+          {/* Mode Toggle: Total for X days vs Per Day */}
+          <View className="flex-row bg-surface p-1 rounded-xl border border-border gap-1">
+            <AnimatedPressable
+              onPress={() => handleSwitchBudgetMode("total")}
+              className={`flex-1 py-2.5 rounded-lg items-center ${
+                budgetMode === "total" ? "bg-primary" : "bg-transparent"
+              }`}
+            >
+              <Text
+                className={`text-xs font-bold ${
+                  budgetMode === "total" ? "text-on-primary" : "text-muted"
+                }`}
+              >
+                {translate(locale, "planner", "budgetModeTotal", {
+                  days: activeBudgetDays,
+                })}
+              </Text>
+            </AnimatedPressable>
+
+            <AnimatedPressable
+              onPress={() => handleSwitchBudgetMode("daily")}
+              className={`flex-1 py-2.5 rounded-lg items-center ${
+                budgetMode === "daily" ? "bg-primary" : "bg-transparent"
+              }`}
+            >
+              <Text
+                className={`text-xs font-bold ${
+                  budgetMode === "daily" ? "text-on-primary" : "text-muted"
+                }`}
+              >
+                {translate(locale, "planner", "budgetModeDaily")}
+              </Text>
+            </AnimatedPressable>
+          </View>
+
+          {/* Numeric HTG Input */}
+          <View className="gap-1.5">
+            <View className="flex-row items-center bg-surface rounded-xl border border-border px-3.5">
+              <TextInput
+                value={budgetDraft}
+                onChangeText={setBudgetDraft}
+                keyboardType="numeric"
+                placeholder="1500"
+                placeholderTextColor={colors.muted}
+                autoFocus
+                onSubmitEditing={handleSaveBudget}
+                className="flex-1 py-3 text-lg font-extrabold text-ink"
+              />
+              <Text className="text-sm font-bold text-muted">
+                {APP_CONFIG.currency.code}
+              </Text>
+            </View>
+
+            {/* Live Cross-Conversion Preview */}
+            <View className="flex-row items-center justify-between px-3 py-2 rounded-xl bg-primary-soft border border-primary/20">
+              <Text className="text-xs font-semibold text-ink">
+                {budgetMode === "total"
+                  ? translate(locale, "planner", "dailyBudget")
+                  : translate(locale, "planner", "periodBudgetLabel", {
+                      days: activeBudgetDays,
+                    })}
+              </Text>
+              <Text className="text-xs font-extrabold text-primary">
+                {budgetMode === "total"
+                  ? `~${formatNumber(previewDailyHTG, locale)} ${translate(
+                      locale,
+                      "planner",
+                      "perDayShort",
+                      { currency: APP_CONFIG.currency.code },
+                    )}`
+                  : `${formatNumber(previewTotalHTG, locale)} ${APP_CONFIG.currency.code}`}
+              </Text>
+            </View>
+          </View>
+
+          <View className="flex-row items-center gap-2.5 pt-1">
+            <AppButton
+              label={translate(locale, "common", "actions.cancel")}
+              onPress={() => setBudgetModalVisible(false)}
+              variant="secondary"
+              size="md"
+              className="flex-1"
+            />
+            <AppButton
+              label={translate(locale, "common", "actions.save")}
+              onPress={handleSaveBudget}
+              loading={savingBudget}
+              disabled={!hasValidBudgetDraft || savingBudget}
+              variant="primary"
+              size="md"
+              className="flex-1"
+            />
+          </View>
+        </View>
+      </BottomSheetModal>
+
       {/* Modal: Swap Meal with Safe Alternatives */}
       <BottomSheetModal
         visible={swapTarget !== null}
@@ -391,32 +762,50 @@ export default function PlannerScreen() {
               {translate(locale, "planner", "noAlternatives")}
             </Text>
           }
-          renderItem={({ item: recipe }) => (
-            <AnimatedPressable
-              onPress={() => handleSelectSwap(recipe.id)}
-              className="p-3 rounded-xl bg-surface border border-border flex-row items-center gap-3"
-            >
-              <RecipeCover recipe={recipe} size="sm" />
-              <View className="flex-1 gap-1">
-                <Text className="text-sm font-bold text-ink">
-                  {recipe.title[locale]}
-                </Text>
-                <View className="flex-row items-center gap-1">
-                  <Ionicons
-                    name="time-outline"
-                    size={13}
-                    color={colors.muted}
-                  />
-                  <Text className="text-xs text-muted">
-                    {translate(locale, "common", "status.minutes", {
-                      count: recipe.prepMinutes,
-                    })}
+          renderItem={({ item: recipe }) => {
+            const altCost = swapTarget
+              ? estimateRecipeCostHTG(
+                  recipe,
+                  localPriceMap,
+                  swapTarget.servings,
+                )
+              : estimateRecipeCostHTG(recipe, localPriceMap);
+            return (
+              <AnimatedPressable
+                onPress={() => handleSelectSwap(recipe.id)}
+                className="p-3 rounded-xl bg-surface border border-border flex-row items-center gap-3"
+              >
+                <RecipeCover recipe={recipe} size="sm" />
+                <View className="flex-1 gap-1">
+                  <Text className="text-sm font-bold text-ink">
+                    {recipe.title[locale]}
                   </Text>
+                  <View className="flex-row items-center gap-2">
+                    <View className="flex-row items-center gap-1">
+                      <Ionicons
+                        name="time-outline"
+                        size={13}
+                        color={colors.muted}
+                      />
+                      <Text className="text-xs text-muted">
+                        {translate(locale, "common", "status.minutes", {
+                          count: recipe.prepMinutes,
+                        })}
+                      </Text>
+                    </View>
+                    <Text className="text-xs font-bold text-primary">
+                      ~{altCost} {APP_CONFIG.currency.code}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-            </AnimatedPressable>
-          )}
+                <Ionicons
+                  name="chevron-forward"
+                  size={18}
+                  color={colors.muted}
+                />
+              </AnimatedPressable>
+            );
+          }}
         />
       </BottomSheetModal>
     </View>

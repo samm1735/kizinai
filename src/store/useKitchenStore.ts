@@ -4,6 +4,7 @@ import {
   buildSmartShoppingList,
   calculateShoppingItemPricing,
   generateMealPlan,
+  optimizeMealPlanForBudget,
 } from "../core/engine/planner";
 import {
   areMarmiteUnits,
@@ -189,7 +190,13 @@ interface KitchenState {
     days: number,
     profile: UserNutritionProfile,
     servings?: number,
+    totalBudgetHTG?: number,
   ) => Promise<void>;
+  optimizePlanForBudget: (
+    days: number,
+    totalBudgetHTG: number,
+    profile: UserNutritionProfile,
+  ) => Promise<{ outOfPocketHTG: number; fitsBudget: boolean }>;
   swapMealInPlan: (entryId: string, newRecipeId: string) => Promise<void>;
   toggleShoppingChecked: (
     ingredientId: string,
@@ -747,7 +754,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     return saved;
   },
 
-  generateAndSavePlan: async (days, profile, servings) => {
+  generateAndSavePlan: async (days, profile, servings, totalBudgetHTG) => {
     const repo = getDataRepository();
     const mealPlan = generateMealPlan({
       days,
@@ -755,6 +762,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       profile,
       localPriceMap: get().localPriceMap,
       servings,
+      totalBudgetHTG,
     });
     const shoppingList = buildSmartShoppingList({
       mealPlan,
@@ -766,6 +774,35 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     await repo.saveMealPlan(mealPlan);
     await repo.saveShoppingList(shoppingList);
     set({ mealPlan, shoppingList });
+  },
+
+  optimizePlanForBudget: async (days, totalBudgetHTG, profile) => {
+    const repo = getDataRepository();
+    const doumInTiMamit = useAppStore.getState().doumInTiMamit;
+    const result = optimizeMealPlanForBudget({
+      mealPlan: get().mealPlan,
+      days,
+      totalBudgetHTG,
+      pantry: get().pantry,
+      profile,
+      localPriceMap: get().localPriceMap,
+      packagingMap: get().ingredientPackaging,
+      doumInTiMamit,
+    });
+    const shoppingList = buildSmartShoppingList({
+      mealPlan: result.mealPlan,
+      pantry: get().pantry,
+      localPriceMap: get().localPriceMap,
+      packagingMap: get().ingredientPackaging,
+      doumInTiMamit,
+    });
+    await repo.saveMealPlan(result.mealPlan);
+    await repo.saveShoppingList(shoppingList);
+    set({ mealPlan: result.mealPlan, shoppingList });
+    return {
+      outOfPocketHTG: result.outOfPocketHTG,
+      fitsBudget: result.fitsBudget,
+    };
   },
 
   swapMealInPlan: async (entryId, newRecipeId) => {

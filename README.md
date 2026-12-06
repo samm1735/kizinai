@@ -6,7 +6,7 @@
 
 ## Démo en ligne
 
-- **Télécharger l'APK Android (EAS) :** `[https://expo.dev/accounts/samm1735/projects/kizin-ai/builds/0994ff0d-ce92-482b-8146-c5159e121f66]`
+- **Télécharger l'APK Android (EAS) :** [Télécharger KizinAI (.apk)](https://expo.dev/accounts/samm1735/projects/kizin-ai/builds/0994ff0d-ce92-482b-8146-c5159e121f66)
 
 - **Guide utilisateur complet :** [docs.md](./docs.md)
 

@@ -28,7 +28,10 @@
     "pause": "Pòz",
     "reset": "Rekòmanse",
     "timesUp": "Tan an fini!",
-    "stopAlarm": "Kanpe alam nan"
+    "stopAlarm": "Kanpe alam nan",
+    "notificationTitle": "⏱ Tan an fini!",
+    "notificationBodyNamed": "{{recipeTitle}} pare — tcheke chodyè ou!",
+    "notificationBodyDefault": "Minutri kizin ou an fini — tcheke chodyè ou!"
   },
   "recipe": {
     "notFound": "Resèt la pa jwenn.",

@@ -47,7 +47,13 @@
       "expo-sqlite",
       "expo-sharing",
       "expo-audio",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-notifications",
+        {
+          "color": "#25299C"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

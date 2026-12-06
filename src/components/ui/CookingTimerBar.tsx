@@ -1,16 +1,25 @@
 import { Ionicons } from "@expo/vector-icons";
-import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Platform, Text, Vibration, View } from "react-native";
+import {
+  Animated,
+  AppState,
+  Platform,
+  Text,
+  Vibration,
+  View,
+} from "react-native";
 import { translate } from "../../i18n";
+import {
+  cancelCookingTimerNotification,
+  ensureTimerNotificationReady,
+  scheduleCookingTimerNotification,
+} from "../../providers/notifications/timerNotifications";
 import { useAppStore } from "../../store/useAppStore";
 import { useThemeColors } from "../../theme/useThemeColors";
 import { AnimatedPressable } from "../AnimatedPressable";
 import { AppButton } from "./AppButton";
 import { AppCard } from "./AppCard";
 import { Badge } from "./Badge";
-
-const ALARM_SOUND = require("../../../assets/sounds/timer-alarm.wav");
 
 export interface TimerExternalStart {
   minutes: number;
@@ -20,6 +29,7 @@ export interface TimerExternalStart {
 export interface CookingTimerBarProps {
   externalStart?: TimerExternalStart | null;
   cookMinutes?: number;
+  recipeTitle?: string;
   className?: string;
 }
 
@@ -36,14 +46,16 @@ function formatSeconds(totalSeconds: number): string {
 export function CookingTimerBar({
   externalStart,
   cookMinutes = 15,
+  recipeTitle,
   className,
 }: CookingTimerBarProps) {
   const locale = useAppStore((s) => s.locale);
   const colors = useThemeColors();
-  const player = useAudioPlayer(ALARM_SOUND);
 
   const safeCookMinutes =
-    typeof cookMinutes === "number" && Number.isFinite(cookMinutes) && cookMinutes > 0
+    typeof cookMinutes === "number" &&
+    Number.isFinite(cookMinutes) &&
+    cookMinutes > 0
       ? cookMinutes
       : 15;
   const maxSeconds = Math.max(1, Math.round(safeCookMinutes * 4)) * 60;
@@ -54,6 +66,10 @@ export function CookingTimerBar({
   const [running, setRunning] = useState(false);
   const [isAlarmRinging, setIsAlarmRinging] = useState(false);
 
+  const scheduledNotificationIdRef = useRef<string | null>(null);
+  const scheduleRequestSeqRef = useRef(0);
+  const endTimestampRef = useRef<number | null>(null);
+  const runningRef = useRef(false);
   const iosVibrateIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null,
   );
@@ -63,19 +79,6 @@ export function CookingTimerBar({
   const isDecrementDisabled = remainingSeconds <= MIN_TIMER_SECONDS;
   const isIncrementDisabled = remainingSeconds >= maxSeconds;
 
-  // Ensure kitchen alarm can ring even when iOS silent switch is enabled
-  useEffect(() => {
-    setAudioModeAsync({ playsInSilentMode: true }).catch(() => {
-      // Ignore on unsupported runtimes
-    });
-  }, []);
-
-  // Clamp existing timer values if cookMinutes / maxSeconds shrinks
-  useEffect(() => {
-    setInitialSeconds((prev) => Math.min(prev, maxSeconds));
-    setRemainingSeconds((prev) => Math.min(prev, maxSeconds));
-  }, [maxSeconds]);
-
   const stopVibration = useCallback(() => {
     if (iosVibrateIntervalRef.current) {
       clearInterval(iosVibrateIntervalRef.current);
@@ -84,57 +87,99 @@ export function CookingTimerBar({
     Vibration.cancel();
   }, []);
 
-  const stopAudio = useCallback(() => {
-    try {
-      player.loop = false;
-      player.pause();
-      player.seekTo(0).catch(() => {});
-    } catch {
-      // Ignore if native player is already released
+  const cancelPendingNotification = useCallback(() => {
+    scheduleRequestSeqRef.current += 1;
+    const id = scheduledNotificationIdRef.current;
+    scheduledNotificationIdRef.current = null;
+    if (id) {
+      cancelCookingTimerNotification(id).catch(() => {});
     }
-  }, [player]);
+  }, []);
+
+  const scheduleForSeconds = useCallback(
+    async (seconds: number) => {
+      const seq = ++scheduleRequestSeqRef.current;
+      const priorId = scheduledNotificationIdRef.current;
+      scheduledNotificationIdRef.current = null;
+      if (priorId) {
+        await cancelCookingTimerNotification(priorId);
+      }
+      if (seq !== scheduleRequestSeqRef.current) return;
+
+      const ready = await ensureTimerNotificationReady();
+      if (!ready || seq !== scheduleRequestSeqRef.current) return;
+
+      const title = translate(locale, "common", "timer.notificationTitle");
+      const trimmedRecipe = recipeTitle?.trim();
+      const body = trimmedRecipe
+        ? translate(locale, "common", "timer.notificationBodyNamed", {
+            recipeTitle: trimmedRecipe,
+          })
+        : translate(locale, "common", "timer.notificationBodyDefault");
+
+      const newId = await scheduleCookingTimerNotification({
+        seconds,
+        title,
+        body,
+      });
+
+      if (seq !== scheduleRequestSeqRef.current) {
+        if (newId) {
+          await cancelCookingTimerNotification(newId);
+        }
+        return;
+      }
+
+      scheduledNotificationIdRef.current = newId;
+    },
+    [locale, recipeTitle],
+  );
 
   const stopAlarm = useCallback(() => {
     alarmActiveRef.current = false;
     stopVibration();
-    stopAudio();
+    cancelPendingNotification();
     setIsAlarmRinging(false);
-  }, [stopAudio, stopVibration]);
+  }, [cancelPendingNotification, stopVibration]);
 
-  // Continuous chime audio + vibration loop & pulsing animation while alarm is ringing
+  const syncFromWallClock = useCallback(() => {
+    if (!runningRef.current || endTimestampRef.current === null) return;
+    const secsLeft = Math.ceil((endTimestampRef.current - Date.now()) / 1000);
+    if (secsLeft <= 0) {
+      endTimestampRef.current = null;
+      runningRef.current = false;
+      scheduledNotificationIdRef.current = null;
+      setRunning(false);
+      setRemainingSeconds(0);
+      setIsAlarmRinging(true);
+    } else {
+      setRemainingSeconds(secsLeft);
+    }
+  }, []);
+
+  // Clamp existing timer values if cookMinutes / maxSeconds shrinks
+  useEffect(() => {
+    setInitialSeconds((prev) => Math.min(prev, maxSeconds));
+    setRemainingSeconds((prev) => Math.min(prev, maxSeconds));
+    if (runningRef.current && endTimestampRef.current !== null) {
+      const maxEnd = Date.now() + maxSeconds * 1000;
+      if (endTimestampRef.current > maxEnd) {
+        endTimestampRef.current = maxEnd;
+        scheduleForSeconds(maxSeconds).catch(() => {});
+      }
+    }
+  }, [maxSeconds, scheduleForSeconds]);
+
+  // Continuous vibration loop & pulsing visual alarm banner while ringing in foreground
   useEffect(() => {
     if (!isAlarmRinging) {
       alarmActiveRef.current = false;
       stopVibration();
-      stopAudio();
       pulseOpacity.setValue(1);
       return;
     }
 
     alarmActiveRef.current = true;
-
-    // Start looping kitchen chime
-    setAudioModeAsync({ playsInSilentMode: true })
-      .catch(() => {})
-      .finally(() => {
-        if (!alarmActiveRef.current) return;
-        try {
-          player.loop = true;
-          player
-            .seekTo(0)
-            .catch(() => {})
-            .finally(() => {
-              if (!alarmActiveRef.current) return;
-              try {
-                player.play();
-              } catch {
-                // Ignore playback failures on unsupported devices
-              }
-            });
-        } catch {
-          // Ignore if native player is unavailable
-        }
-      });
 
     if (Platform.OS === "android") {
       Vibration.vibrate([0, 600, 300], true);
@@ -165,62 +210,97 @@ export function CookingTimerBar({
       alarmActiveRef.current = false;
       pulseAnim.stop();
       stopVibration();
-      stopAudio();
     };
-  }, [isAlarmRinging, player, pulseOpacity, stopAudio, stopVibration]);
+  }, [isAlarmRinging, pulseOpacity, stopVibration]);
 
-  // Cleanup vibration and audio safely on unmount
+  // Keep wall-clock countdown accurate across app backgrounding / lock screen
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active") {
+        syncFromWallClock();
+      }
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, [syncFromWallClock]);
+
+  // Cleanup vibration on unmount; cancel notification ONLY if paused/reset (keep alive while running)
   useEffect(() => {
     return () => {
       alarmActiveRef.current = false;
       stopVibration();
-      stopAudio();
+      if (!runningRef.current) {
+        cancelPendingNotification();
+      }
     };
-  }, [stopAudio, stopVibration]);
+  }, [cancelPendingNotification, stopVibration]);
 
   // External start from recipe step duration chip (clamped to maxSeconds)
   useEffect(() => {
     if (!externalStart || externalStart.minutes <= 0) return;
-    stopAlarm();
+    alarmActiveRef.current = false;
+    stopVibration();
+    setIsAlarmRinging(false);
+
     const secs = Math.min(maxSeconds, Math.round(externalStart.minutes * 60));
     setInitialSeconds(secs);
     setRemainingSeconds(secs);
+    endTimestampRef.current = Date.now() + secs * 1000;
+    runningRef.current = true;
     setRunning(true);
-  }, [externalStart, maxSeconds, stopAlarm]);
+    scheduleForSeconds(secs).catch(() => {});
+  }, [externalStart, maxSeconds, scheduleForSeconds, stopVibration]);
 
-  // Countdown tick
+  // Wall-clock foreground tick
   useEffect(() => {
     if (!running) return;
     const interval = setInterval(() => {
-      setRemainingSeconds((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setRunning(false);
-          setIsAlarmRinging(true);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+      syncFromWallClock();
+    }, 500);
 
     return () => clearInterval(interval);
-  }, [running]);
+  }, [running, syncFromWallClock]);
 
   const handleToggleRunning = () => {
     if (isAlarmRinging) {
       stopAlarm();
       return;
     }
-    if (remainingSeconds <= 0) {
-      setRemainingSeconds(Math.min(initialSeconds, maxSeconds));
-      setRunning(true);
+
+    if (runningRef.current) {
+      // Pause
+      const secsLeft =
+        endTimestampRef.current !== null
+          ? Math.max(
+              1,
+              Math.ceil((endTimestampRef.current - Date.now()) / 1000),
+            )
+          : remainingSeconds;
+      endTimestampRef.current = null;
+      runningRef.current = false;
+      setRunning(false);
+      setRemainingSeconds(secsLeft);
+      cancelPendingNotification();
       return;
     }
-    setRunning((prev) => !prev);
+
+    // Start
+    const startSecs =
+      remainingSeconds <= 0
+        ? Math.min(initialSeconds, maxSeconds)
+        : remainingSeconds;
+    setRemainingSeconds(startSecs);
+    endTimestampRef.current = Date.now() + startSecs * 1000;
+    runningRef.current = true;
+    setRunning(true);
+    scheduleForSeconds(startSecs).catch(() => {});
   };
 
   const handleReset = () => {
     stopAlarm();
+    endTimestampRef.current = null;
+    runningRef.current = false;
     setRunning(false);
     setRemainingSeconds(Math.min(initialSeconds, maxSeconds));
   };
@@ -228,26 +308,45 @@ export function CookingTimerBar({
   const handleNudge = (deltaMinutes: number) => {
     if (deltaMinutes < 0 && isDecrementDisabled) return;
     if (deltaMinutes > 0 && isIncrementDisabled) return;
-    stopAlarm();
-    const deltaSecs = deltaMinutes * 60;
-    setRemainingSeconds((prev) => {
-      const next = Math.max(
-        MIN_TIMER_SECONDS,
-        Math.min(maxSeconds, prev + deltaSecs),
-      );
-      if (!running) {
-        setInitialSeconds(next);
-      }
-      return next;
-    });
+
+    if (isAlarmRinging) {
+      stopAlarm();
+    }
+
+    const currentSecs =
+      runningRef.current && endTimestampRef.current !== null
+        ? Math.max(0, Math.ceil((endTimestampRef.current - Date.now()) / 1000))
+        : remainingSeconds;
+    const next = Math.max(
+      MIN_TIMER_SECONDS,
+      Math.min(maxSeconds, currentSecs + deltaMinutes * 60),
+    );
+    setRemainingSeconds(next);
+
+    if (runningRef.current) {
+      endTimestampRef.current = Date.now() + next * 1000;
+      scheduleForSeconds(next).catch(() => {});
+    } else {
+      setInitialSeconds(next);
+    }
   };
 
   const handleSelectPreset = (minutes: number) => {
-    stopAlarm();
+    if (isAlarmRinging) {
+      stopAlarm();
+    }
+
     const secs = Math.min(maxSeconds, minutes * 60);
-    setRunning(false);
     setInitialSeconds(secs);
     setRemainingSeconds(secs);
+
+    if (runningRef.current) {
+      endTimestampRef.current = Date.now() + secs * 1000;
+      scheduleForSeconds(secs).catch(() => {});
+    } else {
+      endTimestampRef.current = null;
+      cancelPendingNotification();
+    }
   };
 
   return (
@@ -261,11 +360,7 @@ export function CookingTimerBar({
           className="bg-danger rounded-2xl p-3.5 gap-3"
         >
           <View className="flex-row items-center justify-center gap-2">
-            <Ionicons
-              name="notifications"
-              size={20}
-              color={colors.onAccent}
-            />
+            <Ionicons name="notifications" size={20} color={colors.onAccent} />
             <Text className="text-base font-extrabold text-on-accent text-center">
               {translate(locale, "common", "timer.timesUp")}
             </Text>
@@ -366,10 +461,7 @@ export function CookingTimerBar({
           const presetSecs = mins * 60;
           const exceedsMax = presetSecs > maxSeconds;
           const active =
-            !exceedsMax &&
-            !running &&
-            !isAlarmRinging &&
-            initialSeconds === presetSecs;
+            !exceedsMax && !isAlarmRinging && initialSeconds === presetSecs;
           return (
             <AnimatedPressable
               key={mins}

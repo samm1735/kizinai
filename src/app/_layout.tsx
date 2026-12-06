@@ -4,6 +4,7 @@ import { useColorScheme } from "nativewind";
 import { useEffect } from "react";
 import "../../global.css";
 import { AppSplashScreen } from "../components/AppSplashScreen";
+import { ensureTimerNotificationReady } from "../providers/notifications/timerNotifications";
 import { useAppStore } from "../store/useAppStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { useKitchenStore } from "../store/useKitchenStore";
@@ -29,6 +30,9 @@ export default function RootLayout() {
     });
     hydrateAuth().catch(() => {
       // Prevent unhandled rejection if auth hydration is interrupted
+    });
+    ensureTimerNotificationReady().catch(() => {
+      // Non-blocking notification channel & permission initialization
     });
   }, [hydrateKitchen, hydrateAuth]);
 

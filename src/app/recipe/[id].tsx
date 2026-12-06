@@ -667,6 +667,7 @@ export default function RecipeDetailScreen() {
           <CookingTimerBar
             externalStart={timerTrigger}
             cookMinutes={prepMinutes}
+            recipeTitle={displayTitle}
           />
         </FadeInView>
 

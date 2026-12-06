@@ -28,7 +28,10 @@
     "pause": "Pause",
     "reset": "Réinitialiser",
     "timesUp": "C'est prêt !",
-    "stopAlarm": "Arrêter l'alarme"
+    "stopAlarm": "Arrêter l'alarme",
+    "notificationTitle": "⏱ Temps écoulé !",
+    "notificationBodyNamed": "{{recipeTitle}} est prêt — vérifiez votre cuisson !",
+    "notificationBodyDefault": "Votre minuteur de cuisine est terminé — vérifiez votre cuisson !"
   },
   "recipe": {
     "notFound": "Recette introuvable.",

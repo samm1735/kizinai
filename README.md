@@ -52,10 +52,13 @@ KizinAI propose une application **hors ligne d'abord** (_offline-first_), pensé
 
 - **Framework & langage :** React Native, Expo (SDK 58), Expo Router, TypeScript.
 - **Interface & état :** NativeWind (Tailwind CSS), Zustand.
-- **Stockage, système & IA embarquée :** `expo-sqlite`, `@react-native-async-storage/async-storage`, `expo-notifications`, `expo-image-picker`, `expo-sharing`, `expo-file-system`, `expo-updates`, `llama.rn`.
+- **Stockage, localisation, système & IA embarquée :** `expo-sqlite`, `@react-native-async-storage/async-storage`, `expo-location`, `expo-notifications`, `expo-image-picker`, `expo-sharing`, `expo-file-system`, `expo-updates`, `llama.rn`.
 
 ### Jeux de données
 
+- **World Food Programme (WFP / PAM) — Haiti Food Prices & Markets (2025–2026)** (`src/data/wfpMarketPrices.json`, mis à jour en août 2026) :
+  - **70 marchés réels couvrant les 10 départements d'Haïti** (Ouest, Nord, Artibonite, Sud, Sud-Est, Centre, Grande'Anse, Nord-Est, Nord-Ouest, Nippes), avec prix médians régionaux et nationaux en HTG.
+  - **Détection automatique et 100 % hors ligne du département** par coordonnées GPS via `expo-location` (avec sélection manuelle de secours et message d'information pour les utilisateurs hors d'Haïti).
 - **Base locale structurée et curatée spécialement pour Haïti** (`src/data/ingredients.json`, `recipes.json`, `substitutions.json`, `demoSeed.json`) :
   - **25 recettes haïtiennes et économiques bilingues (`ht`/`fr`)** structurées avec étapes principales et sous-étapes détaillées.
   - **35+ ingrédients locaux** avec synonymes bilingues, allergènes, unités de marché haïtiennes et prix de référence en HTG.

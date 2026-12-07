@@ -15,7 +15,7 @@ import {
 } from "../../core/interfaces/types";
 import { INGREDIENT_BY_ID, RECIPES, SUBSTITUTIONS } from "../../data";
 import { formatUnit } from "../../i18n";
-import { DietaryRestriction } from "../../store/useAppStore";
+import { DietaryRestriction, useAppStore } from "../../store/useAppStore";
 import { useKitchenStore } from "../../store/useKitchenStore";
 
 export const OFFLINE_SMART_COMPOSER_NAME = "offline-smart-composer";
@@ -26,6 +26,9 @@ const NON_VEGETARIAN_IDS = new Set([
   "herring",
   "sausage",
   "shrimp",
+  "goat",
+  "ground_beef",
+  "codfish",
 ]);
 
 const STOP_WORDS = new Set([
@@ -182,6 +185,7 @@ export class OfflineSmartComposer {
 
     const { pantry, localPriceMap, cookingHistory } =
       useKitchenStore.getState();
+    const selectedDepartment = useAppStore.getState().selectedDepartment;
 
     const pantryIds = new Set(pantry.map((item) => item.ingredientId));
     const expiringSoonIds = new Set(
@@ -222,6 +226,7 @@ export class OfflineSmartComposer {
         recipe,
         localPriceMap,
         householdSize,
+        selectedDepartment,
       );
       const costPerServing = scaledCostHTG / householdSize;
 

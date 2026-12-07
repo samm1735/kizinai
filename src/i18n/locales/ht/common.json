@@ -57,7 +57,25 @@
     "deleteConfirmBody": "Plat IA sa a ap efase sou telefòn ou.",
     "permissionDenied": "Otorizasyon kamera oswa galri refize.",
     "shareDishCaption": "Mwen prepare {{title}} ak {{appName}}, ki pral disponib byento pou tout moun!",
-    "shareRecipeFooter": "Prepare ak {{appName}}"
+    "shareRecipeFooter": "Prepare ak {{appName}}",
+    "nutrition": {
+      "title": "Pwofil nitrisyonèl",
+      "tapHint": "Peze pou wè konpatibilite ak nòt yo",
+      "badges": {
+        "vegan": "Vejetalyen",
+        "vegetarian": "Vejetaryen",
+        "gluten_free": "San glitèn",
+        "high_protein": "Rich an pwoteyin",
+        "low_sodium": "Mwens sèl",
+        "keto": "Keto"
+      },
+      "traits": {
+        "fiberPlants": "Fib ak plant",
+        "proteinDensity": "Dansite pwoteyin",
+        "wholeFoods": "Manje natirèl",
+        "lowGlycemic": "Endèks glisemik ba"
+      }
+    }
   },
   "disclaimer": "{{appName}} bay konsèy alimantè jeneral sèlman; li pa ranplase yon doktè oswa yon nitrisyonis."
 }

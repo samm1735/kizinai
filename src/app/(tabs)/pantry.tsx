@@ -136,6 +136,7 @@ export default function PantryScreen() {
   const weightGoal = useAppStore((s) => s.weightGoal);
   const restrictions = useAppStore((s) => s.restrictions);
   const doumInTiMamit = useAppStore((s) => s.doumInTiMamit);
+  const selectedDepartment = useAppStore((s) => s.selectedDepartment);
   const setDailyBudgetHTG = useAppStore((s) => s.setDailyBudgetHTG);
 
   const pantry = useKitchenStore((s) => s.pantry);
@@ -485,6 +486,7 @@ export default function PantryScreen() {
                   item.ingredientId,
                   localPriceMap,
                   customIngredients,
+                  selectedDepartment,
                 );
                 const expiringSoon = isExpiringSoon(item.expiresAt, 3);
                 const daysLeft = getDaysUntilExpiry(item.expiresAt);
@@ -878,6 +880,7 @@ export default function PantryScreen() {
                 ing.id,
                 localPriceMap,
                 customIngredients,
+                selectedDepartment,
               );
 
               return (

@@ -10,6 +10,8 @@ import { Namespace, translate } from "../i18n";
 
 export type WeightGoal = "maintain" | "lose" | "gain";
 
+export type LocationRegionStatus = "unknown" | "in_haiti" | "outside_haiti";
+
 export type DietaryRestriction =
   | "peanuts"
   | "fish"
@@ -32,6 +34,8 @@ interface AppState {
   doumInTiMamit: number;
   favoriteRecipeIds: string[];
   preferOfflineGemma: boolean;
+  selectedDepartment: string;
+  locationRegionStatus: LocationRegionStatus;
 
   setLocale: (locale: SupportedLocale) => void;
   toggleLocale: () => void;
@@ -45,6 +49,8 @@ interface AppState {
   setDoumInTiMamit: (val: number) => void;
   toggleFavorite: (recipeId: string) => void;
   setPreferOfflineGemma: (value: boolean) => void;
+  setSelectedDepartment: (department: string) => void;
+  setLocationRegionStatus: (status: LocationRegionStatus) => void;
   t: (
     namespace: Namespace,
     key: string,
@@ -64,6 +70,8 @@ export const useAppStore = create<AppState>()(
       doumInTiMamit: DEFAULT_DOUM_IN_TI_MAMIT,
       favoriteRecipeIds: [],
       preferOfflineGemma: false,
+      selectedDepartment: "West",
+      locationRegionStatus: "unknown",
 
       setLocale: (locale) => set({ locale }),
       toggleLocale: () =>
@@ -90,6 +98,10 @@ export const useAppStore = create<AppState>()(
             : [...state.favoriteRecipeIds, recipeId],
         })),
       setPreferOfflineGemma: (preferOfflineGemma) => set({ preferOfflineGemma }),
+      setSelectedDepartment: (selectedDepartment) =>
+        set({ selectedDepartment }),
+      setLocationRegionStatus: (locationRegionStatus) =>
+        set({ locationRegionStatus }),
       t: (namespace, key, params) =>
         translate(get().locale, namespace, key, params),
     }),
@@ -106,6 +118,8 @@ export const useAppStore = create<AppState>()(
         doumInTiMamit: state.doumInTiMamit,
         favoriteRecipeIds: state.favoriteRecipeIds,
         preferOfflineGemma: state.preferOfflineGemma,
+        selectedDepartment: state.selectedDepartment,
+        locationRegionStatus: state.locationRegionStatus,
       }),
     },
   ),

@@ -57,7 +57,25 @@
     "deleteConfirmBody": "Ce plat IA sera supprimé de votre appareil.",
     "permissionDenied": "Accès à la caméra ou à la galerie refusé.",
     "shareDishCaption": "J'ai préparé {{title}} avec {{appName}}, bientôt disponible au grand public !",
-    "shareRecipeFooter": "Préparé avec {{appName}}"
+    "shareRecipeFooter": "Préparé avec {{appName}}",
+    "nutrition": {
+      "title": "Profil nutritionnel",
+      "tapHint": "Appuyez pour voir la compatibilité et les indices",
+      "badges": {
+        "vegan": "Végan",
+        "vegetarian": "Végétarien",
+        "gluten_free": "Sans gluten",
+        "high_protein": "Riche en protéines",
+        "low_sodium": "Faible en sodium",
+        "keto": "Keto"
+      },
+      "traits": {
+        "fiberPlants": "Fibres et végétaux",
+        "proteinDensity": "Densité protéique",
+        "wholeFoods": "Aliments bruts",
+        "lowGlycemic": "Index glycémique bas"
+      }
+    }
   },
   "disclaimer": "{{appName}} fournit une assistance alimentaire générale et ne remplace pas un médecin ni un nutritionniste."
 }

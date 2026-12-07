@@ -1839,5 +1839,566 @@
         }
       ]
     }
+  },
+  {
+    "id": "akra",
+    "title": { "ht": "Akra", "fr": "Akra (Beignets de malanga haïtiens)" },
+    "description": {
+      "ht": "Bèyè malanga kroustiyan deyò, mou anndan e byen epise — gran klasik lari ak fèt ann Ayiti.",
+      "fr": "Beignets de malanga râpé croustillants à l'extérieur, moelleux à cœur et délicatement épicés."
+    },
+    "mealTypes": ["snack"],
+    "tags": ["quick", "budget", "energizing"],
+    "prepMinutes": 30,
+    "servings": 3,
+    "caloriesPerServing": 265,
+    "proteinGrams": 5,
+    "allergens": [],
+    "lowSodium": true,
+    "lowSugar": true,
+    "nutritionTraits": {
+      "fiberPlants": 8,
+      "proteinDensity": 4,
+      "wholeFoods": 8,
+      "lowGlycemic": 6
+    },
+    "ingredients": [
+      { "ingredientId": "malanga", "quantity": 3, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "onion", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "scotch_bonnet", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "thyme", "quantity": 1, "unit": "pense" },
+      { "ingredientId": "lime", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" },
+      { "ingredientId": "oil", "quantity": 3, "unit": "kuyè" }
+    ],
+    "steps": {
+      "ht": [
+        {
+          "title": "Kale epi rape malanga a byen fen",
+          "substeps": [
+            "Kale malanga yo epi lave yo rapidman nan dlo ak kèk gout ji sitwon (konsa men ou pap grate).",
+            "Rape malanga a sou bò ki pi fen nan rap la pou w jwenn yon pat blan ki kole byen."
+          ]
+        },
+        {
+          "title": "Sezonnen pat akra a (10 minit)",
+          "substeps": [
+            "Kraze lay, ti zonyon rache, ten ak yon ti moso piman bouk san grenn (selon jan w renmen pike).",
+            "Melanje epis la ak yon pense sèl nan pat malanga a, epi kite l poze 10 minit pou tout gou yo antre."
+          ]
+        },
+        {
+          "title": "Fri akra yo jiskaske yo dore (8 minit)",
+          "substeps": [
+            "Chofe lwil la nan yon chodyè sou dife mwayen-fò.",
+            "Pran ti kiyè pat epi depoze yo dousman nan lwil cho a; fri 3–4 minit sou chak bò jiskaske yo bèl koulè lò e kroustiyan."
+          ]
+        },
+        {
+          "title": "Egoute epi sèvi cho",
+          "substeps": [
+            "Retire akra yo sou papye pou retire lwil anplis la.",
+            "Sèvi cho touswit, de preferans ak yon bon pikliz kroustiyan."
+          ]
+        }
+      ],
+      "fr": [
+        {
+          "title": "Éplucher et râper finement le malanga",
+          "substeps": [
+            "Épluchez les malangas et rincez-les rapidement dans de l'eau citronnée pour éviter les démangeaisons.",
+            "Râpez-les très finement afin d'obtenir une pâte blanche et naturellement liante."
+          ]
+        },
+        {
+          "title": "Assaisonner la pâte (10 min)",
+          "substeps": [
+            "Pilez l'ail, l'oignon émincé, le thym et un petit morceau de piment scotch bonnet épépiné selon votre tolérance.",
+            "Incorporez cet assaisonnement et une pincée de sel à la pâte, puis laissez reposer 10 minutes."
+          ]
+        },
+        {
+          "title": "Frire les akras bien dorés (8 min)",
+          "substeps": [
+            "Faites chauffer l'huile dans une poêle profonde à feu moyen-vif.",
+            "Déposez des cuillerées de pâte dans l'huile chaude et faites dorer 3 à 4 minutes de chaque côté jusqu'à obtenir une croûte croustillante."
+          ]
+        },
+        {
+          "title": "Égoutter et déguster chaud",
+          "substeps": [
+            "Déposez les beignets sur du papier absorbant pour retirer l'excès d'huile.",
+            "Servez immédiatement, idéalement accompagnés de pikliz."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "diri_ak_djon_djon",
+    "title": { "ht": "Diri ak Djon Djon", "fr": "Riz aux champignons noirs djon djon" },
+    "description": {
+      "ht": "Plat nasyonal ayisyen ki gen bon sant djon djon nwa ak pwa liman — 100% vejetal e gou inoubliyab.",
+      "fr": "Grand classique festif haïtien au parfum boisé de champignons noirs djon djon et haricots de Lima."
+    },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["filling", "energizing"],
+    "prepMinutes": 45,
+    "servings": 4,
+    "caloriesPerServing": 360,
+    "proteinGrams": 10,
+    "allergens": [],
+    "lowSodium": true,
+    "lowSugar": true,
+    "nutritionTraits": {
+      "fiberPlants": 8,
+      "proteinDensity": 6,
+      "wholeFoods": 9,
+      "lowGlycemic": 6
+    },
+    "ingredients": [
+      { "ingredientId": "rice", "quantity": 2, "unit": "ti_mamit" },
+      { "ingredientId": "djon_djon", "quantity": 1, "unit": "pakè" },
+      { "ingredientId": "lima_beans", "quantity": 0.5, "unit": "ti_mamit" },
+      { "ingredientId": "garlic", "quantity": 3, "unit": "dan" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "bell_pepper", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "thyme", "quantity": 2, "unit": "pense" },
+      { "ingredientId": "scotch_bonnet", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "oil", "quantity": 2, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        {
+          "title": "Tranpe epi koule dlo djon djon an (15 minit)",
+          "substeps": [
+            "Rense djon djon yo rapidman, apresa mete yo tranpe nan 3 vè dlo tyèd pandan 15 minit.",
+            "Peze djon djon yo byen ak men ou pou tout koulè nwa ak sant la soti, epi koule dlo nwa a nan yon paswa fen (jete sab la)."
+          ]
+        },
+        {
+          "title": "Fè baz epis la ak pwa liman an (5 minit)",
+          "substeps": [
+            "Chofe 2 kuyè lwil nan yon chodyè sou dife mwayen; fè zonyon, lay kraze ak piman dous tounen 2 minit.",
+            "Ajoute pwa liman yo (byen lave) epi brase 3 minit pou yo pran gou epis la."
+          ]
+        },
+        {
+          "title": "Bouyi dlo djon djon an epi mete diri a",
+          "substeps": [
+            "Vide dlo djon djon ki koule a nan chodyè a ak ten, yon pense sèl ak mwatye piman bouk la (san kraze l).",
+            "Lè dlo a bouyi, ajoute 2 ti mamit diri ki byen lave, brase yon sèl fwa epi kite l bouyi san kouvri jiskaske dlo a prèske seche."
+          ]
+        },
+        {
+          "title": "Toufe diri a dousman (20 minit)",
+          "substeps": [
+            "Bese dife a byen ba, kouvri chodyè a byen sere epi kite diri a toufe 20 minit.",
+            "Retire piman bouk la, aere grenn diri yo ak yon fouchèt epi sèvi cho."
+          ]
+        }
+      ],
+      "fr": [
+        {
+          "title": "Infuser et filtrer le bouillon de djon djon (15 min)",
+          "substeps": [
+            "Rincez brièvement les champignons djon djon puis faites-les tremper 15 minutes dans 3 verres d'eau tiède.",
+            "Pressez-les bien pour extraire tout leur arôme noir, puis filtrez l'eau à travers une passoire fine pour éliminer tout résidu."
+          ]
+        },
+        {
+          "title": "Faire revenir les aromates et les haricots de Lima (5 min)",
+          "substeps": [
+            "Chauffez 2 c. à s. d'huile dans une marmite à feu moyen et faites suer l'oignon, l'ail écrasé et le poivron 2 minutes.",
+            "Ajoutez les haricots de Lima rincés et remuez 3 minutes pour les parfumer."
+          ]
+        },
+        {
+          "title": "Porter à ébullition et ajouter le riz",
+          "substeps": [
+            "Versez le bouillon noir filtré avec le thym, une pincée de sel et le demi-piment entier (sans le percer).",
+            "À ébullition, ajoutez 2 petites marmites de riz lavé, mélangez une fois et laissez réduire à découvert jusqu'à évaporation presque complète."
+          ]
+        },
+        {
+          "title": "Cuire à l'étouffée et égrener (20 min)",
+          "substeps": [
+            "Réduisez le feu au minimum, couvrez hermétiquement et laissez cuire 20 minutes à la vapeur.",
+            "Retirez le piment, égrenez délicatement à la fourchette et servez chaud."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pate_kode",
+    "title": { "ht": "Pate Kode", "fr": "Pâté kodé haïtien" },
+    "description": {
+      "ht": "Pat kroustiyan dore ki plen ak vyann bèf moulen byen epise (ou ka ranplase l ak lanmori oswa aran sò).",
+      "fr": "Chausson haïtien doré et croustillant garni de bœuf haché parfumé aux épices locales."
+    },
+    "mealTypes": ["snack", "breakfast"],
+    "tags": ["filling", "energizing"],
+    "prepMinutes": 40,
+    "servings": 4,
+    "caloriesPerServing": 410,
+    "proteinGrams": 17,
+    "allergens": ["gluten", "dairy"],
+    "lowSodium": false,
+    "lowSugar": true,
+    "nutritionTraits": {
+      "fiberPlants": 4,
+      "proteinDensity": 7,
+      "wholeFoods": 5,
+      "lowGlycemic": 4
+    },
+    "ingredients": [
+      { "ingredientId": "flour", "quantity": 2, "unit": "ti_mamit" },
+      { "ingredientId": "butter", "quantity": 2, "unit": "kuyè" },
+      { "ingredientId": "ground_beef", "quantity": 1, "unit": "pòsyon" },
+      { "ingredientId": "onion", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 2, "unit": "dan" },
+      { "ingredientId": "bell_pepper", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "tomato_paste", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "thyme", "quantity": 1, "unit": "pense" },
+      { "ingredientId": "oil", "quantity": 3, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        {
+          "title": "Prepare pat farin nan (10 minit)",
+          "substeps": [
+            "Melanje 2 ti mamit farin ak yon ti pense sèl epi 2 kuyè bè frèt jiskaske l sanble ti sab.",
+            "Ajoute mwatye vè dlo frèt tikras pa tikras epi petri pou fè yon pat lis ki pa kole; kite l poze 10 minit."
+          ]
+        },
+        {
+          "title": "Kwit fas vyann bèf epise a (10 minit)",
+          "substeps": [
+            "Fè zonyon, lay kraze, piman dous ak 1 kuyè pat tomat tounen 2 minit nan 1 ti kuyè lwil.",
+            "Ajoute vyann bèf moulen an ak ten; kwit 8 minit sou dife mwayen jiskaske vyann nan byen kwit e sèk (san dlo pou pat la pa chire)."
+          ]
+        },
+        {
+          "title": "Fòme epi kode pate yo",
+          "substeps": [
+            "Separe pat la an 4 boul, woule chak boul plat an sèk mens.",
+            "Mete yon gwo kuyè fas nan mitan an, pliye pat la an de epi peze bor yo byen sere ak yon fouchèt (kode yo) pou fas la pa koule."
+          ]
+        },
+        {
+          "title": "Fri pate kode yo jiskaske yo dore (6 minit)",
+          "substeps": [
+            "Chofe rès lwil la sou dife mwayen epi fri pate yo 3 minit sou chak bò jiskaske yo bèl koulè lò e kroustiyan.",
+            "Egoute sou papye epi sèvi cho ak pikliz."
+          ]
+        }
+      ],
+      "fr": [
+        {
+          "title": "Préparer la pâte souple (10 min)",
+          "substeps": [
+            "Mélangez 2 petites marmites de farine, une pincée de sel et 2 c. à s. de beurre froid jusqu'à obtenir une texture sableuse.",
+            "Versez 1/2 verre d'eau froide petit à petit, pétrissez pour former une boule lisse et laissez reposer 10 minutes."
+          ]
+        },
+        {
+          "title": "Cuire la garniture épicée (10 min)",
+          "substeps": [
+            "Faites revenir l'oignon, l'ail écrasé, le poivron et 1 c. à s. de pâte de tomate 2 minutes dans un filet d'huile.",
+            "Ajoutez le bœuf haché et le thym, puis faites cuire 8 minutes jusqu'à ce que la garniture soit bien sèche et parfumée."
+          ]
+        },
+        {
+          "title": "Façonner et sceller les pâtés",
+          "substeps": [
+            "Divisez la pâte en 4 portions et étalez chacune en un disque fin.",
+            "Déposez une bonne cuillerée de farce au centre, repliez en demi-lune et soudez les bords en les pressant à la fourchette."
+          ]
+        },
+        {
+          "title": "Frire jusqu'à belle dorure (6 min)",
+          "substeps": [
+            "Faites frire les pâtés dans l'huile chaude à feu moyen pendant 3 minutes par face jusqu'à ce qu'ils soient bien dorés et croustillants.",
+            "Égouttez sur du papier absorbant et servez chaud avec du pikliz."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pikliz",
+    "title": { "ht": "Pikliz", "fr": "Pikliz haïtien épicé" },
+    "description": {
+      "ht": "Akonpayman kroustiyan, pikant e fre ki mete lavi nan tout plat fritay, diri ak vyann ayisyen.",
+      "fr": "Condiment haïtien croquant au chou, carottes, piment scotch bonnet et vinaigre — léger et vivifiant."
+    },
+    "mealTypes": ["snack"],
+    "tags": ["light", "low_cal", "easy_digest", "budget", "quick"],
+    "prepMinutes": 15,
+    "servings": 6,
+    "caloriesPerServing": 45,
+    "proteinGrams": 2,
+    "allergens": [],
+    "lowSodium": true,
+    "lowSugar": true,
+    "nutritionTraits": {
+      "fiberPlants": 10,
+      "proteinDensity": 2,
+      "wholeFoods": 10,
+      "lowGlycemic": 10
+    },
+    "ingredients": [
+      { "ingredientId": "cabbage", "quantity": 2, "unit": "ti_mamit" },
+      { "ingredientId": "carrot", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "bell_pepper", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "scotch_bonnet", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "vinegar", "quantity": 6, "unit": "kuyè" },
+      { "ingredientId": "lime", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "thyme", "quantity": 1, "unit": "pense" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        {
+          "title": "Koupe epi rape tout legim yo byen fen",
+          "substeps": [
+            "Lave chou a epi koupe l an laniyè byen fen; rape kawòt yo an fil long.",
+            "Koupe zonyon ak piman dous la an tranch mens, epi koupe piman bouk la piti piti (retire grenn yo si w vle l mwens pike)."
+          ]
+        },
+        {
+          "title": "Melanje ak vinèg, sitwon ak epis",
+          "substeps": [
+            "Mete tout legim yo nan yon gwo bòl pwòp ak ten ak yon pense sèl.",
+            "Vide 6 kuyè vinèg ak ji 1 sitwon vèt anlè yo epi brase byen jiskaske tout legim yo tranpe."
+          ]
+        },
+        {
+          "title": "Anboute epi kite l pran gou",
+          "substeps": [
+            "Mete pikliz la nan yon bokal vè pwòp, peze legim yo leje pou vinèg la kouvri yo.",
+            "Ou ka manje l touswit, men gou a vin pi bon ankò apre 24 èdtan nan frijidè oswa nan yon kote ki fre."
+          ]
+        }
+      ],
+      "fr": [
+        {
+          "title": "Émincer et râper finement les légumes",
+          "substeps": [
+            "Lavez et émincez le chou en fines lanières, puis râpez les carottes en julienne.",
+            "Coupez l'oignon et le poivron en fines lamelles et hachez le piment scotch bonnet (épépiné pour une version plus douce)."
+          ]
+        },
+        {
+          "title": "Assaisonner au vinaigre et citron vert",
+          "substeps": [
+            "Placez tous les légumes dans un grand bol propre avec le thym et une pincée de sel.",
+            "Ajoutez 6 c. à s. de vinaigre et le jus d'un citron vert, puis mélangez soigneusement."
+          ]
+        },
+        {
+          "title": "Mettre en bocal et laisser macérer",
+          "substeps": [
+            "Tassez le pikliz dans un bocal en verre propre afin que le liquide recouvre bien les légumes.",
+            "Dégustez aussitôt ou laissez reposer 24 heures au frais pour des arômes encore plus intenses."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tasso_kabrit",
+    "title": { "ht": "Tasso Kabrit", "fr": "Tassot de cabrit mariné" },
+    "description": {
+      "ht": "Moso vyann kabrit byen marine nan zoranj si ak epis ayisyen, bouyi jiskaske l tann epi fri kroustiyan.",
+      "fr": "Morceaux de cabrit marinés à l'orange amère et aux épices haïtiennes, mijotés tendres puis dorés."
+    },
+    "mealTypes": ["lunch", "dinner"],
+    "tags": ["high_protein", "filling"],
+    "prepMinutes": 55,
+    "servings": 3,
+    "caloriesPerServing": 395,
+    "proteinGrams": 34,
+    "allergens": [],
+    "lowSodium": false,
+    "lowSugar": true,
+    "nutritionTraits": {
+      "fiberPlants": 4,
+      "proteinDensity": 10,
+      "wholeFoods": 9,
+      "lowGlycemic": 10
+    },
+    "ingredients": [
+      { "ingredientId": "goat", "quantity": 2, "unit": "pòsyon" },
+      { "ingredientId": "sour_orange", "quantity": 2, "unit": "inite" },
+      { "ingredientId": "lime", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "garlic", "quantity": 4, "unit": "dan" },
+      { "ingredientId": "onion", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "bell_pepper", "quantity": 0.5, "unit": "inite" },
+      { "ingredientId": "scotch_bonnet", "quantity": 1, "unit": "inite" },
+      { "ingredientId": "thyme", "quantity": 2, "unit": "pense" },
+      { "ingredientId": "oil", "quantity": 3, "unit": "kuyè" },
+      { "ingredientId": "salt", "quantity": 1, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        {
+          "title": "Lave epi marine vyann kabrit la (15 minit)",
+          "substeps": [
+            "Netwaye moso vyann kabrit yo ak ji 1 sitwon vèt epi 1 zoranj si, apresa rense rapidman.",
+            "Melanje vyann nan ak ji dezyèm zoranj si a, lay kraze, ten, zonyon koupe, piman dous, yon pense sèl ak piman bouk la; kite l marine omwen 15 minit."
+          ]
+        },
+        {
+          "title": "Bouyi vyann nan nan pwòp epis li (30 minit)",
+          "substeps": [
+            "Mete vyann nan ak tout marinad la nan yon chodyè ak mwatye vè dlo sou dife mwayen.",
+            "Kouvri epi kite l mijote 30 minit (ajoute yon ti gout dlo si sa nesesè) jiskaske vyann nan byen mou e bouyon an konsantre."
+          ]
+        },
+        {
+          "title": "Fri tasso a jiskaske l dore e kroustiyan (8 minit)",
+          "substeps": [
+            "Retire moso vyann yo nan bouyon an epi seche yo leje (kenbe ti bouyon an pou mete anlè diri oswa bannann).",
+            "Chofe 3 kuyè lwil sou dife mwayen-fò epi fri moso kabrit yo 6–8 minit jiskaske bor yo byen dore e kroustiyan."
+          ]
+        },
+        {
+          "title": "Sèvi cho ak pikliz",
+          "substeps": [
+            "Egoute tasso kabrit la sou papye pou retire lwil anplis.",
+            "Sèvi l cho ak bannann peze, pikliz ak kèk tranch zonyon marinad."
+          ]
+        }
+      ],
+      "fr": [
+        {
+          "title": "Nettoyer et mariner le cabrit (15 min)",
+          "substeps": [
+            "Frottez les morceaux de cabrit avec le jus du citron vert et d'une orange amère, puis rincez brièvement.",
+            "Mélangez la viande avec le jus de la seconde orange amère, l'ail pilé, le thym, l'oignon, le poivron, une pincée de sel et le piment; laissez mariner au moins 15 minutes."
+          ]
+        },
+        {
+          "title": "Mijoter la viande dans sa marinade (30 min)",
+          "substeps": [
+            "Placez le cabrit avec toute sa marinade et 1/2 verre d'eau dans une marmite à feu moyen.",
+            "Couvrez et laissez mijoter 30 minutes jusqu'à ce que la viande devienne tendre et que le jus réduise."
+          ]
+        },
+        {
+          "title": "Faire dorer le tassot croustillant (8 min)",
+          "substeps": [
+            "Égouttez soigneusement les morceaux de viande en réservant le jus parfumé.",
+            "Faites dorer le cabrit dans 3 c. à s. d'huile chaude à feu moyen-vif pendant 6 à 8 minutes jusqu'à obtenir une belle croûte dorée."
+          ]
+        },
+        {
+          "title": "Égoutter et dresser",
+          "substeps": [
+            "Déposez le tassot sur du papier absorbant.",
+            "Servez bien chaud accompagné de pikliz et de bananes pesées."
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "dous_makos",
+    "title": { "ht": "Dous Makos", "fr": "Douce Macosse traditionnelle" },
+    "description": {
+      "ht": "Bèl desè lèt tradisyonèl Tigwav ki fonn nan bouch — krèm lèt dous ak yon ti nòt kokoye.",
+      "fr": "Confiserie haïtienne emblématique de Petit-Goâve au lait lentement caramélisé et touche de coco."
+    },
+    "mealTypes": ["snack"],
+    "tags": ["energizing", "budget"],
+    "prepMinutes": 45,
+    "servings": 6,
+    "caloriesPerServing": 290,
+    "proteinGrams": 7,
+    "allergens": ["dairy"],
+    "lowSodium": true,
+    "lowSugar": false,
+    "nutritionTraits": {
+      "fiberPlants": 2,
+      "proteinDensity": 4,
+      "wholeFoods": 5,
+      "lowGlycemic": 2
+    },
+    "ingredients": [
+      { "ingredientId": "milk", "quantity": 2, "unit": "vè" },
+      { "ingredientId": "condensed_milk", "quantity": 1, "unit": "pòsyon" },
+      { "ingredientId": "sugar", "quantity": 4, "unit": "kuyè" },
+      { "ingredientId": "butter", "quantity": 1, "unit": "kuyè" },
+      { "ingredientId": "coconut_milk", "quantity": 0.5, "unit": "vè" },
+      { "ingredientId": "salt", "quantity": 0.5, "unit": "pense" }
+    ],
+    "steps": {
+      "ht": [
+        {
+          "title": "Melanje lèt yo nan yon chodyè fon",
+          "substeps": [
+            "Vide 2 vè lèt, 1 pòsyon lèt kondanse, mwatye vè lèt kokoye, 4 kuyè sik ak yon ti pense sèl nan yon chodyè fon.",
+            "Brase byen sou dife mwayen jiskaske sik la fonn nèt."
+          ]
+        },
+        {
+          "title": "Redwi lèt la dousman san sispann brase (30 minit)",
+          "substeps": [
+            "Bese dife a an mwayen-dous epi brase regilyèman ak yon kiyè bwa pou fon chodyè a pa boule.",
+            "Apre 25–30 minit, melanj la ap vin epè, krèm epi l ap kòmanse dekole sou kote chodyè a."
+          ]
+        },
+        {
+          "title": "Ajoute bè a epi fini bat pat la (5 minit)",
+          "substeps": [
+            "Ajoute 1 kuyè bè epi brase fò pandan 3–5 minit pou dous makos la vin lis e briyan.",
+            "Fèmen dife a lè melanj la vin epè ase pou kenbe fòm li."
+          ]
+        },
+        {
+          "title": "Moule, kite l refwadi epi koupe an kare",
+          "substeps": [
+            "Vide pat cho a nan yon plato ki pase yon ti kras bè epi lise anlè l ak do yon kiyè.",
+            "Kite l refwadi nèt (omwen 20 minit) anvan ou koupe l an bèl ti kare pou sèvi."
+          ]
+        }
+      ],
+      "fr": [
+        {
+          "title": "Réunir les laits et le sucre",
+          "substeps": [
+            "Versez 2 verres de lait, 1 portion de lait concentré sucré, 1/2 verre de lait de coco, 4 c. à s. de sucre et une demi-pincée de sel dans une casserole à fond épais.",
+            "Mélangez à feu moyen jusqu'à dissolution complète du sucre."
+          ]
+        },
+        {
+          "title": "Faire réduire lentement en remuant (30 min)",
+          "substeps": [
+            "Baissez à feu moyen-doux et remuez régulièrement avec une cuillère en bois pour éviter que le fond n'attache.",
+            "Au bout de 25 à 30 minutes, le mélange épaissit nettement et commence à se détacher des parois."
+          ]
+        },
+        {
+          "title": "Incorporer le beurre et lisser (5 min)",
+          "substeps": [
+            "Ajoutez 1 c. à s. de beurre et travaillez vivement 3 à 5 minutes pour obtenir une pâte souple et brillante.",
+            "Retirez du feu dès que la préparation tient bien sa forme."
+          ]
+        },
+        {
+          "title": "Mouler, refroidir et découper en carrés",
+          "substeps": [
+            "Étalez la pâte chaude dans un plat légèrement beurré et lissez la surface.",
+            "Laissez refroidir complètement (au moins 20 minutes) avant de découper en carrés réguliers."
+          ]
+        }
+      ]
+    }
   }
 ]

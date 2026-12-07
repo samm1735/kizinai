@@ -61,6 +61,16 @@
   "cookingHistoryEmpty": "Ou poko anrejistre okenn plat kwit. Peze Fini apre ou kwit yon resèt!",
   "doumSizeTitle": "Mezi mache lokal ou",
   "doumSizeSubtitle": "Ajiste gwosè yon doum nan zòn ou (1.0 – 5.0 ti mamit)",
+  "location": {
+    "title": "Depatman referans (pri WFP)",
+    "detectBtn": "Detekte depatman mwen",
+    "detectShortBtn": "Detekte",
+    "detectedNotice": "Depatman detekte : {{department}}",
+    "outsideHaitiNotice": "{{appName}} fèt pou Ayiti pou kounye a (pri an {{currency}}). Chwazi yon depatman referans pou kontinye.",
+    "permissionDenied": "Pèmisyon pozisyon refize — chwazi depatman ou manyèlman anba a.",
+    "detectFailed": "Nou pa ka detekte pozisyon ou kounye a — chwazi depatman ou manyèlman.",
+    "wfpAttribution": "Pri referans : WFP / PAM Ayiti (Out 2026)"
+  },
   "equipmentTitle": "Ekipman kizin mwen",
   "equipmentHint": "IA a ap adapte resèt yo ak sa ou genyen lakay ou",
   "equipment": {

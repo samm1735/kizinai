@@ -59,6 +59,13 @@ export interface RecipeIngredient {
   unit: string;
 }
 
+export interface RecipeNutritionTraits {
+  fiberPlants: number;
+  proteinDensity: number;
+  wholeFoods: number;
+  lowGlycemic: number;
+}
+
 export interface Recipe {
   id: string;
   title: BilingualText;
@@ -72,6 +79,7 @@ export interface Recipe {
   allergens: DietaryRestriction[];
   lowSodium: boolean;
   lowSugar: boolean;
+  nutritionTraits?: RecipeNutritionTraits;
   ingredients: RecipeIngredient[];
   steps: BilingualSteps;
 }

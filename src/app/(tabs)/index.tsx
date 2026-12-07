@@ -79,6 +79,7 @@ export default function HomeScreen() {
   const dailyBudgetHTG = useAppStore((s) => s.dailyBudgetHTG);
   const setDailyBudgetHTG = useAppStore((s) => s.setDailyBudgetHTG);
   const favoriteRecipeIds = useAppStore((s) => s.favoriteRecipeIds);
+  const selectedDepartment = useAppStore((s) => s.selectedDepartment);
 
   const pantry = useKitchenStore((s) => s.pantry);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
@@ -177,6 +178,7 @@ export default function HomeScreen() {
         pantry,
         profile: { weightGoal, restrictions, dailyBudgetHTG },
         localPriceMap,
+        selectedDepartment,
         limit:
           favoritesOnly || hasSearch
             ? RECIPES.length
@@ -193,6 +195,7 @@ export default function HomeScreen() {
       restrictions,
       dailyBudgetHTG,
       localPriceMap,
+      selectedDepartment,
       favoriteRecipeIds,
     ],
   );
@@ -273,6 +276,7 @@ export default function HomeScreen() {
       pantry,
       profile: { weightGoal, restrictions, dailyBudgetHTG },
       localPriceMap,
+      selectedDepartment,
       excludeIds: results.map((r) => r.recipe.id),
       limit: 2,
     });
@@ -286,6 +290,7 @@ export default function HomeScreen() {
     restrictions,
     dailyBudgetHTG,
     localPriceMap,
+    selectedDepartment,
   ]);
 
   const toggleTag = (tag: MealTag) => {

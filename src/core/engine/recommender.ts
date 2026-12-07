@@ -20,6 +20,9 @@ const NON_VEGETARIAN_IDS = new Set([
   "herring",
   "sausage",
   "shrimp",
+  "goat",
+  "ground_beef",
+  "codfish",
 ]);
 
 const QUERY_STOP_WORDS = new Set([
@@ -144,10 +147,15 @@ export function estimateRecipeCostHTG(
   recipe: Recipe,
   localPriceMap: Record<string, number>,
   servingsOverride?: number,
+  selectedDepartment?: string,
 ): number {
   const scale = servingsOverride ? servingsOverride / recipe.servings : 1;
   const total = recipe.ingredients.reduce((sum, item) => {
-    const unitPrice = getIngredientPriceHTG(item.ingredientId, localPriceMap);
+    const unitPrice = getIngredientPriceHTG(
+      item.ingredientId,
+      localPriceMap,
+      selectedDepartment,
+    );
     return sum + unitPrice * item.quantity * scale;
   }, 0);
   return Math.round(total);
@@ -176,6 +184,7 @@ function buildRecommendationEntry(params: {
   availableIds: Set<string>;
   allDesiredTags: MealTag[];
   localPriceMap: Record<string, number>;
+  selectedDepartment?: string;
   usesExpiringSoon?: boolean;
 }): RecipeRecommendation {
   const {
@@ -184,6 +193,7 @@ function buildRecommendationEntry(params: {
     availableIds,
     allDesiredTags,
     localPriceMap,
+    selectedDepartment,
     usesExpiringSoon = false,
   } = params;
 
@@ -194,7 +204,12 @@ function buildRecommendationEntry(params: {
     .filter((i) => !availableIds.has(i.ingredientId))
     .map((i) => i.ingredientId);
 
-  const estimatedCostHTG = estimateRecipeCostHTG(recipe, localPriceMap);
+  const estimatedCostHTG = estimateRecipeCostHTG(
+    recipe,
+    localPriceMap,
+    undefined,
+    selectedDepartment,
+  );
   const tagHits = allDesiredTags.filter((t) => recipe.tags.includes(t)).length;
 
   const htReasons: string[] = [
@@ -237,6 +252,7 @@ export function recommendRecipes(params: {
   pantry: PantryItem[];
   profile: UserNutritionProfile;
   localPriceMap: Record<string, number>;
+  selectedDepartment?: string;
   limit?: number;
 }): RecipeRecommendation[] {
   const {
@@ -245,6 +261,7 @@ export function recommendRecipes(params: {
     pantry,
     profile,
     localPriceMap,
+    selectedDepartment,
     limit = APP_CONFIG.defaults.maxRecipeSuggestions,
   } = params;
 
@@ -284,7 +301,12 @@ export function recommendRecipes(params: {
         ? matchedCount / recipe.ingredients.length
         : 0;
 
-    const estimatedCostHTG = estimateRecipeCostHTG(recipe, localPriceMap);
+    const estimatedCostHTG = estimateRecipeCostHTG(
+      recipe,
+      localPriceMap,
+      undefined,
+      selectedDepartment,
+    );
     let score = matchRatio * 55;
     let queryMatchScore = 0;
 
@@ -385,6 +407,7 @@ export function recommendRecipes(params: {
         availableIds,
         allDesiredTags,
         localPriceMap,
+        selectedDepartment,
         usesExpiringSoon,
       }),
     });
@@ -406,6 +429,7 @@ export function findClosestRecipeSuggestions(params: {
   pantry: PantryItem[];
   profile: UserNutritionProfile;
   localPriceMap: Record<string, number>;
+  selectedDepartment?: string;
   excludeIds?: string[];
   limit?: number;
 }): RecipeRecommendation[] {
@@ -414,6 +438,7 @@ export function findClosestRecipeSuggestions(params: {
     pantry,
     profile,
     localPriceMap,
+    selectedDepartment,
     excludeIds = [],
     limit = 2,
   } = params;
@@ -456,6 +481,7 @@ export function findClosestRecipeSuggestions(params: {
       availableIds,
       allDesiredTags: [],
       localPriceMap,
+      selectedDepartment,
     });
   });
 

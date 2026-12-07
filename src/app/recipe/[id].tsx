@@ -26,6 +26,10 @@ import {
 } from "../../components/ui";
 import { APP_CONFIG } from "../../config/app.config";
 import { matchIngredientFromText } from "../../core/engine/ingredientMatcher";
+import {
+  getRecipeNutritionProfile,
+  RecipeDietBadgeKey,
+} from "../../core/engine/nutrition";
 import { getAvailableSubstitutions } from "../../core/engine/planner";
 import { estimateRecipeCostHTG } from "../../core/engine/recommender";
 import {
@@ -70,6 +74,7 @@ export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const locale = useAppStore((s) => s.locale);
   const doumInTiMamit = useAppStore((s) => s.doumInTiMamit);
+  const selectedDepartment = useAppStore((s) => s.selectedDepartment);
   const favoriteRecipeIds = useAppStore((s) => s.favoriteRecipeIds);
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
 
@@ -105,6 +110,7 @@ export default function RecipeDetailScreen() {
     null,
   );
   const [addedMissingFeedback, setAddedMissingFeedback] = useState(false);
+  const [nutritionExpanded, setNutritionExpanded] = useState(false);
 
   const [finishModalVisible, setFinishModalVisible] = useState(false);
   const [deductPantry, setDeductPantry] = useState(true);
@@ -136,6 +142,11 @@ export default function RecipeDetailScreen() {
     [customIngredients, ingredientOverrides],
   );
 
+  const nutritionProfile = useMemo(
+    () => (builtinRecipe ? getRecipeNutritionProfile(builtinRecipe) : null),
+    [builtinRecipe],
+  );
+
   if (!builtinRecipe && !savedAIRecipe) {
     return (
       <View className="flex-1 items-center justify-center bg-canvas p-6">
@@ -164,7 +175,12 @@ export default function RecipeDetailScreen() {
 
   const scale = builtinRecipe ? servings / builtinRecipe.servings : 1;
   const totalCost = builtinRecipe
-    ? estimateRecipeCostHTG(builtinRecipe, localPriceMap, servings)
+    ? estimateRecipeCostHTG(
+        builtinRecipe,
+        localPriceMap,
+        servings,
+        selectedDepartment,
+      )
     : savedAIRecipe!.estimatedCostHTG;
   const steps = builtinRecipe
     ? builtinRecipe.steps[locale]
@@ -561,6 +577,141 @@ export default function RecipeDetailScreen() {
             )}
           </AppCard>
         </FadeInView>
+
+        {/* Collapsible Nutritional Profile (built-in recipes, collapsed by default) */}
+        {builtinRecipe && nutritionProfile && (
+          <FadeInView delay={25}>
+            <AppCard className="gap-3">
+              <AnimatedPressable
+                onPress={() => setNutritionExpanded((prev) => !prev)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: nutritionExpanded }}
+                className="flex-row items-center justify-between gap-2.5"
+              >
+                <View className="flex-row items-center gap-2.5 flex-1">
+                  <View className="w-8 h-8 rounded-full bg-primary-soft items-center justify-center shrink-0">
+                    <Ionicons
+                      name="nutrition-outline"
+                      size={17}
+                      color={colors.primary}
+                    />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-sm font-extrabold text-ink">
+                      {translate(
+                        locale,
+                        "common",
+                        "recipe.nutrition.title",
+                      )}
+                    </Text>
+                    {!nutritionExpanded && (
+                      <Text
+                        numberOfLines={1}
+                        className="text-xs text-muted mt-0.5"
+                      >
+                        {nutritionProfile.badges.length > 0
+                          ? nutritionProfile.badges
+                              .slice(0, 3)
+                              .map((key) =>
+                                translate(
+                                  locale,
+                                  "common",
+                                  `recipe.nutrition.badges.${key}`,
+                                ),
+                              )
+                              .join(" • ")
+                          : translate(
+                              locale,
+                              "common",
+                              "recipe.nutrition.tapHint",
+                            )}
+                      </Text>
+                    )}
+                  </View>
+                </View>
+
+                <Ionicons
+                  name={nutritionExpanded ? "chevron-up" : "chevron-down"}
+                  size={18}
+                  color={colors.muted}
+                />
+              </AnimatedPressable>
+
+              {nutritionExpanded && (
+                <View className="gap-3.5 pt-2.5 border-t border-border">
+                  {nutritionProfile.badges.length > 0 && (
+                    <View className="flex-row flex-wrap gap-1.5">
+                      {nutritionProfile.badges.map((badgeKey) => {
+                        const variantMap: Record<
+                          RecipeDietBadgeKey,
+                          "success" | "primary" | "neutral"
+                        > = {
+                          vegan: "success",
+                          vegetarian: "success",
+                          high_protein: "primary",
+                          keto: "primary",
+                          gluten_free: "neutral",
+                          low_sodium: "neutral",
+                        };
+                        return (
+                          <Badge
+                            key={badgeKey}
+                            label={translate(
+                              locale,
+                              "common",
+                              `recipe.nutrition.badges.${badgeKey}`,
+                            )}
+                            variant={variantMap[badgeKey]}
+                          />
+                        );
+                      })}
+                    </View>
+                  )}
+
+                  <View className="gap-2.5">
+                    {(
+                      [
+                        "fiberPlants",
+                        "proteinDensity",
+                        "wholeFoods",
+                        "lowGlycemic",
+                      ] as const
+                    ).map((traitKey) => {
+                      const score = nutritionProfile.traits[traitKey];
+                      const widthPct = Math.max(0, Math.min(100, score * 10));
+                      return (
+                        <View key={traitKey} className="gap-1">
+                          <View className="flex-row items-center justify-between">
+                            <Text className="text-xs font-semibold text-ink">
+                              {translate(
+                                locale,
+                                "common",
+                                `recipe.nutrition.traits.${traitKey}`,
+                              )}
+                            </Text>
+                            <Text className="text-xs font-extrabold text-primary">
+                              {score}/10
+                            </Text>
+                          </View>
+                          <View className="h-2 rounded-full bg-surface border border-border overflow-hidden">
+                            <View
+                              style={{ width: `${widthPct}%` }}
+                              className="h-full rounded-full bg-primary"
+                            />
+                          </View>
+                        </View>
+                      );
+                    })}
+                  </View>
+
+                  <Text className="text-[11px] text-muted leading-4 pt-2 border-t border-border">
+                    {translate(locale, "common", "disclaimer")}
+                  </Text>
+                </View>
+              )}
+            </AppCard>
+          </FadeInView>
+        )}
 
         {/* Ingredients */}
         <FadeInView delay={40}>

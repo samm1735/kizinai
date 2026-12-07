@@ -1,0 +1,475 @@
+{
+  "source": "World Food Programme (WFP) Haiti Food Prices",
+  "updatedAt": "2026-08-15",
+  "coverage": {
+    "year2026Rows": 2663,
+    "year2025Rows": 53,
+    "marketsCount": 70,
+    "departmentsCount": 10
+  },
+  "nationalMedianPricesHTG": {
+    "rice": 87,
+    "cornmeal": 110,
+    "flour": 84,
+    "black_beans": 150,
+    "red_beans": 234,
+    "spaghetti": 49,
+    "eggs": 20,
+    "fish": 200,
+    "salt": 5,
+    "sugar": 11,
+    "oil": 20,
+    "plantain": 45,
+    "avocado": 29,
+    "cabbage": 48,
+    "carrot": 25,
+    "eggplant": 50,
+    "sweet_banana": 10
+  },
+  "departments": {
+    "Artibonite": {
+      "id": "artibonite",
+      "wfpAdmin1": "Artibonite",
+      "label": {
+        "ht": "Latibonit (Gonayiv)",
+        "fr": "Artibonite (Gonaïves)"
+      },
+      "sampleMarkets": [
+        "Dessalines",
+        "Ennery",
+        "Gonaives",
+        "Gros-Morne",
+        "L'Estère",
+        "Petite Rivière de l'Artibonite"
+      ],
+      "pricesHTG": {
+        "rice": 84,
+        "cornmeal": 75,
+        "flour": 85,
+        "black_beans": 141,
+        "red_beans": 223,
+        "spaghetti": 50,
+        "eggs": 18,
+        "fish": 200,
+        "salt": 5,
+        "sugar": 9,
+        "oil": 20,
+        "plantain": 45,
+        "avocado": 29,
+        "cabbage": 48,
+        "carrot": 25,
+        "eggplant": 50,
+        "sweet_banana": 10
+      },
+      "packDefaults": {
+        "spaghetti": {
+          "packSize": 2,
+          "packPriceHTG": 100
+        },
+        "eggs": {
+          "packSize": 30,
+          "packPriceHTG": 550
+        }
+      }
+    },
+    "Centre": {
+      "id": "centre",
+      "wfpAdmin1": "Centre",
+      "label": {
+        "ht": "Sant (Ench)",
+        "fr": "Centre (Hinche)"
+      },
+      "sampleMarkets": [
+        "Belladère",
+        "Boucan Carré",
+        "Hinche",
+        "Lascahobas",
+        "Thomonde"
+      ],
+      "pricesHTG": {
+        "rice": 107,
+        "cornmeal": 90,
+        "flour": 79,
+        "black_beans": 148,
+        "red_beans": 152,
+        "spaghetti": 50,
+        "eggs": 18,
+        "fish": 203,
+        "salt": 5,
+        "sugar": 12,
+        "oil": 18,
+        "plantain": 45,
+        "avocado": 29,
+        "cabbage": 48,
+        "carrot": 25,
+        "eggplant": 50,
+        "sweet_banana": 10
+      },
+      "packDefaults": {
+        "spaghetti": {
+          "packSize": 2,
+          "packPriceHTG": 100
+        },
+        "eggs": {
+          "packSize": 30,
+          "packPriceHTG": 550
+        }
+      }
+    },
+    "Grande'Anse": {
+      "id": "grandeanse",
+      "wfpAdmin1": "Grande'Anse",
+      "label": {
+        "ht": "Grandans (Jeremi)",
+        "fr": "Grand'Anse (Jérémie)"
+      },
+      "sampleMarkets": [
+        "Anse d'Hainault",
+        "Beaumont",
+        "Chambellan",
+        "Jérémie",
+        "Leon",
+        "Marche de Jeremie"
+      ],
+      "pricesHTG": {
+        "rice": 87,
+        "cornmeal": 108,
+        "flour": 79,
+        "black_beans": 151,
+        "red_beans": 189,
+        "spaghetti": 43,
+        "eggs": 25,
+        "fish": 207,
+        "salt": 5,
+        "sugar": 10,
+        "oil": 20,
+        "plantain": 45,
+        "avocado": 29,
+        "cabbage": 48,
+        "carrot": 25,
+        "eggplant": 50,
+        "sweet_banana": 10
+      },
+      "packDefaults": {
+        "spaghetti": {
+          "packSize": 2,
+          "packPriceHTG": 86
+        },
+        "eggs": {
+          "packSize": 30,
+          "packPriceHTG": 750
+        }
+      }
+    },
+    "Nippes": {
+      "id": "nippes",
+      "wfpAdmin1": "Nippes",
+      "label": {
+        "ht": "Nip (Miragwàn)",
+        "fr": "Nippes (Miragoâne)"
+      },
+      "sampleMarkets": [
+        "Fonds-des-Nègres",
+        "Miragoâne",
+        "Paillant",
+        "Petit Trou de Nippes",
+        "Petite Riviere de Nippes"
+      ],
+      "pricesHTG": {
+        "rice": 84,
+        "cornmeal": 110,
+        "flour": 78,
+        "black_beans": 178,
+        "red_beans": 234,
+        "spaghetti": 41,
+        "eggs": 21,
+        "fish": 200,
+        "salt": 5,
+        "sugar": 9,
+        "oil": 21,
+        "plantain": 45,
+        "avocado": 29,
+        "cabbage": 48,
+        "carrot": 25,
+        "eggplant": 50,
+        "sweet_banana": 10
+      },
+      "packDefaults": {
+        "spaghetti": {
+          "packSize": 2,
+          "packPriceHTG": 82
+        },
+        "eggs": {
+          "packSize": 30,
+          "packPriceHTG": 633
+        }
+      }
+    },
+    "North": {
+      "id": "north",
+      "wfpAdmin1": "North",
+      "label": {
+        "ht": "Nò (Okap)",
+        "fr": "Nord (Cap-Haïtien)"
+      },
+      "sampleMarkets": [
+        "Cap-Haïtien",
+        "Grande Riviere du Nord",
+        "Pignon",
+        "Plaisance",
+        "Saint-Raphael"
+      ],
+      "pricesHTG": {
+        "rice": 112,
+        "cornmeal": 88,
+        "flour": 79,
+        "black_beans": 166,
+        "red_beans": 248,
+        "spaghetti": 52,
+        "eggs": 19,
+        "fish": 188,
+        "salt": 5,
+        "sugar": 12,
+        "oil": 20,
+        "plantain": 45,
+        "avocado": 29,
+        "cabbage": 48,
+        "carrot": 25,
+        "eggplant": 50,
+        "sweet_banana": 10
+      },
+      "packDefaults": {
+        "spaghetti": {
+          "packSize": 2,
+          "packPriceHTG": 105
+        },
+        "eggs": {
+          "packSize": 30,
+          "packPriceHTG": 564
+        }
+      }
+    },
+    "North-East": {
+      "id": "north_east",
+      "wfpAdmin1": "North-East",
+      "label": {
+        "ht": "Nòdès (Wanament)",
+        "fr": "Nord-Est (Ouanaminthe)"
+      },
+      "sampleMarkets": [
+        "Fort-Liberté",
+        "Mombin Crochu",
+        "Ouanaminthe",
+        "Trou Du Nord",
+        "Vallieres"
+      ],
+      "pricesHTG": {
+        "rice": 104,
+        "cornmeal": 92,
+        "flour": 107,
+        "black_beans": 193,
+        "red_beans": 325,
+        "spaghetti": 50,
+        "eggs": 17,
+        "fish": 164,
+        "salt": 5,
+        "sugar": 12,
+        "oil": 20,
+        "plantain": 45,
+        "avocado": 29,
+        "cabbage": 48,
+        "carrot": 25,
+        "eggplant": 50,
+        "sweet_banana": 10
+      },
+      "packDefaults": {
+        "spaghetti": {
+          "packSize": 2,
+          "packPriceHTG": 100
+        },
+        "eggs": {
+          "packSize": 30,
+          "packPriceHTG": 500
+        }
+      }
+    },
+    "North-West": {
+      "id": "north_west",
+      "wfpAdmin1": "North-West",
+      "label": {
+        "ht": "Nòdwès (Pòdpè)",
+        "fr": "Nord-Ouest (Port-de-Paix)"
+      },
+      "sampleMarkets": [
+        "Bassin Bleu",
+        "Bombardopolis",
+        "Chamsolme",
+        "Jean Rabel",
+        "Port-de-Paix",
+        "Saint-Louis du Nord"
+      ],
+      "pricesHTG": {
+        "rice": 87,
+        "cornmeal": 92,
+        "flour": 83,
+        "black_beans": 145,
+        "red_beans": 272,
+        "spaghetti": 50,
+        "eggs": 20,
+        "fish": 160,
+        "salt": 5,
+        "sugar": 10,
+        "oil": 20,
+        "plantain": 45,
+        "avocado": 29,
+        "cabbage": 48,
+        "carrot": 25,
+        "eggplant": 50,
+        "sweet_banana": 10
+      },
+      "packDefaults": {
+        "spaghetti": {
+          "packSize": 2,
+          "packPriceHTG": 100
+        },
+        "eggs": {
+          "packSize": 30,
+          "packPriceHTG": 600
+        }
+      }
+    },
+    "South": {
+      "id": "south",
+      "wfpAdmin1": "South",
+      "label": {
+        "ht": "Sid (Okay)",
+        "fr": "Sud (Les Cayes)"
+      },
+      "sampleMarkets": [
+        "Aquin",
+        "Camp-Perrin",
+        "Cavaillon",
+        "Chardonnieres",
+        "Ile à Vache",
+        "Les Cayes"
+      ],
+      "pricesHTG": {
+        "rice": 85,
+        "cornmeal": 126,
+        "flour": 76,
+        "black_beans": 137,
+        "red_beans": 219,
+        "spaghetti": 38,
+        "eggs": 23,
+        "fish": 200,
+        "salt": 6,
+        "sugar": 8,
+        "oil": 20,
+        "plantain": 45,
+        "avocado": 29,
+        "cabbage": 48,
+        "carrot": 25,
+        "eggplant": 50,
+        "sweet_banana": 10
+      },
+      "packDefaults": {
+        "spaghetti": {
+          "packSize": 2,
+          "packPriceHTG": 75
+        },
+        "eggs": {
+          "packSize": 30,
+          "packPriceHTG": 683
+        }
+      }
+    },
+    "South-East": {
+      "id": "south_east",
+      "wfpAdmin1": "South-East",
+      "label": {
+        "ht": "Sidès (Jakmèl)",
+        "fr": "Sud-Est (Jacmel)"
+      },
+      "sampleMarkets": [
+        "Anse-à-Pîtres",
+        "Bainet",
+        "Belle Anse",
+        "Jacmel"
+      ],
+      "pricesHTG": {
+        "rice": 110,
+        "cornmeal": 132,
+        "flour": 130,
+        "black_beans": 173,
+        "red_beans": 234,
+        "spaghetti": 46,
+        "eggs": 20,
+        "fish": 234,
+        "salt": 8,
+        "sugar": 12,
+        "oil": 22,
+        "plantain": 45,
+        "avocado": 29,
+        "cabbage": 48,
+        "carrot": 25,
+        "eggplant": 50,
+        "sweet_banana": 10
+      },
+      "packDefaults": {
+        "spaghetti": {
+          "packSize": 2,
+          "packPriceHTG": 92
+        },
+        "eggs": {
+          "packSize": 30,
+          "packPriceHTG": 600
+        }
+      }
+    },
+    "West": {
+      "id": "west",
+      "wfpAdmin1": "West",
+      "label": {
+        "ht": "Lwès (Pòtoprens)",
+        "fr": "Ouest (Port-au-Prince)"
+      },
+      "sampleMarkets": [
+        "Anse à Galets",
+        "Arcahaie",
+        "Cabaret",
+        "Carrefour",
+        "Cité Soleil",
+        "Croix-des-Bouquets"
+      ],
+      "pricesHTG": {
+        "rice": 87,
+        "cornmeal": 136,
+        "flour": 90,
+        "black_beans": 159,
+        "red_beans": 234,
+        "spaghetti": 38,
+        "eggs": 20,
+        "fish": 200,
+        "salt": 7,
+        "sugar": 10,
+        "oil": 21,
+        "plantain": 45,
+        "avocado": 29,
+        "cabbage": 48,
+        "carrot": 25,
+        "eggplant": 50,
+        "sweet_banana": 10
+      },
+      "packDefaults": {
+        "spaghetti": {
+          "packSize": 2,
+          "packPriceHTG": 75
+        },
+        "eggs": {
+          "packSize": 30,
+          "packPriceHTG": 600
+        }
+      }
+    }
+  }
+}

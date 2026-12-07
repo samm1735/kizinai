@@ -61,6 +61,16 @@
   "cookingHistoryEmpty": "Aucun repas enregistré pour le moment. Appuyez sur Terminer après avoir cuisiné une recette !",
   "doumSizeTitle": "Mesure de votre marché local",
   "doumSizeSubtitle": "Ajustez la taille d'un « doum » selon votre marché (1,0 – 5,0 petites marmites)",
+  "location": {
+    "title": "Département de référence (prix PAM)",
+    "detectBtn": "Détecter mon département",
+    "detectShortBtn": "Détecter",
+    "detectedNotice": "Département détecté : {{department}}",
+    "outsideHaitiNotice": "{{appName}} est actuellement conçu pour Haïti (prix en {{currency}}). Choisissez un département de référence pour continuer.",
+    "permissionDenied": "Accès à la position refusé — choisissez votre département manuellement ci-dessous.",
+    "detectFailed": "Impossible de détecter votre position — choisissez votre département manuellement.",
+    "wfpAttribution": "Prix de référence : PAM / WFP Haïti (août 2026)"
+  },
   "equipmentTitle": "Mon équipement de cuisine",
   "equipmentHint": "L'IA adapte ses recettes au matériel dont vous disposez",
   "equipment": {

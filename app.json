@@ -53,6 +53,12 @@
         {
           "color": "#25299C"
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "KizinAI uses your location to detect your Haitian department and load local market prices in HTG."
+        }
       ]
     ],
     "experiments": {

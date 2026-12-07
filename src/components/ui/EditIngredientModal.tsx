@@ -52,6 +52,7 @@ export function EditIngredientModal({
 }: EditIngredientModalProps) {
   const locale = useAppStore((s) => s.locale);
   const theme = useAppStore((s) => s.theme);
+  const selectedDepartment = useAppStore((s) => s.selectedDepartment);
   const colors = useThemeColors();
 
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
@@ -94,13 +95,21 @@ export function EditIngredientModal({
       ingredient.id,
       localPriceMap,
       customIngredients,
+      selectedDepartment,
     );
     setNameInput(ingredient.name[locale]);
     setSelectedUnit(normalizeUnitKey(ingredient.defaultUnit) || "inite");
     setPriceInput(String(Math.round(resolvedPrice)));
     setPhotoUri(ingredientMediaMap[ingredient.id] ?? null);
     setPermissionDenied(false);
-  }, [ingredient, locale, localPriceMap, customIngredients, ingredientMediaMap]);
+  }, [
+    ingredient,
+    locale,
+    localPriceMap,
+    customIngredients,
+    ingredientMediaMap,
+    selectedDepartment,
+  ]);
 
   const handlePickPhoto = async (source: "camera" | "gallery") => {
     setPermissionDenied(false);
@@ -162,7 +171,15 @@ export function EditIngredientModal({
           defaultUnit: matchesDefaultUnit ? null : selectedUnit,
         });
 
-        if (validPrice !== undefined) {
+        const currentResolvedPrice = Math.round(
+          getResolvedIngredientPriceHTG(
+            ingredient.id,
+            localPriceMap,
+            customIngredients,
+            selectedDepartment,
+          ),
+        );
+        if (validPrice !== undefined && validPrice !== currentResolvedPrice) {
           await setLocalPrice(ingredient.id, validPrice);
         }
 
@@ -177,7 +194,15 @@ export function EditIngredientModal({
           imageUri: photoUri,
         });
 
-        if (validPrice !== undefined) {
+        const currentResolvedPrice = Math.round(
+          getResolvedIngredientPriceHTG(
+            ingredient.id,
+            localPriceMap,
+            customIngredients,
+            selectedDepartment,
+          ),
+        );
+        if (validPrice !== undefined && validPrice !== currentResolvedPrice) {
           await setLocalPrice(ingredient.id, validPrice);
         }
       }

@@ -42,6 +42,17 @@
   "householdTitle": "Pou konbyen moun w ap kwit?",
   "personCount": "{{count}} moun",
   "personCountPlus": "4+ moun",
+  "location": {
+    "title": "Depatman ak pri mache lokal",
+    "subtitle": "Chaje pri reyèl mache yo an {{currency}} pou depatman ou (100% san entènèt).",
+    "detectBtn": "Detekte depatman mwen",
+    "detecting": "Ap chèche pozisyon ou...",
+    "detectedNotice": "Depatman detekte : {{department}}",
+    "outsideHaitiNotice": "{{appName}} fèt pou Ayiti pou kounye a (pri an {{currency}}). Chwazi yon depatman referans pou kontinye.",
+    "permissionDenied": "Pèmisyon pozisyon refize — chwazi depatman ou manyèlman anba a.",
+    "detectFailed": "Nou pa ka detekte pozisyon ou kounye a — chwazi depatman ou manyèlman.",
+    "wfpAttribution": "Pri referans : WFP / PAM Ayiti (Out 2026)"
+  },
   "step3Title": "Enfòmasyon pèsonèl (opsyonèl)",
   "step3Subtitle": "Sa ede nou estime bezwen kalori ou chak jou.",
   "ageLabel": "Laj",

@@ -33,8 +33,9 @@ import {
   Ingredient,
   KitchenEquipment,
 } from "../../core/interfaces/types";
-import { DEMO_SEED } from "../../data";
+import { DEMO_SEED, getWfpDepartment, WFP_DEPARTMENTS } from "../../data";
 import { formatUnit, translate } from "../../i18n";
+import { detectHaitiDepartment } from "../../providers/location/haitiLocation";
 import {
   deleteGemmaModel,
   downloadGemmaModel,
@@ -120,6 +121,10 @@ export default function SettingsScreen() {
   const setDoumInTiMamit = useAppStore((s) => s.setDoumInTiMamit);
   const preferOfflineGemma = useAppStore((s) => s.preferOfflineGemma);
   const setPreferOfflineGemma = useAppStore((s) => s.setPreferOfflineGemma);
+  const selectedDepartment = useAppStore((s) => s.selectedDepartment);
+  const setSelectedDepartment = useAppStore((s) => s.setSelectedDepartment);
+  const locationRegionStatus = useAppStore((s) => s.locationRegionStatus);
+  const setLocationRegionStatus = useAppStore((s) => s.setLocationRegionStatus);
   const resetOnboarding = useAppStore((s) => s.resetOnboarding);
 
   const user = useAuthStore((s) => s.user);
@@ -131,6 +136,9 @@ export default function SettingsScreen() {
   const customIngredients = useKitchenStore((s) => s.customIngredients);
   const cookingHistory = useKitchenStore((s) => s.cookingHistory);
   const loadDemoData = useKitchenStore((s) => s.loadDemoData);
+  const recalculateForDepartment = useKitchenStore(
+    (s) => s.recalculateForDepartment,
+  );
   const colors = useThemeColors();
   const isDark = theme === "dark";
 
@@ -166,6 +174,12 @@ export default function SettingsScreen() {
   const [gemmaProgress, setGemmaProgress] = useState(0);
   const [gemmaError, setGemmaError] = useState(false);
   const [gemmaDeleting, setGemmaDeleting] = useState(false);
+  const [detectingLocation, setDetectingLocation] = useState(false);
+  const [locationFeedback, setLocationFeedback] = useState<
+    "detected" | "outside_haiti" | "denied" | "error" | null
+  >(null);
+
+  const activeDepartment = getWfpDepartment(selectedDepartment);
 
   useEffect(() => {
     let active = true;
@@ -309,6 +323,38 @@ export default function SettingsScreen() {
       setDoumInTiMamit(parsed);
     } else {
       setDoumInput(String(doumInTiMamit));
+    }
+  };
+
+  const handleSelectDepartment = (deptKey: string) => {
+    setSelectedDepartment(deptKey);
+    if (locationFeedback === "denied" || locationFeedback === "error") {
+      setLocationFeedback(null);
+    }
+    recalculateForDepartment(deptKey).catch(() => {});
+  };
+
+  const handleDetectLocation = async () => {
+    if (detectingLocation) return;
+    setDetectingLocation(true);
+    setLocationFeedback(null);
+    try {
+      const result = await detectHaitiDepartment();
+      if (result.status === "in_haiti" && result.department) {
+        setSelectedDepartment(result.department);
+        setLocationRegionStatus("in_haiti");
+        setLocationFeedback("detected");
+        recalculateForDepartment(result.department).catch(() => {});
+      } else if (result.status === "outside_haiti") {
+        setLocationRegionStatus("outside_haiti");
+        setLocationFeedback("outside_haiti");
+      } else {
+        setLocationFeedback(result.status === "denied" ? "denied" : "error");
+      }
+    } catch {
+      setLocationFeedback("error");
+    } finally {
+      setDetectingLocation(false);
     }
   };
 
@@ -748,7 +794,11 @@ export default function SettingsScreen() {
                 />
               </View>
 
-              <View className="flex-row items-center pl-[52px]">
+              <View className="flex-row flex-wrap items-center gap-1.5 pl-[52px]">
+                <Badge
+                  label={`📍 ${activeDepartment.label[locale]}`}
+                  variant="primary"
+                />
                 <Badge
                   label={
                     customPriceCount > 0
@@ -757,10 +807,107 @@ export default function SettingsScreen() {
                         })
                       : translate(locale, "settings", "defaultPricesHint")
                   }
-                  variant="primary"
+                  variant="neutral"
                 />
               </View>
             </AnimatedPressable>
+
+            {/* Haitian Department & WFP Regional Market Prices */}
+            <View className="pt-3 border-t border-border gap-2.5">
+              <View className="flex-row flex-wrap items-center justify-between gap-2">
+                <Text className="text-sm font-bold text-ink">
+                  {translate(locale, "settings", "location.title")}
+                </Text>
+                <AppButton
+                  label={translate(locale, "settings", "location.detectBtn")}
+                  onPress={handleDetectLocation}
+                  loading={detectingLocation}
+                  icon="locate-outline"
+                  variant="secondary"
+                  size="sm"
+                />
+              </View>
+
+              {(locationRegionStatus === "outside_haiti" ||
+                locationFeedback === "outside_haiti") && (
+                <View className="flex-row items-start gap-2 p-2.5 rounded-xl bg-surface border border-border">
+                  <Ionicons
+                    name="globe-outline"
+                    size={15}
+                    color={colors.primary}
+                    style={{ marginTop: 1 }}
+                  />
+                  <Text className="flex-1 text-xs text-ink leading-4">
+                    {translate(
+                      locale,
+                      "settings",
+                      "location.outsideHaitiNotice",
+                      {
+                        appName: APP_CONFIG.appName,
+                        currency: APP_CONFIG.currency.code,
+                      },
+                    )}
+                  </Text>
+                </View>
+              )}
+
+              {locationFeedback === "detected" && (
+                <View className="flex-row items-center gap-2 px-3 py-2 rounded-xl bg-primary-soft border border-primary/30">
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={15}
+                    color={colors.success}
+                  />
+                  <Text className="flex-1 text-xs font-bold text-primary">
+                    {translate(locale, "settings", "location.detectedNotice", {
+                      department: activeDepartment.label[locale],
+                    })}
+                  </Text>
+                </View>
+              )}
+
+              {(locationFeedback === "denied" ||
+                locationFeedback === "error") && (
+                <Text className="text-xs text-muted leading-4">
+                  {translate(
+                    locale,
+                    "settings",
+                    locationFeedback === "denied"
+                      ? "location.permissionDenied"
+                      : "location.detectFailed",
+                  )}
+                </Text>
+              )}
+
+              <View className="flex-row flex-wrap gap-1.5">
+                {WFP_DEPARTMENTS.map((dept) => {
+                  const active = dept.key === activeDepartment.key;
+                  return (
+                    <AnimatedPressable
+                      key={dept.key}
+                      onPress={() => handleSelectDepartment(dept.key)}
+                      className={`px-2.5 py-1.5 rounded-full border ${
+                        active
+                          ? "bg-primary border-primary"
+                          : "bg-surface border-border"
+                      }`}
+                    >
+                      <Text
+                        className={`text-xs font-bold ${
+                          active ? "text-on-primary" : "text-ink"
+                        }`}
+                      >
+                        {dept.label[locale]}
+                      </Text>
+                    </AnimatedPressable>
+                  );
+                })}
+              </View>
+
+              <Text className="text-[11px] text-muted">
+                {translate(locale, "settings", "location.wfpAttribution")}
+              </Text>
+            </View>
 
             {/* Local Market Doum Calibration: 1 doum = [ 2.5 ] ti mamit */}
             <View className="pt-3 border-t border-border gap-2">
@@ -1424,6 +1571,74 @@ export default function SettingsScreen() {
         })}
         subtitle={translate(locale, "settings", "marketPricesSubtitle")}
       >
+        <View className="gap-2 pb-2 border-b border-border">
+          <View className="flex-row items-center justify-between gap-2">
+            <Badge
+              label={`📍 ${activeDepartment.label[locale]}`}
+              variant="primary"
+            />
+            <AppButton
+              label={translate(locale, "settings", "location.detectShortBtn")}
+              onPress={handleDetectLocation}
+              loading={detectingLocation}
+              icon="locate-outline"
+              variant="secondary"
+              size="sm"
+            />
+          </View>
+
+          {(locationRegionStatus === "outside_haiti" ||
+            locationFeedback === "outside_haiti") && (
+            <View className="flex-row items-start gap-2 p-2 rounded-xl bg-surface border border-border">
+              <Ionicons
+                name="globe-outline"
+                size={14}
+                color={colors.primary}
+                style={{ marginTop: 1 }}
+              />
+              <Text className="flex-1 text-[11px] text-ink leading-4">
+                {translate(locale, "settings", "location.outsideHaitiNotice", {
+                  appName: APP_CONFIG.appName,
+                  currency: APP_CONFIG.currency.code,
+                })}
+              </Text>
+            </View>
+          )}
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 6 }}
+          >
+            {WFP_DEPARTMENTS.map((dept) => {
+              const active = dept.key === activeDepartment.key;
+              return (
+                <AnimatedPressable
+                  key={dept.key}
+                  onPress={() => handleSelectDepartment(dept.key)}
+                  className={`px-2.5 py-1.5 rounded-full border ${
+                    active
+                      ? "bg-primary border-primary"
+                      : "bg-surface border-border"
+                  }`}
+                >
+                  <Text
+                    className={`text-xs font-bold ${
+                      active ? "text-on-primary" : "text-ink"
+                    }`}
+                  >
+                    {dept.label[locale]}
+                  </Text>
+                </AnimatedPressable>
+              );
+            })}
+          </ScrollView>
+
+          <Text className="text-[11px] text-muted">
+            {translate(locale, "settings", "location.wfpAttribution")}
+          </Text>
+        </View>
+
         <View className="flex-row items-center gap-2 bg-surface px-3 rounded-xl border border-border">
           <Ionicons name="search-outline" size={18} color={colors.muted} />
           <TextInput
@@ -1456,6 +1671,7 @@ export default function SettingsScreen() {
               ing.id,
               localPriceMap,
               customIngredients,
+              selectedDepartment,
             );
             const isCustomized =
               ing.id in localPriceMap ||

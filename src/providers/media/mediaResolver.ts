@@ -126,13 +126,31 @@ const INGREDIENT_EMOJIS: Partial<Record<string, string>> = {
   oats: "🥣",
   flour: "🌾",
   shrimp: "🦐",
+  malanga: "🥔",
+  djon_djon: "🍄",
+  lima_beans: "🫘",
+  goat: "🍖",
+  ground_beef: "🥩",
+  codfish: "🐟",
+  sour_orange: "🍊",
+  scotch_bonnet: "🌶️",
+  vinegar: "🫗",
+  coconut_milk: "🥥",
+  condensed_milk: "🥛",
+  thyme: "🌿",
 };
 
 /**
  * Optional local bundled asset overrides (by recipe.id or ingredient.id).
  * Populate with static require(...) calls when local photography is added.
  */
-const LOCAL_RECIPE_IMAGES: Partial<Record<string, ImageSourcePropType>> = {};
+const LOCAL_RECIPE_IMAGES: Partial<Record<string, ImageSourcePropType>> = {
+  diri_kole_pwa_wouj: require("../../../assets/images/recipes/diri_kole_pwa_wouj.jpg"),
+  diri_blan_sos_pwa_nwa: require("../../../assets/images/recipes/diri_blan_sos_pwa_nwa.jpg"),
+  legim_ayisyen_senp: require("../../../assets/images/recipes/legim_ayisyen_senp.jpg"),
+  // Uncomment once assets/images/recipes/diri_ak_djon_djon.jpg is exported:
+  // diri_ak_djon_djon: require("../../../assets/images/recipes/diri_ak_djon_djon.jpg"),
+};
 const LOCAL_INGREDIENT_IMAGES: Partial<Record<string, ImageSourcePropType>> =
   {};
 
@@ -163,6 +181,7 @@ export function classifyRecipeCategory(recipe: Recipe): RecipeCulinaryCategory {
 
   if (
     id.includes("salad") ||
+    id.includes("pikliz") ||
     id.includes("peze_chou") ||
     (recipe.tags.includes("light") &&
       (ingredientIds.has("avocado") || ingredientIds.has("cabbage")) &&
@@ -175,6 +194,7 @@ export function classifyRecipeCategory(recipe: Recipe): RecipeCulinaryCategory {
     id.includes("labouyi") ||
     id.includes("pen_") ||
     id.includes("omlet") ||
+    id.includes("dous_makos") ||
     (recipe.mealTypes.includes("breakfast") &&
       !recipe.mealTypes.includes("dinner"))
   ) {
@@ -185,7 +205,10 @@ export function classifyRecipeCategory(recipe: Recipe): RecipeCulinaryCategory {
     ingredientIds.has("chicken") ||
     ingredientIds.has("fish") ||
     ingredientIds.has("shrimp") ||
-    ingredientIds.has("herring")
+    ingredientIds.has("herring") ||
+    ingredientIds.has("goat") ||
+    ingredientIds.has("ground_beef") ||
+    ingredientIds.has("codfish")
   ) {
     return "protein_main";
   }

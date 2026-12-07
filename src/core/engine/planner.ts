@@ -32,12 +32,17 @@ function estimateRecipeOutOfPocketHTG(
   pantryIds: Set<string>,
   localPriceMap: Record<string, number>,
   servings: number,
+  selectedDepartment?: string,
 ): number {
   const scale = servings / Math.max(1, recipe.servings);
   let missingCost = 0;
   for (const ing of recipe.ingredients) {
     if (pantryIds.has(ing.ingredientId)) continue;
-    const unitPrice = getIngredientPriceHTG(ing.ingredientId, localPriceMap);
+    const unitPrice = getIngredientPriceHTG(
+      ing.ingredientId,
+      localPriceMap,
+      selectedDepartment,
+    );
     missingCost += unitPrice * ing.quantity * scale;
   }
   return Math.round(missingCost);
@@ -50,9 +55,17 @@ export function generateMealPlan(params: {
   localPriceMap: Record<string, number>;
   servings?: number;
   totalBudgetHTG?: number;
+  selectedDepartment?: string;
 }): MealPlanEntry[] {
-  const { days, pantry, profile, localPriceMap, servings, totalBudgetHTG } =
-    params;
+  const {
+    days,
+    pantry,
+    profile,
+    localPriceMap,
+    servings,
+    totalBudgetHTG,
+    selectedDepartment,
+  } = params;
   const resolvedServings = Math.max(1, Math.round(servings ?? 1));
   const targetTotalBudget =
     typeof totalBudgetHTG === "number" &&
@@ -113,12 +126,14 @@ export function generateMealPlan(params: {
         pantryIds,
         localPriceMap,
         resolvedServings,
+        selectedDepartment,
       );
       const bOutOfPocket = estimateRecipeOutOfPocketHTG(
         b,
         pantryIds,
         localPriceMap,
         resolvedServings,
+        selectedDepartment,
       );
 
       const aBudgetFit =
@@ -184,6 +199,7 @@ export function optimizeMealPlanForBudget(params: {
   localPriceMap: Record<string, number>;
   packagingMap?: Record<string, IngredientPackaging>;
   doumInTiMamit?: number;
+  selectedDepartment?: string;
 }): {
   mealPlan: MealPlanEntry[];
   outOfPocketHTG: number;
@@ -197,6 +213,7 @@ export function optimizeMealPlanForBudget(params: {
     localPriceMap,
     packagingMap,
     doumInTiMamit = DEFAULT_DOUM_IN_TI_MAMIT,
+    selectedDepartment,
   } = params;
 
   const computeOutOfPocket = (plan: MealPlanEntry[]): number => {
@@ -206,6 +223,7 @@ export function optimizeMealPlanForBudget(params: {
       localPriceMap,
       packagingMap,
       doumInTiMamit,
+      selectedDepartment,
     });
     return list.reduce((sum, item) => sum + item.estimatedCostHTG, 0);
   };
@@ -234,7 +252,12 @@ export function optimizeMealPlanForBudget(params: {
       .map((entry, idx) => {
         const recipe = RECIPE_BY_ID[entry.recipeId];
         const cost = recipe
-          ? estimateRecipeCostHTG(recipe, localPriceMap, entry.servings)
+          ? estimateRecipeCostHTG(
+              recipe,
+              localPriceMap,
+              entry.servings,
+              selectedDepartment,
+            )
           : 0;
         return { idx, cost };
       })
@@ -273,17 +296,29 @@ export function optimizeMealPlanForBudget(params: {
             pantryIds,
             localPriceMap,
             entry.servings,
+            selectedDepartment,
           );
           const bMiss = estimateRecipeOutOfPocketHTG(
             b,
             pantryIds,
             localPriceMap,
             entry.servings,
+            selectedDepartment,
           );
           if (aMiss !== bMiss) return aMiss - bMiss;
           return (
-            estimateRecipeCostHTG(a, localPriceMap, entry.servings) -
-            estimateRecipeCostHTG(b, localPriceMap, entry.servings)
+            estimateRecipeCostHTG(
+              a,
+              localPriceMap,
+              entry.servings,
+              selectedDepartment,
+            ) -
+            estimateRecipeCostHTG(
+              b,
+              localPriceMap,
+              entry.servings,
+              selectedDepartment,
+            )
           );
         })
         .slice(0, 6);
@@ -403,6 +438,7 @@ export function buildSmartShoppingList(params: {
   localPriceMap: Record<string, number>;
   packagingMap?: Record<string, IngredientPackaging>;
   doumInTiMamit?: number;
+  selectedDepartment?: string;
 }): ShoppingListItem[] {
   const {
     mealPlan,
@@ -410,6 +446,7 @@ export function buildSmartShoppingList(params: {
     localPriceMap,
     packagingMap,
     doumInTiMamit = DEFAULT_DOUM_IN_TI_MAMIT,
+    selectedDepartment,
   } = params;
 
   const neededMap: Record<string, { qty: number; unit: string }> = {};
@@ -477,7 +514,11 @@ export function buildSmartShoppingList(params: {
 
     const missing = Math.max(0, Number((qty - inStockInNeededUnit).toFixed(2)));
     if (missing > 0) {
-      const baseUnitPrice = getIngredientPriceHTG(ingredientId, localPriceMap);
+      const baseUnitPrice = getIngredientPriceHTG(
+        ingredientId,
+        localPriceMap,
+        selectedDepartment,
+      );
       const defaultUnit = INGREDIENT_BY_ID[ingredientId]?.defaultUnit ?? "inite";
       const { estimatedCostHTG } = calculateShoppingItemPricing({
         ingredientId,

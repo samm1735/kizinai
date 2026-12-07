@@ -68,6 +68,7 @@ function normalizeSearch(value: string): string {
 export default function ShoppingScreen() {
   const locale = useAppStore((s) => s.locale);
   const doumInTiMamit = useAppStore((s) => s.doumInTiMamit);
+  const selectedDepartment = useAppStore((s) => s.selectedDepartment);
   const pantry = useKitchenStore((s) => s.pantry);
   const localPriceMap = useKitchenStore((s) => s.localPriceMap);
   const ingredientPackaging = useKitchenStore((s) => s.ingredientPackaging);
@@ -140,6 +141,7 @@ export default function ShoppingScreen() {
       item.ingredientId,
       localPriceMap,
       customIngredients,
+      selectedDepartment,
     );
     const isStaple = isFlexibleStaple(item.ingredientId);
     const initialMode: IngredientBuyMode = pkg?.buyMode ?? "unit";
@@ -177,6 +179,7 @@ export default function ShoppingScreen() {
       editingItem.ingredientId,
       localPriceMap,
       customIngredients,
+      selectedDepartment,
     );
     const pkg = ingredientPackaging[editingItem.ingredientId];
     const parsedPack = Math.max(
@@ -244,6 +247,7 @@ export default function ShoppingScreen() {
         item.ingredientId,
         localPriceMap,
         customIngredients,
+        selectedDepartment,
       );
       const { estimatedCostHTG } = calculateShoppingItemPricing({
         ingredientId: item.ingredientId,
@@ -267,6 +271,7 @@ export default function ShoppingScreen() {
     localPriceMap,
     ingredientPackaging,
     doumInTiMamit,
+    selectedDepartment,
   ]);
 
   const activeSubstitutions = useMemo(() => {
@@ -345,6 +350,7 @@ export default function ShoppingScreen() {
             editingItem.ingredientId,
             localPriceMap,
             customIngredients,
+            selectedDepartment,
           );
     const parsedPackSize = Math.max(
       2,
@@ -377,6 +383,7 @@ export default function ShoppingScreen() {
     localPriceMap,
     customIngredients,
     doumInTiMamit,
+    selectedDepartment,
   ]);
 
   return (
@@ -489,6 +496,7 @@ export default function ShoppingScreen() {
                   item.ingredientId,
                   localPriceMap,
                   customIngredients,
+                  selectedDepartment,
                 );
                 const pricing = calculateShoppingItemPricing({
                   ingredientId: item.ingredientId,
@@ -759,6 +767,7 @@ export default function ShoppingScreen() {
               ing.id,
               localPriceMap,
               customIngredients,
+              selectedDepartment,
             );
 
             return (

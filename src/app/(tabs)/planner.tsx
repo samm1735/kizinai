@@ -58,6 +58,7 @@ export default function PlannerScreen() {
   const restrictions = useAppStore((s) => s.restrictions);
   const dailyBudgetHTG = useAppStore((s) => s.dailyBudgetHTG);
   const setDailyBudgetHTG = useAppStore((s) => s.setDailyBudgetHTG);
+  const selectedDepartment = useAppStore((s) => s.selectedDepartment);
 
   const mealPlan = useKitchenStore((s) => s.mealPlan);
   const shoppingList = useKitchenStore((s) => s.shoppingList);
@@ -131,6 +132,7 @@ export default function PlannerScreen() {
         recipe,
         localPriceMap,
         entry.servings,
+        selectedDepartment,
       );
     }
     const shoppingOutOfPocket =
@@ -152,6 +154,7 @@ export default function PlannerScreen() {
     mealPlan,
     shoppingList,
     localPriceMap,
+    selectedDepartment,
     dailyBudgetHTG,
   ]);
 
@@ -179,11 +182,21 @@ export default function PlannerScreen() {
       const bMatchesSlot = b.mealTypes.includes(swapTarget.mealType) ? 1 : 0;
       if (bMatchesSlot !== aMatchesSlot) return bMatchesSlot - aMatchesSlot;
       return (
-        estimateRecipeCostHTG(a, localPriceMap, swapTarget.servings) -
-        estimateRecipeCostHTG(b, localPriceMap, swapTarget.servings)
+        estimateRecipeCostHTG(
+          a,
+          localPriceMap,
+          swapTarget.servings,
+          selectedDepartment,
+        ) -
+        estimateRecipeCostHTG(
+          b,
+          localPriceMap,
+          swapTarget.servings,
+          selectedDepartment,
+        )
       );
     });
-  }, [swapTarget, restrictions, localPriceMap]);
+  }, [swapTarget, restrictions, localPriceMap, selectedDepartment]);
 
   const openBudgetModal = () => {
     setBudgetMode("total");
@@ -565,6 +578,7 @@ export default function PlannerScreen() {
                       recipe,
                       localPriceMap,
                       entry.servings,
+                      selectedDepartment,
                     );
 
                     return (
@@ -768,8 +782,14 @@ export default function PlannerScreen() {
                   recipe,
                   localPriceMap,
                   swapTarget.servings,
+                  selectedDepartment,
                 )
-              : estimateRecipeCostHTG(recipe, localPriceMap);
+              : estimateRecipeCostHTG(
+                  recipe,
+                  localPriceMap,
+                  undefined,
+                  selectedDepartment,
+                );
             return (
               <AnimatedPressable
                 onPress={() => handleSelectSwap(recipe.id)}

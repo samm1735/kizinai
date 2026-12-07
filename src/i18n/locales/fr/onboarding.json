@@ -42,6 +42,17 @@
   "householdTitle": "Pour combien de personnes cuisinez-vous ?",
   "personCount": "{{count}} pers.",
   "personCountPlus": "4+ pers.",
+  "location": {
+    "title": "Département et prix du marché",
+    "subtitle": "Charge les prix réels des marchés en {{currency}} pour votre département (100 % hors ligne).",
+    "detectBtn": "Détecter mon département",
+    "detecting": "Détection en cours...",
+    "detectedNotice": "Département détecté : {{department}}",
+    "outsideHaitiNotice": "{{appName}} est actuellement conçu pour Haïti (prix en {{currency}}). Choisissez un département de référence pour continuer.",
+    "permissionDenied": "Accès à la position refusé — choisissez votre département manuellement ci-dessous.",
+    "detectFailed": "Impossible de détecter votre position — choisissez votre département manuellement.",
+    "wfpAttribution": "Prix de référence : PAM / WFP Haïti (août 2026)"
+  },
   "step3Title": "Infos corporelles (optionnel)",
   "step3Subtitle": "Cela nous aide à estimer vos besoins caloriques journaliers.",
   "ageLabel": "Âge",

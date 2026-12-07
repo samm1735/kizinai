@@ -12,11 +12,12 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AnimatedPressable } from "../components/AnimatedPressable";
 import { FadeInView } from "../components/FadeInView";
-import { AppButton, AppCard } from "../components/ui";
+import { AppButton, AppCard, Badge } from "../components/ui";
 import { APP_CONFIG, SupportedLocale } from "../config/app.config";
 import { ActivityLevel } from "../core/interfaces/types";
-import { DEMO_SEED } from "../data";
+import { DEMO_SEED, getWfpDepartment, WFP_DEPARTMENTS } from "../data";
 import { translate } from "../i18n";
+import { detectHaitiDepartment } from "../providers/location/haitiLocation";
 import { useAppStore, WeightGoal } from "../store/useAppStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { useKitchenStore } from "../store/useKitchenStore";
@@ -41,11 +42,18 @@ export default function OnboardingScreen() {
   const restrictions = useAppStore((s) => s.restrictions);
   const dailyBudgetHTG = useAppStore((s) => s.dailyBudgetHTG);
   const setDailyBudgetHTG = useAppStore((s) => s.setDailyBudgetHTG);
+  const selectedDepartment = useAppStore((s) => s.selectedDepartment);
+  const setSelectedDepartment = useAppStore((s) => s.setSelectedDepartment);
+  const locationRegionStatus = useAppStore((s) => s.locationRegionStatus);
+  const setLocationRegionStatus = useAppStore((s) => s.setLocationRegionStatus);
 
   const localAccounts = useAuthStore((s) => s.localAccounts);
   const createAccount = useAuthStore((s) => s.createAccount);
   const signInLocal = useAuthStore((s) => s.signInLocal);
   const loadDemoData = useKitchenStore((s) => s.loadDemoData);
+  const recalculateForDepartment = useKitchenStore(
+    (s) => s.recalculateForDepartment,
+  );
   const colors = useThemeColors();
 
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
@@ -59,6 +67,44 @@ export default function OnboardingScreen() {
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>("moderate");
   const [submitting, setSubmitting] = useState(false);
   const [loadingDemo, setLoadingDemo] = useState(false);
+  const [detectingLocation, setDetectingLocation] = useState(false);
+  const [locationFeedback, setLocationFeedback] = useState<
+    "detected" | "outside_haiti" | "denied" | "error" | null
+  >(null);
+
+  const activeDepartment = getWfpDepartment(selectedDepartment);
+
+  const handleSelectDepartment = (deptKey: string) => {
+    setSelectedDepartment(deptKey);
+    if (locationFeedback === "denied" || locationFeedback === "error") {
+      setLocationFeedback(null);
+    }
+    recalculateForDepartment(deptKey).catch(() => {});
+  };
+
+  const handleDetectLocation = async () => {
+    if (detectingLocation) return;
+    setDetectingLocation(true);
+    setLocationFeedback(null);
+    try {
+      const result = await detectHaitiDepartment();
+      if (result.status === "in_haiti" && result.department) {
+        setSelectedDepartment(result.department);
+        setLocationRegionStatus("in_haiti");
+        setLocationFeedback("detected");
+        recalculateForDepartment(result.department).catch(() => {});
+      } else if (result.status === "outside_haiti") {
+        setLocationRegionStatus("outside_haiti");
+        setLocationFeedback("outside_haiti");
+      } else {
+        setLocationFeedback(result.status === "denied" ? "denied" : "error");
+      }
+    } catch {
+      setLocationFeedback("error");
+    } finally {
+      setDetectingLocation(false);
+    }
+  };
 
   const locales: Array<{ code: SupportedLocale; label: string; sub: string }> =
     [
@@ -629,6 +675,134 @@ export default function OnboardingScreen() {
                         );
                       })}
                     </View>
+                  </View>
+
+                  {/* Local Market Department & Offline GPS Detection */}
+                  <View className="gap-2.5 pt-2 border-t border-border">
+                    <View className="flex-row flex-wrap items-center justify-between gap-2">
+                      <Text className="text-xs font-bold uppercase tracking-wider text-muted">
+                        {translate(locale, "onboarding", "location.title")}
+                      </Text>
+                      <Badge
+                        label={`📍 ${activeDepartment.label[locale]}`}
+                        variant="primary"
+                      />
+                    </View>
+
+                    <Text className="text-xs text-muted leading-4">
+                      {translate(locale, "onboarding", "location.subtitle", {
+                        currency: APP_CONFIG.currency.code,
+                      })}
+                    </Text>
+
+                    <AppButton
+                      label={
+                        detectingLocation
+                          ? translate(
+                              locale,
+                              "onboarding",
+                              "location.detecting",
+                            )
+                          : translate(
+                              locale,
+                              "onboarding",
+                              "location.detectBtn",
+                            )
+                      }
+                      onPress={handleDetectLocation}
+                      loading={detectingLocation}
+                      icon="locate-outline"
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                    />
+
+                    {(locationRegionStatus === "outside_haiti" ||
+                      locationFeedback === "outside_haiti") && (
+                      <View className="flex-row items-start gap-2 p-2.5 rounded-xl bg-surface border border-border">
+                        <Ionicons
+                          name="globe-outline"
+                          size={15}
+                          color={colors.primary}
+                          style={{ marginTop: 1 }}
+                        />
+                        <Text className="flex-1 text-xs text-ink leading-4">
+                          {translate(
+                            locale,
+                            "onboarding",
+                            "location.outsideHaitiNotice",
+                            {
+                              appName: APP_CONFIG.appName,
+                              currency: APP_CONFIG.currency.code,
+                            },
+                          )}
+                        </Text>
+                      </View>
+                    )}
+
+                    {locationFeedback === "detected" && (
+                      <View className="flex-row items-center gap-2 px-3 py-2 rounded-xl bg-primary-soft border border-primary/30">
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={15}
+                          color={colors.success}
+                        />
+                        <Text className="flex-1 text-xs font-bold text-primary">
+                          {translate(
+                            locale,
+                            "onboarding",
+                            "location.detectedNotice",
+                            { department: activeDepartment.label[locale] },
+                          )}
+                        </Text>
+                      </View>
+                    )}
+
+                    {(locationFeedback === "denied" ||
+                      locationFeedback === "error") && (
+                      <Text className="text-xs text-muted leading-4">
+                        {translate(
+                          locale,
+                          "onboarding",
+                          locationFeedback === "denied"
+                            ? "location.permissionDenied"
+                            : "location.detectFailed",
+                        )}
+                      </Text>
+                    )}
+
+                    <View className="flex-row flex-wrap gap-1.5">
+                      {WFP_DEPARTMENTS.map((dept) => {
+                        const active = dept.key === activeDepartment.key;
+                        return (
+                          <AnimatedPressable
+                            key={dept.key}
+                            onPress={() => handleSelectDepartment(dept.key)}
+                            className={`px-2.5 py-1.5 rounded-full border ${
+                              active
+                                ? "bg-primary border-primary"
+                                : "bg-surface border-border"
+                            }`}
+                          >
+                            <Text
+                              className={`text-xs font-bold ${
+                                active ? "text-on-primary" : "text-ink"
+                              }`}
+                            >
+                              {dept.label[locale]}
+                            </Text>
+                          </AnimatedPressable>
+                        );
+                      })}
+                    </View>
+
+                    <Text className="text-[11px] text-muted">
+                      {translate(
+                        locale,
+                        "onboarding",
+                        "location.wfpAttribution",
+                      )}
+                    </Text>
                   </View>
 
                   <View className="flex-row items-center gap-2.5 pt-1">
